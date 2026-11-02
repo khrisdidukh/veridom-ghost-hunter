@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { buildEntry } from "@/diary/entryBuilder";
 import { fakeSha256 } from "@/diary/hash";
 import { GENESIS_HASH } from "@/domain/constants";
-import type { DiaryEntry, EntryInput } from "@/domain/types";
+import type { EntryInput } from "@/domain/types";
 
 function makeInput(overrides?: Partial<EntryInput>): EntryInput {
   return {

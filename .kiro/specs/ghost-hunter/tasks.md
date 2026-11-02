@@ -33,15 +33,15 @@ Ordered implementation plan. Each task is small, references requirement IDs, and
 
 ## Phase 3 — Ghost engine (test-first)
 
-- [ ] **T3.1** Write `src/engine/types.ts` exporting the `GhostRule` interface `{ id, title, run(project): Finding[] }`. *(structure.md, design §4)*
-- [ ] **T3.2** Write `src/engine/runGhostHunt.ts` with `runGhostHunt(project)`. Import rules (stubs returning `[]` for now), concatenate, sort by severity → ruleId → source key. Tests: stable order, deterministic on shuffled inputs. *(REQ-6.5 AC1–AC3, design §4.5)*
-- [ ] **T3.3** Write `tests/engine/fixtures.ts` — a reusable valid `Project` builder for engine tests: generates plan sheets, areas, entries, photos, checks with consistent cross-references. *(design §8 test strategy)*
-- [ ] **T3.4** Write `src/engine/rules/plan-deviation.ts` implementing design §4.1. Tests: deviation detected when diary says "moved" vs plan; no finding when diary matches plan; severity `cover-up-soon` vs `covered` based on covering work; correction supersedes original. *(REQ-6.1 AC1–AC3)*
-- [ ] **T3.5** Write `src/engine/rules/missing-evidence-before-coverup.ts` implementing design §4.2. Tests: no evidence before covering work → finding; evidence exists (diary or photo before cover date) → no finding; covering work done → `covered`; scheduled → `cover-up-soon`; photo dated after cover → not valid evidence. *(REQ-6.2 AC1–AC2)*
-- [ ] **T3.6** Write `src/engine/rules/source-contradiction.ts` implementing design §4.3. Tests: EXIF date > threshold → finding; date within threshold → no finding; import-date photo → no date finding; GPS beyond radius → finding. *(REQ-6.3 AC1–AC3)*
-- [ ] **T3.7** Write `src/engine/rules/work-without-evidence.ts` implementing design §4.4. Tests: no photo + no area → finding; area but no photo → finding (info); both present → no finding; empty `workPerformed` → skip. *(REQ-6.4 AC1–AC3)*
-- [ ] **T3.8** Wire all four rules into `runGhostHunt`. Tests: full run on a mixed project produces findings in correct severity order. *(REQ-6.5)*
-- [ ] **T3.9** Write `tests/property/engine-properties.test.ts` with fast-check properties P2 (every finding cites existing sources), P3 (deterministic + order-stable on shuffled inputs), P7 (severity ordering respected). Use `fcProject()` arbitrary and `fakeSha256`. Run 1000 iterations. *(REQ-6.5, REQ-6.6 AC2–AC3, design §8 P2/P3/P7)*
+- [x] **T3.1** Write `src/engine/types.ts` exporting the `GhostRule` interface `{ id, title, run(project): Finding[] }`. *(structure.md, design §4)*
+- [x] **T3.2** Write `src/engine/runGhostHunt.ts` with `runGhostHunt(project)`. Import rules (stubs returning `[]` for now), concatenate, sort by severity → ruleId → source key. Tests: stable order, deterministic on shuffled inputs. *(REQ-6.5 AC1–AC3, design §4.5)*
+- [x] **T3.3** Write `tests/engine/fixtures.ts` — a reusable valid `Project` builder for engine tests: generates plan sheets, areas, entries, photos, checks with consistent cross-references. *(design §8 test strategy)*
+- [x] **T3.4** Write `src/engine/rules/plan-deviation.ts` implementing design §4.1. Tests: deviation detected when diary says "moved" vs plan; no finding when diary matches plan; severity `cover-up-soon` vs `covered` based on covering work; correction supersedes original. *(REQ-6.1 AC1–AC3)*
+- [x] **T3.5** Write `src/engine/rules/missing-evidence-before-coverup.ts` implementing design §4.2. Tests: no evidence before covering work → finding; evidence exists (diary or photo before cover date) → no finding; covering work done → `covered`; scheduled → `cover-up-soon`; photo dated after cover → not valid evidence. *(REQ-6.2 AC1–AC2)*
+- [x] **T3.6** Write `src/engine/rules/source-contradiction.ts` implementing design §4.3. Tests: EXIF date > threshold → finding; date within threshold → no finding; import-date photo → no date finding; GPS beyond radius → finding. *(REQ-6.3 AC1–AC3)*
+- [x] **T3.7** Write `src/engine/rules/work-without-evidence.ts` implementing design §4.4. Tests: no photo + no area → finding; area but no photo → finding (info); both present → no finding; empty `workPerformed` → skip. *(REQ-6.4 AC1–AC3)*
+- [x] **T3.8** Wire all four rules into `runGhostHunt`. Tests: full run on a mixed project produces findings in correct severity order. *(REQ-6.5)*
+- [x] **T3.9** Write `tests/property/engine-properties.test.ts` with fast-check properties P2 (every finding cites existing sources), P3 (deterministic + order-stable on shuffled inputs), P7 (severity ordering respected). Use `fcProject()` arbitrary and `fakeSha256`. Run 1000 iterations. *(REQ-6.5, REQ-6.6 AC2–AC3, design §8 P2/P3/P7)*
 
 ---
 

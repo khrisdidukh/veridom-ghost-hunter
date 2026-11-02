@@ -106,8 +106,7 @@ describe("canonicalContent", () => {
 
   it("produces deterministic output regardless of input key insertion order", () => {
     const entry1 = makePartialEntry();
-    const entry2 = makePartialEntry();
-    // Rebuild entry2 with keys in a different insertion order
+    // Rebuild with keys in a different insertion order
     const reordered = {
       photoIds: entry1.photoIds,
       areaIds: entry1.areaIds,

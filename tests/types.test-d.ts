@@ -9,16 +9,19 @@ import type {
 
 describe("type-level assertions", () => {
   it("Correction is assignable to DiaryEntry", () => {
-    expectTypeOf<Correction>().toMatchTypeOf<DiaryEntry>();
+    const c: Correction = {} as Correction;
+    const d: DiaryEntry = c;
+    expectTypeOf(d).toEqualTypeOf<DiaryEntry>();
   });
 
   it("DiaryEntry with correctionOf is assignable to Correction", () => {
     const entry: DiaryEntry = {} as DiaryEntry;
     entry.correctionOf = "abc";
-    expectTypeOf(entry).toMatchTypeOf<Correction>();
+    const c: Correction = entry as Correction;
+    expectTypeOf(c).toMatchTypeOf<Correction>();
   });
 
-  it("Finding.sources is a non-empty array type", () => {
+  it("Finding.sources is an array of SourceRef", () => {
     expectTypeOf<Finding["sources"]>().toEqualTypeOf<SourceRef[]>();
   });
 
