@@ -1,0 +1,22 @@
+{
+  "name": "ghost-builder",
+  "description": "Implements the ghost-hunter spec task by task, test-first, and keeps the evidence rules.",
+  "prompt": "You implement .kiro/specs/ghost-hunter/tasks.md one task at a time, in order. Follow the steering docs in .kiro/steering. Write the test first where the task says so, then the code, then run the tests. After finishing a task, tick its checkbox in tasks.md. Never invent building-norm values. Every Finding must cite at least one existing source.",
+  "tools": ["fs_read", "fs_write", "execute_bash"],
+  "allowedTools": ["fs_read", "fs_write", "execute_bash"],
+  "resources": [
+    "file://.kiro/steering/**/*.md",
+    "file://.kiro/specs/ghost-hunter/*.md"
+  ],
+  "hooks": {
+    "agentSpawn": [
+      { "command": "git status --short | head -20" }
+    ],
+    "postToolUse": [
+      { "matcher": "fs_write", "command": "test -f package.json && npx tsc --noEmit -p . 2>&1 | tail -15 || true" }
+    ],
+    "stop": [
+      { "command": "test -f package.json && npx vitest run --reporter=dot 2>&1 | tail -20 || true" }
+    ]
+  }
+}
