@@ -6,17 +6,17 @@ Ordered implementation plan. Each task is small, references requirement IDs, and
 
 ## Phase 0 — Project scaffolding
 
-- [ ] **T0.1** Initialise Vite + React 18 + TypeScript (strict) project. Add `vitest`, `@types/node`. Configure `tsconfig` with `strict: true`, `noUncheckedIndexedAccess: true`. Verify `npm run dev` and `npx vitest run` work with a placeholder test. *(tech.md)*
-- [ ] **T0.2** Create the directory structure per `structure.md`: `src/domain/`, `src/engine/`, `src/engine/rules/`, `src/diary/`, `src/adapters/`, `src/ui/`, `public/demo/`, `tests/`, `docs/`. Add `.gitkeep` files where needed. *(structure.md)*
-- [ ] **T0.3** Add `fast-check` and `fast-json-stable-stringify` (or a hand-rolled canonical stringify) as dependencies, pinned versions. *(tech.md, design §3.1)*
+- [x] **T0.1** Initialise Vite + React 18 + TypeScript (strict) project. Add `vitest`, `@types/node`. Configure `tsconfig` with `strict: true`, `noUncheckedIndexedAccess: true`. Verify `npm run dev` and `npx vitest run` work with a placeholder test. *(tech.md)*
+- [x] **T0.2** Create the directory structure per `structure.md`: `src/domain/`, `src/engine/`, `src/engine/rules/`, `src/diary/`, `src/adapters/`, `src/ui/`, `public/demo/`, `tests/`, `docs/`. Add `.gitkeep` files where needed. *(structure.md)*
+- [x] **T0.3** Add `fast-check` and `fast-json-stable-stringify` (or a hand-rolled canonical stringify) as dependencies, pinned versions. *(tech.md, design §3.1)*
 
 ---
 
 ## Phase 1 — Domain model
 
-- [ ] **T1.1** Write `src/domain/types.ts` with all interfaces from design §2: `AuthorRole`, `NormReference`, `Point`, `Area`, `PlanSheet`, `PhotoMeta`, `Weather`, `DiaryEntry`, `Correction`, `Check`, `Severity`, `SourceRef`, `Finding`, `ChainVerification`, `ProjectMeta`, `Project`. Add `EntryInput` (the form data before hashing). *(design §2)*
-- [ ] **T1.2** Write `src/domain/constants.ts`: `GENESIS_HASH = "genesis"`, `SEVERITY_RANK`, `RULE_ORDER` array, default `dateThresholdDays = 1`, `gpsRadiusM = 500`. *(design §4.5)*
-- [ ] **T1.3** Write `tests/types.test-d.ts` (type-level test) asserting that a `Correction` is assignable to `DiaryEntry` and that `Finding.sources` is non-empty in a few constructed cases. *(design §2)*
+- [x] **T1.1** Write `src/domain/types.ts` with all interfaces from design §2: `AuthorRole`, `NormReference`, `Point`, `Area`, `PlanSheet`, `PhotoMeta`, `Weather`, `DiaryEntry`, `Correction`, `Check`, `Severity`, `SourceRef`, `Finding`, `ChainVerification`, `ProjectMeta`, `Project`. Add `EntryInput` (the form data before hashing). *(design §2)*
+- [x] **T1.2** Write `src/domain/constants.ts`: `GENESIS_HASH = "genesis"`, `SEVERITY_RANK`, `RULE_ORDER` array, default `dateThresholdDays = 1`, `gpsRadiusM = 500`. *(design §4.5)*
+- [x] **T1.3** Write `tests/types.test-d.ts` (type-level test) asserting that a `Correction` is assignable to `DiaryEntry` and that `Finding.sources` is non-empty in a few constructed cases. *(design §2)*
 
 ---
 
