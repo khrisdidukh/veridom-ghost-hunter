@@ -68,18 +68,18 @@ Ordered implementation plan. Each task is small, references requirement IDs, and
 
 ## Phase 6 — Plan UI
 
-- [ ] **T6.1** Build the Plan screen: sheet selector, PDF rendering via `pdfjs-dist` with zoom/pan. Error card on render failure. *(REQ-4.1 AC1–AC3, design §5.2)*
-- [ ] **T6.2** Overlay area polygons as SVG on the rendered page. Labels and fill colours from project JSON. Clicking highlights area and shows linked entries/photos side panel. Hint if no areas. *(REQ-4.2 AC1–AC3)*
-- [ ] **T6.3** Display sheet metadata (sheet number, title) and ensure findings cite sheet + area. *(REQ-4.3 AC1–AC2)*
+- [x] **T6.1** Build the Plan screen: sheet selector, PDF rendering via `pdfjs-dist` with zoom/pan. Error card on render failure. *(REQ-4.1 AC1–AC3, design §5.2)*
+- [x] **T6.2** Overlay area polygons as SVG on the rendered page. Labels and fill colours from project JSON. Clicking highlights area and shows linked entries/photos side panel. Hint if no areas. *(REQ-4.2 AC1–AC3)*
+- [x] **T6.3** Display sheet metadata (sheet number, title) and ensure findings cite sheet + area. *(REQ-4.3 AC1–AC2)*
 
 ---
 
 ## Phase 7 — Photo import and EXIF UI
 
-- [ ] **T7.1** Build photo import flow: file picker → `exifr` extraction → generate `photoId` → store blob in IndexedDB → create `PhotoMeta`. No network upload. *(REQ-3.1 AC1–AC3)*
-- [ ] **T7.2** Photo display: capture date (ISO, Europe/Vienna), GPS in decimal degrees, assigned areas. If no EXIF date, use import timestamp and label "import date, not capture date". *(REQ-3.2 AC1–AC4)*
-- [ ] **T7.3** Photo-to-area assignment: dropdown or polygon selection. Persist `areaIds` on `PhotoMeta`. *(REQ-3.2 AC3)*
-- [ ] **T7.4** Photo references in diary entries: thumbnail, capture date, assigned area shown in the diary entry view. *(REQ-3.3 AC1–AC2)*
+- [x] **T7.1** Build photo import flow: file picker → `exifr` extraction → generate `photoId` → store blob in IndexedDB → create `PhotoMeta`. No network upload. *(REQ-3.1 AC1–AC3)*
+- [x] **T7.2** Photo display: capture date (ISO, Europe/Vienna), GPS in decimal degrees, assigned areas. If no EXIF date, use import timestamp and label "import date, not capture date". *(REQ-3.2 AC1–AC4)*
+- [x] **T7.3** Photo-to-area assignment: dropdown or polygon selection. Persist `areaIds` on `PhotoMeta`. *(REQ-3.2 AC3)*
+- [x] **T7.4** Photo references in diary entries: thumbnail, capture date, assigned area shown in the diary entry view. *(REQ-3.3 AC1–AC2)*
 
 ---
 

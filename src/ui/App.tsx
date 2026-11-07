@@ -14,6 +14,8 @@ import { ProjectProvider, useProject } from "./ProjectContext";
 import { RouterProvider, useRouter } from "./router";
 import type { Screen } from "./router";
 import { DiaryScreen } from "./diary/DiaryScreen";
+import { PlanScreen } from "./plan/PlanScreen";
+import { EvidenceScreen } from "./evidence/EvidenceScreen";
 
 const NAV_ITEMS: { screen: Screen; label: string }[] = [
   { screen: "diary", label: "Diary" },
@@ -61,11 +63,11 @@ function ScreenRouter() {
     case "diary":
       return <DiaryScreen />;
     case "plan":
-      return <PlaceholderScreen title="Plan" />;
+      return <PlanScreen />;
     case "ghosts":
       return <PlaceholderScreen title="Ghosts" />;
     case "evidence":
-      return <PlaceholderScreen title="Evidence" />;
+      return <EvidenceScreen />;
     case "settings":
       return <PlaceholderScreen title="Settings" />;
   }

@@ -23,6 +23,7 @@ import type {
   ChainVerification,
   DiaryEntry,
   EntryInput,
+  PhotoMeta,
   Project,
 } from "@/domain/types";
 import { buildEntry } from "@/diary/entryBuilder";
@@ -49,6 +50,15 @@ export interface ProjectContextValue {
   saveCorrection(original: DiaryEntry, input: EntryInput): Promise<void>;
   /** Re-run the ghost hunt over the current project without changing data. */
   rerunGhostHunt(): void;
+  /**
+   * Import a photo: store its blob and add `meta` to the project. Re-runs the
+   * ghost hunt (photo dates/GPS feed the source-contradiction rule).
+   */
+  importPhoto(meta: PhotoMeta, blob: Blob): Promise<void>;
+  /** Replace the assigned plan areas of a photo (T7.3). */
+  assignPhotoAreas(photoId: string, areaIds: string[]): Promise<void>;
+  /** Read a photo blob by id (for thumbnails / full-size display). */
+  getPhotoBlob(photoId: string): Promise<Blob | null>;
 }
 
 const ProjectContext = createContext<ProjectContextValue | null>(null);
@@ -154,6 +164,42 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     setProjectState({ ...project, findings });
   }, [project]);
 
+  const importPhoto = useCallback(
+    async (meta: PhotoMeta, blob: Blob) => {
+      if (!project) return;
+      try {
+        await storage.putPhotoBlob(meta.photoId, blob);
+      } catch (err) {
+        setError(
+          `Storage unavailable — photo may not be saved: ${String(err)}`,
+        );
+      }
+      const photos = [...project.photos, meta];
+      const withPhoto: Project = { ...project, photos };
+      const findings = runGhostHunt(withPhoto);
+      await persist({ ...withPhoto, findings });
+    },
+    [project, storage, persist],
+  );
+
+  const assignPhotoAreas = useCallback(
+    async (photoId: string, areaIds: string[]) => {
+      if (!project) return;
+      const photos = project.photos.map((p) =>
+        p.photoId === photoId ? { ...p, areaIds: [...areaIds] } : p,
+      );
+      const withAreas: Project = { ...project, photos };
+      const findings = runGhostHunt(withAreas);
+      await persist({ ...withAreas, findings });
+    },
+    [project, persist],
+  );
+
+  const getPhotoBlob = useCallback(
+    (photoId: string) => storage.getPhotoBlob(photoId),
+    [storage],
+  );
+
   const value = useMemo<ProjectContextValue>(
     () => ({
       project,
@@ -164,6 +210,9 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       saveEntry,
       saveCorrection,
       rerunGhostHunt,
+      importPhoto,
+      assignPhotoAreas,
+      getPhotoBlob,
     }),
     [
       project,
@@ -174,6 +223,9 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       saveEntry,
       saveCorrection,
       rerunGhostHunt,
+      importPhoto,
+      assignPhotoAreas,
+      getPhotoBlob,
     ],
   );
 

@@ -7,11 +7,13 @@
  * and weather.
  */
 import { useCallback, useState } from "react";
-import type { DiaryEntry } from "@/domain/types";
+import type { Area, DiaryEntry, PhotoMeta } from "@/domain/types";
 import { useProject } from "../ProjectContext";
 import { DiaryList } from "./DiaryList";
 import { DiaryEntryForm } from "./DiaryEntryForm";
 import { formatWeather } from "./formatWeather";
+import { PhotoThumb } from "../photos/PhotoThumb";
+import { formatCaptureDate } from "../photos/photoMeta";
 
 export function DiaryScreen() {
   const { project, verification } = useProject();
@@ -74,6 +76,16 @@ function EntryDetail({
   onCorrect: () => void;
   onNew: () => void;
 }) {
+  const { project } = useProject();
+  const areas: Area[] = project
+    ? project.planSheets.flatMap((s) => s.areas)
+    : [];
+  const linkedPhotos: PhotoMeta[] = project
+    ? project.photos.filter((p) => entry.photoIds.includes(p.photoId))
+    : [];
+  const areaLabel = (areaId: string) =>
+    areas.find((a) => a.areaId === areaId)?.label ?? areaId;
+
   return (
     <div className="entry-form">
       <h2>Entry {entry.date}</h2>
@@ -82,8 +94,35 @@ function EntryDetail({
       <Detail label="Deliveries" value={entry.deliveries} />
       <Detail label="Problems" value={entry.problems} />
       <Detail label="Note" value={entry.note} />
+      {entry.areaIds.length > 0 && (
+        <div className="field">
+          <label>Plan areas</label>
+          <span>{entry.areaIds.map(areaLabel).join(", ")}</span>
+        </div>
+      )}
       {entry.weather && (
         <p className="weather-line">{formatWeather(entry.weather)}</p>
+      )}
+      {linkedPhotos.length > 0 && (
+        <div className="field">
+          <label>Photos</label>
+          <div className="photo-gallery">
+            {linkedPhotos.map((photo) => (
+              <div key={photo.photoId} className="photo-card">
+                <PhotoThumb photoId={photo.photoId} alt={photo.fileName} />
+                <div className="photo-card__meta">
+                  <div className="photo-card__name">{photo.fileName}</div>
+                  <div className="muted">{formatCaptureDate(photo)}</div>
+                  <div className="muted">
+                    {photo.areaIds.length > 0
+                      ? photo.areaIds.map(areaLabel).join(", ")
+                      : "no assigned area"}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       )}
       <div className="row">
         <button type="button" className="btn" onClick={onCorrect}>
