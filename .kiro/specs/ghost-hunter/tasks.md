@@ -125,4 +125,4 @@ Ordered implementation plan. Each task is small, references requirement IDs, and
 - [x] **T12.3** Settings screen: export, import, load demo, "Verify now" button with status. *(design §5.5)*
 - [x] **T12.4** Add design tokens (CSS custom properties) and apply the calm/slightly-eerie Kiroween theme. No UI kit. *(tech.md)*
 - [x] **T12.5** Error handling pass: verify every adapter call is wrapped (PDF render, EXIF, weather, speech, IndexedDB). Ensure no silent failures — every error surfaces to user + console. *(design §7.2–§7.3)*
-- [ ] **T12.6** Run the full test suite (`npx vitest run`), fix any failures. Run a production build (`npm run build`) and verify it outputs a static `dist/`. *(tech.md)*
+- [x] **T12.6** Run the full test suite (`npx vitest run`), fix any failures. Run a production build (`npm run build`) and verify it outputs a static `dist/`. *(tech.md)*

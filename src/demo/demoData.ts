@@ -204,14 +204,14 @@ function demoEntrySpecs(): DemoEntrySpec[] {
 }
 
 // ── Checks ──────────────────────────────────────────────────────────────────
-const ASI = { document: "ÖNORM B 2110", edition: "2023", issuer: "Austrian Standards International", reviewedAt: "2025-01-15", url: "https://www.austrian-standards.at/" };
-const DIN = { document: "DIN 4108-2", edition: "2022", issuer: "Deutsches Institut für Normung", reviewedAt: "2025-01-15", url: "https://www.din.de/" };
-const OVE = { document: "OVE E 8101", edition: "2021", issuer: "Österreichischer Verband für Elektrotechnik", reviewedAt: "2025-01-15", url: "https://www.ove.at/" };
+const ASI = { document: "ÖNORM EN 806-4", edition: "2010-07-15", issuer: "Austrian Standards International", reviewedAt: "2026-11-07", url: "https://austrian-standards.at/en/shop/onorm-en-806-4-2010-07-15~p1817037" };
+const DIN = { document: "DIN 4108-3", edition: "2024-03", issuer: "Deutsches Institut für Normung", reviewedAt: "2026-11-07", url: "https://www.dinmedia.de/de/norm/din-4108-3/373925063" };
+const OVE = { document: "OVE E 8101", edition: "2025-10-01", issuer: "Österreichischer Verband für Elektrotechnik", reviewedAt: "2026-11-07", url: "https://www.ove.at/fileadmin/userdaten/docs/standardization/OVE-E8101_2025_Anwendungsbereich.pdf" };
 
 export const DEMO_CHECKS: Check[] = [
   { checkId: "check-pipework-pressure", description: "Pressure test of pipework", planAreaId: "area-bathroom", coveringWork: "Screed pour", reference: ASI },
   { checkId: "check-vapour-barrier", description: "Vapour barrier inspection", planAreaId: "area-living", coveringWork: "Drywall (Gipskarton)", reference: DIN },
-  { checkId: "check-insulation", description: "Insulation check", planAreaId: "area-living", coveringWork: "Drywall (Gipskarton)", reference: DIN },
+  { checkId: "check-insulation", description: "Insulation check", planAreaId: "area-living", coveringWork: "Drywall (Gipskarton)" },
   { checkId: "check-sealing-tape-living", description: "Sealing tape at windows", planAreaId: "area-living", coveringWork: "Window frame cover" },
   { checkId: "check-junction-boxes", description: "Electrical junction boxes", planAreaId: "area-living-sockets", coveringWork: "Drywall / plaster", reference: OVE },
   { checkId: "check-underfloor-loop", description: "Underfloor heating loop test", planAreaId: "area-bathroom", coveringWork: "Screed pour", reference: ASI },

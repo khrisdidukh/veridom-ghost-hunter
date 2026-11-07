@@ -426,25 +426,25 @@ addPhoto({ id: "demo-photo-29", src: "Einbau_Anhydritestrich.jpg", fileName: "ga
 
 // ── Cover-up checklist (7 checks; ≥2 norm refs, ≥1 owner-defined, no numbers) ─
 const ASI = {
-  document: "ÖNORM B 2110",
-  edition: "2023",
+  document: "ÖNORM EN 806-4",
+  edition: "2010-07-15",
   issuer: "Austrian Standards International",
-  reviewedAt: "2025-01-15",
-  url: "https://www.austrian-standards.at/",
+  reviewedAt: "2026-11-07",
+  url: "https://austrian-standards.at/en/shop/onorm-en-806-4-2010-07-15~p1817037",
 };
 const DIN = {
-  document: "DIN 4108-2",
-  edition: "2022",
+  document: "DIN 4108-3",
+  edition: "2024-03",
   issuer: "Deutsches Institut für Normung",
-  reviewedAt: "2025-01-15",
-  url: "https://www.din.de/",
+  reviewedAt: "2026-11-07",
+  url: "https://www.dinmedia.de/de/norm/din-4108-3/373925063",
 };
 const OVE = {
   document: "OVE E 8101",
-  edition: "2021",
+  edition: "2025-10-01",
   issuer: "Österreichischer Verband für Elektrotechnik",
-  reviewedAt: "2025-01-15",
-  url: "https://www.ove.at/",
+  reviewedAt: "2026-11-07",
+  url: "https://www.ove.at/fileadmin/userdaten/docs/standardization/OVE-E8101_2025_Anwendungsbereich.pdf",
 };
 
 const checks = [
@@ -467,7 +467,6 @@ const checks = [
     description: "Insulation check",
     planAreaId: "area-living",
     coveringWork: "Drywall (Gipskarton)",
-    reference: DIN,
   },
   {
     checkId: "check-sealing-tape-living",

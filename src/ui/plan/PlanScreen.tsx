@@ -77,7 +77,7 @@ export function PlanScreen() {
 
   // The PDF URL: demo sheets are served from /demo; otherwise the stored name.
   const pdfUrl = project.meta.isDemo
-    ? `/demo/${sheet.pdfFileName}`
+    ? `/${sheet.pdfFileName.replace(/^\/?(demo\/)?/, "demo/")}`
     : sheet.pdfFileName;
 
   return (
