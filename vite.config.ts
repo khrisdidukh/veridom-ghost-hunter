@@ -4,6 +4,8 @@ import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 
 export default defineConfig({
+  // GitHub Pages serves the app under /<repo>/; local dev and tests use /.
+  base: process.env.BASE_PATH ?? "/",
   plugins: [react()],
   resolve: {
     alias: {
