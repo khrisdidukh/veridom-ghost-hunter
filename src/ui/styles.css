@@ -1,0 +1,295 @@
+/* Design tokens + base styles (tech.md: hand-written CSS, no UI kit).
+   Calm, precise, slightly eerie — "ghosts in the walls", never alarmist. */
+
+:root {
+  /* Palette */
+  --c-bg: #0f1419;
+  --c-surface: #1a2029;
+  --c-surface-2: #222a35;
+  --c-border: #2d3744;
+  --c-text: #e6edf3;
+  --c-text-dim: #9aa7b4;
+  --c-accent: #7c9cbf; /* muted spectral blue */
+  --c-accent-soft: #3b4a5e;
+
+  /* Severity */
+  --c-cover-up-soon: #d96a6a; /* red */
+  --c-covered: #d9a441; /* amber */
+  --c-info: #7a8794; /* grey */
+
+  /* Spacing */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+
+  /* Radius / type */
+  --radius: 8px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-size: 15px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font);
+  font-size: var(--font-size);
+  line-height: 1.5;
+}
+
+/* ── App layout ──────────────────────────────────────────── */
+.app-shell {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  height: 100vh;
+}
+
+.nav-rail {
+  background: var(--c-surface);
+  border-right: 1px solid var(--c-border);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.nav-rail__brand {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-bottom: var(--sp-4);
+}
+
+.nav-rail__brand small {
+  display: block;
+  color: var(--c-text-dim);
+  font-weight: 400;
+  font-size: 0.8em;
+}
+
+.nav-item {
+  background: none;
+  border: none;
+  color: var(--c-text-dim);
+  text-align: left;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font: inherit;
+}
+
+.nav-item:hover {
+  background: var(--c-surface-2);
+  color: var(--c-text);
+}
+
+.nav-item--active {
+  background: var(--c-accent-soft);
+  color: var(--c-text);
+}
+
+.main-content {
+  overflow: auto;
+  padding: var(--sp-5);
+}
+
+/* ── Banners ─────────────────────────────────────────────── */
+.banner {
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius);
+  margin-bottom: var(--sp-4);
+  border: 1px solid var(--c-border);
+  background: var(--c-surface-2);
+}
+
+.banner--warn {
+  border-color: var(--c-cover-up-soon);
+}
+
+/* ── Diary screen ────────────────────────────────────────── */
+.diary-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) 1fr;
+  gap: var(--sp-5);
+  align-items: start;
+}
+
+.entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.entry-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: var(--sp-3);
+  cursor: pointer;
+}
+
+.entry-card--selected {
+  border-color: var(--c-accent);
+}
+
+.entry-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.entry-card__date {
+  font-weight: 600;
+}
+
+.entry-card__summary {
+  color: var(--c-text-dim);
+  margin-top: var(--sp-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Badges ──────────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  font-size: 0.75em;
+  padding: 2px var(--sp-2);
+  border-radius: 999px;
+  border: 1px solid var(--c-border);
+  color: var(--c-text-dim);
+}
+
+.badge--owner {
+  border-color: var(--c-accent);
+  color: var(--c-accent);
+}
+
+.badge--contractor {
+  border-color: var(--c-covered);
+  color: var(--c-covered);
+}
+
+.badge--superseded {
+  border-color: var(--c-info);
+}
+
+.badge--correction {
+  border-color: var(--c-accent);
+  color: var(--c-accent);
+}
+
+.badge--tampered,
+.badge--broken {
+  border-color: var(--c-cover-up-soon);
+  color: var(--c-cover-up-soon);
+}
+
+/* ── Form ────────────────────────────────────────────────── */
+.entry-form {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.field > label {
+  color: var(--c-text-dim);
+  font-size: 0.85em;
+}
+
+.field input,
+.field textarea,
+.field select {
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  color: var(--c-text);
+  padding: var(--sp-2) var(--sp-3);
+  font: inherit;
+}
+
+.field textarea {
+  min-height: 60px;
+  resize: vertical;
+}
+
+.field--active input,
+.field--active textarea {
+  border-color: var(--c-accent);
+}
+
+.btn {
+  background: var(--c-accent-soft);
+  border: 1px solid var(--c-border);
+  color: var(--c-text);
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font: inherit;
+}
+
+.btn:hover {
+  background: var(--c-accent);
+  color: var(--c-bg);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--ghost {
+  background: none;
+}
+
+.row {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.muted {
+  color: var(--c-text-dim);
+}
+
+.transcript {
+  background: var(--c-bg);
+  border: 1px dashed var(--c-accent);
+  border-radius: var(--radius);
+  padding: var(--sp-2) var(--sp-3);
+  min-height: 2em;
+  color: var(--c-text-dim);
+}
+
+.weather-line {
+  color: var(--c-text-dim);
+  font-size: 0.9em;
+}
+
+.placeholder-screen {
+  color: var(--c-text-dim);
+}

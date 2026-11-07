@@ -49,10 +49,30 @@ export class IndexedDbStorage implements Storage {
           db.createObjectStore(PHOTO_STORE);
         }
       };
-      req.onsuccess = () => resolve(req.result);
+      req.onsuccess = () => {
+        const db = req.result;
+        // If another connection (e.g. a test's deleteDatabase, or a schema
+        // upgrade in a new tab) needs exclusive access, close this connection
+        // so it does not block. Drop the cached promise so the next call
+        // re-opens a fresh connection.
+        db.onversionchange = () => {
+          db.close();
+          this.dbPromise = null;
+        };
+        resolve(db);
+      };
       req.onerror = () => reject(req.error);
     });
     return this.dbPromise;
+  }
+
+  /** Close the cached connection, if any. Releases the IndexedDB handle. */
+  close(): void {
+    if (this.dbPromise) {
+      const pending = this.dbPromise;
+      this.dbPromise = null;
+      void pending.then((db) => db.close()).catch(() => undefined);
+    }
   }
 
   async loadProject(): Promise<Project | null> {

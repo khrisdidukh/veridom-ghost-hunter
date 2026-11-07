@@ -57,12 +57,12 @@ Ordered implementation plan. Each task is small, references requirement IDs, and
 
 ## Phase 5 — Diary UI
 
-- [ ] **T5.1** Set up React app shell: `AdapterContext` providing real adapters, `ProjectContext` for the current project + verification status, and a simple router (`/diary`, `/plan`, `/ghosts`, `/evidence`, `/settings`). *(design §5.6)*
-- [ ] **T5.2** Build the Diary screen list view: entries sorted newest-first, author badge, superseded/correction badges, chain warning badges. *(REQ-1.1, REQ-2.3 AC3, design §5.1)*
-- [ ] **T5.3** Build the Diary entry form: date, personnel, work performed, deliveries, problems, note, area multi-select, photo attach, weather summary. On save: call `buildEntry`, persist via storage adapter, fire `diary-saved`. *(REQ-1.1 AC1–AC2, REQ-1.3, REQ-1.4 AC1–AC3)*
-- [ ] **T5.4** Add the Correct button to existing entries: opens form pre-filled, sets `correctionOf`, saves as new entry via `buildCorrection`. Display original as superseded. *(REQ-2.3 AC1–AC3, design §5.1)*
-- [ ] **T5.5** Add voice input: show button if `SpeechAdapter.isAvailable()`, live transcript, stop button, place final transcript into active field. Hide with hint if unavailable. *(REQ-1.2 AC1–AC4)*
-- [ ] **T5.6** Integrate weather: on new entry, call `WeatherAdapter.fetch(date, lat, lng)`; display summary; on failure show "weather unavailable" and allow manual entry; label manual entries "manual entry". *(REQ-8.1 AC1–AC3, REQ-8.2 AC1–AC2)*
+- [x] **T5.1** Set up React app shell: `AdapterContext` providing real adapters, `ProjectContext` for the current project + verification status, and a simple router (`/diary`, `/plan`, `/ghosts`, `/evidence`, `/settings`). *(design §5.6)*
+- [x] **T5.2** Build the Diary screen list view: entries sorted newest-first, author badge, superseded/correction badges, chain warning badges. *(REQ-1.1, REQ-2.3 AC3, design §5.1)*
+- [x] **T5.3** Build the Diary entry form: date, personnel, work performed, deliveries, problems, note, area multi-select, photo attach, weather summary. On save: call `buildEntry`, persist via storage adapter, fire `diary-saved`. *(REQ-1.1 AC1–AC2, REQ-1.3, REQ-1.4 AC1–AC3)*
+- [x] **T5.4** Add the Correct button to existing entries: opens form pre-filled, sets `correctionOf`, saves as new entry via `buildCorrection`. Display original as superseded. *(REQ-2.3 AC1–AC3, design §5.1)*
+- [x] **T5.5** Add voice input: show button if `SpeechAdapter.isAvailable()`, live transcript, stop button, place final transcript into active field. Hide with hint if unavailable. *(REQ-1.2 AC1–AC4)*
+- [x] **T5.6** Integrate weather: on new entry, call `WeatherAdapter.fetch(date, lat, lng)`; display summary; on failure show "weather unavailable" and allow manual entry; label manual entries "manual entry". *(REQ-8.1 AC1–AC3, REQ-8.2 AC1–AC2)*
 
 ---
 
