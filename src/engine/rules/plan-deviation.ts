@@ -40,47 +40,19 @@ export const planDeviationRule: GhostRule = {
   run(project: Project): Finding[] {
     const findings: Finding[] = [];
 
-    // Build correction map: entryId → correction entry
+    // Build correction map: originalEntryId → correction entry.
+    // A correction supersedes the original (design §4.1): when evaluating a
+    // deviation we prefer the correction's workPerformed and cite it instead.
     const correctionsByOriginal = new Map<string, DiaryEntry>();
+    const supersededIds = new Set<string>();
     for (const entry of project.entries) {
       if (entry.correctionOf) {
-        // Use the latest correction (entries are sorted by createdAt ascending)
         correctionsByOriginal.set(entry.correctionOf, entry);
+        supersededIds.add(entry.correctionOf);
       }
     }
 
-    // Build latestWorkByArea: for each area, the entry with the latest createdAt
-    // that mentions that area and has non-empty workPerformed.
-    // If the entry is corrected, use the correction's workPerformed.
-    // Tie-break by entryId for determinism (P3: order-stable on shuffled inputs).
-    const latestWorkByArea = new Map<string, DiaryEntry>();
-    for (const entry of project.entries) {
-      if (!entry.workPerformed) continue;
-      // Skip entries that are corrections of another — they supersede, not add
-      if (entry.correctionOf) continue;
-      for (const areaId of entry.areaIds) {
-        const existing = latestWorkByArea.get(areaId);
-        if (!existing || entry.createdAt > existing.createdAt ||
-            (entry.createdAt === existing.createdAt && entry.entryId > existing.entryId)) {
-          latestWorkByArea.set(areaId, entry);
-        }
-      }
-    }
-
-    // Also check corrections — a correction's areaIds may differ from original
-    for (const entry of project.entries) {
-      if (!entry.correctionOf) continue;
-      if (!entry.workPerformed) continue;
-      for (const areaId of entry.areaIds) {
-        const existing = latestWorkByArea.get(areaId);
-        if (!existing || entry.createdAt > existing.createdAt ||
-            (entry.createdAt === existing.createdAt && entry.entryId > existing.entryId)) {
-          latestWorkByArea.set(areaId, entry);
-        }
-      }
-    }
-
-    // Collect all areas across all plan sheets
+    // Collect all areas across all plan sheets.
     const sheetByAreaId = new Map<string, PlanSheet>();
     const areaByAreaId = new Map<string, Area>();
     for (const sheet of project.planSheets) {
@@ -90,33 +62,53 @@ export const planDeviationRule: GhostRule = {
       }
     }
 
-    for (const [areaId, latestEntry] of latestWorkByArea) {
-      const area = areaByAreaId.get(areaId);
-      if (!area || !area.plannedWork) continue;
+    // For each area with plannedWork, find the latest diary entry (by createdAt,
+    // tie-broken by entryId for determinism — P3) that mentions the area, has a
+    // non-empty workPerformed, and contains a deviation marker. A later covering
+    // entry (e.g. "drywall installed") must not mask an earlier deviation, so we
+    // scan for the latest *deviation-bearing* entry rather than the latest entry.
+    for (const [areaId, area] of areaByAreaId) {
+      if (!area.plannedWork) continue;
       const sheet = sheetByAreaId.get(areaId);
       if (!sheet) continue;
 
-      // Get effective workPerformed (use correction if exists)
-      const effectiveEntry = correctionsByOriginal.get(latestEntry.entryId) ?? latestEntry;
-      const workText = effectiveEntry.workPerformed;
+      let deviationEntry: DiaryEntry | null = null;
+      for (const entry of project.entries) {
+        // Skip originals that have been superseded by a correction; the
+        // correction is evaluated on its own.
+        if (supersededIds.has(entry.entryId)) continue;
+        if (!entry.areaIds.includes(areaId)) continue;
 
-      // Check for deviation markers
-      const hasDeviationMarker = DEVIATION_MARKERS.some((marker) =>
-        workText.toLowerCase().includes(marker.toLowerCase()),
-      );
+        // The effective entry is the correction if one exists for this entry.
+        const effective = correctionsByOriginal.get(entry.entryId) ?? entry;
+        if (!effective.workPerformed) continue;
+        if (!hasDeviationMarker(effective.workPerformed)) continue;
 
-      if (!hasDeviationMarker) continue;
+        if (
+          !deviationEntry ||
+          effective.createdAt > deviationEntry.createdAt ||
+          (effective.createdAt === deviationEntry.createdAt &&
+            effective.entryId > deviationEntry.entryId)
+        ) {
+          deviationEntry = effective;
+        }
+      }
 
-      // Determine severity
+      if (!deviationEntry) continue;
+
+      const workText = deviationEntry.workPerformed;
       const severity = determineSeverity(project, areaId);
+      const marker = DEVIATION_MARKERS.find((m) =>
+        workText.toLowerCase().includes(m.toLowerCase()),
+      );
 
       const sources: SourceRef[] = [
         { kind: "plan", sheetId: sheet.sheetId, areaId },
-        { kind: "diary", entryId: effectiveEntry.entryId },
+        { kind: "diary", entryId: deviationEntry.entryId },
       ];
 
       findings.push({
-        findingId: `plan-deviation:${areaId}:${effectiveEntry.entryId}`,
+        findingId: `plan-deviation:${areaId}:${deviationEntry.entryId}`,
         ruleId: "plan-deviation",
         type: "plan-deviation",
         severity,
@@ -124,7 +116,7 @@ export const planDeviationRule: GhostRule = {
         description:
           `The diary records: "${workText}". ` +
           `The plan says: "${area.plannedWork}". ` +
-          `A deviation marker ("${DEVIATION_MARKERS.find((m) => workText.toLowerCase().includes(m.toLowerCase()))}") was found, ` +
+          `A deviation marker ("${marker}") was found, ` +
           `suggesting the as-built differs from the plan.`,
         sources,
         whatToDoNow:
@@ -143,82 +135,72 @@ export const planDeviationRule: GhostRule = {
 };
 
 /**
+ * True if the given diary work text contains any deviation marker.
+ */
+function hasDeviationMarker(text: string): boolean {
+  const lower = text.toLowerCase();
+  return DEVIATION_MARKERS.some((marker) => lower.includes(marker.toLowerCase()));
+}
+
+/**
  * Determine severity for a plan-deviation finding.
  *
- * - "covered" if any diary entry records covering work as done on this area.
- * - "cover-up-soon" if covering work is scheduled or started but not done.
- * - "info" if no covering work is relevant.
+ * Severity reflects the state of the covering work for the affected area:
+ * - "covered"       if covering work is recorded as happening or done.
+ * - "cover-up-soon" if covering work is only scheduled (future, not yet started).
+ * - "info"          if no covering work is relevant to the area.
  *
- * We check if any check's planAreaId matches and if the covering work
- * appears in diary entries for this area.
+ * Covering work for the area is identified either by a check whose planAreaId
+ * matches (using its coveringWork keyword) or by a generic covering keyword
+ * appearing in a diary entry for the area.
  */
 function determineSeverity(project: Project, areaId: string): Severity {
-  // Find checks for this area — their coveringWork tells us what would cover it
-  const checksForArea = project.checks.filter((c) => c.planAreaId === areaId);
-
-  // Find diary entries for this area
   const entriesForArea = project.entries.filter((e) => e.areaIds.includes(areaId));
 
-  // Check if covering work is done (any entry mentions the covering work keyword)
-  let coveringWorkStarted = false;
-  let coveringWorkDone = false;
-
-  for (const check of checksForArea) {
-    const coveringKeyword = check.coveringWork.toLowerCase().split(/\s+/)[0];
-    if (!coveringKeyword) continue;
-    for (const entry of entriesForArea) {
-      const text = (entry.workPerformed + " " + entry.note).toLowerCase();
-      if (text.includes(coveringKeyword)) {
-        coveringWorkStarted = true;
-        // Check if the work is described as completed (past tense or done markers)
-        if (
-          text.includes("done") ||
-          text.includes("completed") ||
-          text.includes("fertig") ||
-          text.includes("abgeschlossen") ||
-          text.includes("poured") ||
-          text.includes("installed") ||
-          text.includes("gelegt") ||
-          text.includes("verlegt") ||
-          text.includes("eingebaut")
-        ) {
-          coveringWorkDone = true;
-        }
-      }
-    }
+  // Covering-work keywords: from checks targeting this area, plus generics.
+  const coveringKeywords = new Set<string>();
+  for (const check of project.checks) {
+    if (check.planAreaId !== areaId) continue;
+    const kw = check.coveringWork.toLowerCase().split(/\s+/)[0];
+    if (kw) coveringKeywords.add(kw);
   }
-
-  if (coveringWorkDone) return "covered";
-  if (coveringWorkStarted) return "cover-up-soon";
-
-  // Also check if any diary entry for this area mentions any covering work
-  // even without a check (e.g., "screed", "drywall", "Estrich", "Gipskarton")
-  const genericCoveringKeywords = [
+  for (const kw of [
     "screed", "drywall", "estrich", "gipskarton",
     "plaster", "putz", "tiling", "fliesen",
-  ];
+  ]) {
+    coveringKeywords.add(kw);
+  }
+
+  let coveringScheduled = false;
+  let coveringHappening = false;
+
   for (const entry of entriesForArea) {
     const text = (entry.workPerformed + " " + entry.note).toLowerCase();
-    for (const kw of genericCoveringKeywords) {
-      if (text.includes(kw)) {
-        coveringWorkStarted = true;
-        if (
-          text.includes("done") ||
-          text.includes("completed") ||
-          text.includes("fertig") ||
-          text.includes("poured") ||
-          text.includes("installed") ||
-          text.includes("gelegt") ||
-          text.includes("verlegt") ||
-          text.includes("eingebaut")
-        ) {
-          coveringWorkDone = true;
-        }
-      }
+    const mentionsCovering = [...coveringKeywords].some((kw) => text.includes(kw));
+    if (!mentionsCovering) continue;
+
+    if (isScheduledText(text)) {
+      coveringScheduled = true;
+    } else {
+      // The covering work is recorded as started or done, not merely planned.
+      coveringHappening = true;
     }
   }
 
-  if (coveringWorkDone) return "covered";
-  if (coveringWorkStarted) return "cover-up-soon";
+  if (coveringHappening) return "covered";
+  if (coveringScheduled) return "cover-up-soon";
   return "info";
+}
+
+const SCHEDULED_MARKERS = [
+  "scheduled", "planned", "geplant", "folgende woche", "next week",
+  "nächste woche", "demnächst", "upcoming",
+];
+
+/**
+ * True if the text indicates the work is only scheduled/planned (future),
+ * not yet started or done.
+ */
+function isScheduledText(text: string): boolean {
+  return SCHEDULED_MARKERS.some((m) => text.includes(m));
 }

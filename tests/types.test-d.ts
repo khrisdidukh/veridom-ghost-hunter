@@ -26,8 +26,9 @@ describe("type-level assertions", () => {
   });
 
   it("Severity is one of the three allowed values", () => {
+    expectTypeOf<Severity>().toEqualTypeOf<"cover-up-soon" | "covered" | "info">();
     const s: Severity = "cover-up-soon";
-    expectTypeOf(s).toEqualTypeOf<Severity>();
+    expectTypeOf(s).toMatchTypeOf<Severity>();
   });
 
   it("SourceRef is a discriminated union", () => {

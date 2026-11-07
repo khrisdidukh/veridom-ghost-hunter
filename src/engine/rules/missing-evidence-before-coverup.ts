@@ -40,13 +40,6 @@ import type { GhostRule } from "../types";
  * - Photo dated after covering → does not count as evidence.
  */
 
-// Keywords that indicate covering work is done (past tense / completion markers)
-const DONE_MARKERS = [
-  "done", "completed", "finished", "fertig", "abgeschlossen",
-  "poured", "installed", "gelegt", "verlegt", "eingebaut",
-  "gemacht", "gestellt", "gebaut", "angebracht",
-];
-
 // Keywords that indicate covering work is scheduled but not started
 const SCHEDULED_MARKERS = [
   "scheduled", "planned", "geplant", "folgende woche", "next week",
@@ -98,17 +91,17 @@ export const missingEvidenceBeforeCoverupRule: GhostRule = {
       // Use the earliest covering entry
       const earliestCovering = coveringEntries[0]!;
 
-      // Determine if covering work is done or scheduled
+      // Determine if covering work is scheduled (future) or recorded (started/done).
       const coveringText = (
         earliestCovering.workPerformed + " " + earliestCovering.note
       ).toLowerCase();
-      const isDone = DONE_MARKERS.some((m) => coveringText.includes(m));
-      const isScheduled = !isDone && SCHEDULED_MARKERS.some((m) => coveringText.includes(m));
+      const isScheduled = SCHEDULED_MARKERS.some((m) => coveringText.includes(m));
 
-      // If covering work is only mentioned but neither done nor scheduled → no finding
-      if (!isDone && !isScheduled) continue;
-
-      const severity: Severity = isDone ? "covered" : "cover-up-soon";
+      // A covering entry that matches the keyword means the covering work is at
+      // least mentioned. Per design §4.2: scheduled-but-not-started → cover-up-soon;
+      // started or done → covered. (We treat any non-scheduled covering record as
+      // the work having physically begun, so the evidence window has closed.)
+      const severity: Severity = isScheduled ? "cover-up-soon" : "covered";
 
       // Check for evidence of the check's description before the covering date
       const checkKeyword = extractKeyword(check.description);

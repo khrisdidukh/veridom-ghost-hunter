@@ -22,12 +22,12 @@ Ordered implementation plan. Each task is small, references requirement IDs, and
 
 ## Phase 2 — Hash chain and diary (test-first)
 
-- [ ] **T2.1** Write `src/diary/canonical.ts` with `canonicalContent(entry)` and `stableStringify(obj)`. Write tests in `tests/diary/canonical.test.ts`: (a) key order is alphabetical, (b) `hash` and `previousHash` are excluded, (c) re-parsing the output produces the same string (P5), (d) `undefined` fields are omitted. *(REQ-2.1 AC3, design §3.1, P5)*
-- [ ] **T2.2** Write `src/diary/hash.ts` with the `Sha256` interface and `webCryptoSha256` implementation. Write a `fakeSha256` (synchronous `djb2`-based) for tests. *(REQ-2.1 AC1, design §3.2)*
-- [ ] **T2.3** Write `src/diary/entryBuilder.ts` with `buildEntry(input, previousEntry, hashFn)`. Tests: first entry has `previousHash = "genesis"`, content hash is stable, `areaIds`/`photoIds` are sorted before hashing, correction entries set `correctionOf`. *(REQ-2.1 AC1–AC3, design §3.3)*
-- [ ] **T2.4** Write `src/diary/verifyChain.ts` with `verifyChain(entries, hashFn)`. Tests: valid chain → `ok: true`; mutated field → tampered entry; broken link → reported; empty chain → `ok: true`; single entry with wrong genesis → broken. *(REQ-2.2 AC1–AC2, design §3.4)*
-- [ ] **T2.5** Write `src/diary/corrections.ts` with `buildCorrection(original, input, chain, hashFn)`. Tests: original entry unchanged after correction, chain still verifies, correction has `correctionOf` set. *(REQ-2.3 AC1–AC2, design §3.5, P4)*
-- [ ] **T2.6** Write `tests/property/chain-properties.test.ts` with fast-check property P1 (chain verifies iff untouched) and P4 (corrections never mutate originals). Use `fakeSha256`. Run 1000 iterations. *(REQ-2.1, REQ-2.2, REQ-2.3, design §8 P1/P4)*
+- [x] **T2.1** Write `src/diary/canonical.ts` with `canonicalContent(entry)` and `stableStringify(obj)`. Write tests in `tests/diary/canonical.test.ts`: (a) key order is alphabetical, (b) `hash` and `previousHash` are excluded, (c) re-parsing the output produces the same string (P5), (d) `undefined` fields are omitted. *(REQ-2.1 AC3, design §3.1, P5)*
+- [x] **T2.2** Write `src/diary/hash.ts` with the `Sha256` interface and `webCryptoSha256` implementation. Write a `fakeSha256` (synchronous `djb2`-based) for tests. *(REQ-2.1 AC1, design §3.2)*
+- [x] **T2.3** Write `src/diary/entryBuilder.ts` with `buildEntry(input, previousEntry, hashFn)`. Tests: first entry has `previousHash = "genesis"`, content hash is stable, `areaIds`/`photoIds` are sorted before hashing, correction entries set `correctionOf`. *(REQ-2.1 AC1–AC3, design §3.3)*
+- [x] **T2.4** Write `src/diary/verifyChain.ts` with `verifyChain(entries, hashFn)`. Tests: valid chain → `ok: true`; mutated field → tampered entry; broken link → reported; empty chain → `ok: true`; single entry with wrong genesis → broken. *(REQ-2.2 AC1–AC2, design §3.4)*
+- [x] **T2.5** Write `src/diary/corrections.ts` with `buildCorrection(original, input, chain, hashFn)`. Tests: original entry unchanged after correction, chain still verifies, correction has `correctionOf` set. *(REQ-2.3 AC1–AC2, design §3.5, P4)*
+- [x] **T2.6** Write `tests/property/chain-properties.test.ts` with fast-check property P1 (chain verifies iff untouched) and P4 (corrections never mutate originals). Use `fakeSha256`. Run 1000 iterations. *(REQ-2.1, REQ-2.2, REQ-2.3, design §8 P1/P4)*
 
 ---
 

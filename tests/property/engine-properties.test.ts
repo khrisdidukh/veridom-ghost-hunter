@@ -147,7 +147,6 @@ const fcValidProject: fc.Arbitrary<Project> = fc
           .map((id) => areaIdMap.get(id)!),
       };
     });
-    const validPhotoIds = new Set(photos.map((p) => p.photoId));
 
     // Remap entry IDs to be unique and fix references
     const entryIdMap = new Map<string, string>();
