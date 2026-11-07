@@ -100,11 +100,11 @@ Ordered implementation plan. Each task is small, references requirement IDs, and
 
 ## Phase 10 — Export / import
 
-- [ ] **T10.1** Write `src/diary/serialize.ts` (or `src/adapters/exportImport.ts`): `serializeForExport(project)` → JSON string (project metadata, plan sheets, full diary with hashes, photo metadata, checklist, last findings). `parseImport(json)` → `Project`. *(REQ-9.1 AC1, REQ-9.2 AC1)*
-- [ ] **T10.2** Build ZIP export: collect all photo blobs from IndexedDB, create a ZIP named by `photoId`. Use a ZIP library (e.g. `fflate`) in the browser. *(REQ-9.1 AC2)*
-- [ ] **T10.3** Export flow: run `verifyChain` first; abort with broken-entry list on failure. Otherwise produce JSON + photos ZIP. *(REQ-9.1 AC3, REQ-2.4 AC1–AC2)*
-- [ ] **T10.4** Import flow: parse JSON, `verifyChain`; on failure warn and ask to proceed/abort. Load into IndexedDB. Extract photos from ZIP and store blobs. *(REQ-9.2 AC1–AC3)*
-- [ ] **T10.5** Write `tests/property/round-trip-properties.test.ts` with P6 (round-trip export/import preserves data and chain verifies). 1000 iterations. *(REQ-9.3 AC1–AC2, design §8 P6)*
+- [x] **T10.1** Write `src/diary/serialize.ts` (or `src/adapters/exportImport.ts`): `serializeForExport(project)` → JSON string (project metadata, plan sheets, full diary with hashes, photo metadata, checklist, last findings). `parseImport(json)` → `Project`. *(REQ-9.1 AC1, REQ-9.2 AC1)*
+- [x] **T10.2** Build ZIP export: collect all photo blobs from IndexedDB, create a ZIP named by `photoId`. Use a ZIP library (e.g. `fflate`) in the browser. *(REQ-9.1 AC2)*
+- [x] **T10.3** Export flow: run `verifyChain` first; abort with broken-entry list on failure. Otherwise produce JSON + photos ZIP. *(REQ-9.1 AC3, REQ-2.4 AC1–AC2)*
+- [x] **T10.4** Import flow: parse JSON, `verifyChain`; on failure warn and ask to proceed/abort. Load into IndexedDB. Extract photos from ZIP and store blobs. *(REQ-9.2 AC1–AC3)*
+- [x] **T10.5** Write `tests/property/round-trip-properties.test.ts` with P6 (round-trip export/import preserves data and chain verifies). 1000 iterations. *(REQ-9.3 AC1–AC2, design §8 P6)*
 
 ---
 
