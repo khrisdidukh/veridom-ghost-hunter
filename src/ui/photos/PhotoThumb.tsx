@@ -27,8 +27,10 @@ export function PhotoThumb({ photoId, alt, className }: PhotoThumbProps) {
         if (cancelled || !blob) return;
         objectUrl = URL.createObjectURL(blob);
         setUrl(objectUrl);
-      } catch {
-        // A missing blob renders as the placeholder; never throws.
+      } catch (err) {
+        // A missing blob renders as the placeholder; never throws. Log so the
+        // failure is visible in the console (design §7.3 — no silent failures).
+        console.warn(`PhotoThumb: could not load blob ${photoId}`, err);
       }
     })();
     return () => {

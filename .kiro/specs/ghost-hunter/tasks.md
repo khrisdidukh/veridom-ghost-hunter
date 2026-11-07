@@ -120,9 +120,9 @@ Ordered implementation plan. Each task is small, references requirement IDs, and
 
 ## Phase 12 — Polish and integration
 
-- [ ] **T12.1** Add chain verification on load: after reading project from IndexedDB, run `verifyChain`, attach result to app state. Show modal warning if verification fails. *(REQ-2.2 AC1–AC2)*
-- [ ] **T12.2** Evidence screen: cross-reference view per plan area (linked entries + photos grid), photo gallery with EXIF info. Read-only. *(design §5.4)*
-- [ ] **T12.3** Settings screen: export, import, load demo, "Verify now" button with status. *(design §5.5)*
-- [ ] **T12.4** Add design tokens (CSS custom properties) and apply the calm/slightly-eerie Kiroween theme. No UI kit. *(tech.md)*
-- [ ] **T12.5** Error handling pass: verify every adapter call is wrapped (PDF render, EXIF, weather, speech, IndexedDB). Ensure no silent failures — every error surfaces to user + console. *(design §7.2–§7.3)*
+- [x] **T12.1** Add chain verification on load: after reading project from IndexedDB, run `verifyChain`, attach result to app state. Show modal warning if verification fails. *(REQ-2.2 AC1–AC2)*
+- [x] **T12.2** Evidence screen: cross-reference view per plan area (linked entries + photos grid), photo gallery with EXIF info. Read-only. *(design §5.4)*
+- [x] **T12.3** Settings screen: export, import, load demo, "Verify now" button with status. *(design §5.5)*
+- [x] **T12.4** Add design tokens (CSS custom properties) and apply the calm/slightly-eerie Kiroween theme. No UI kit. *(tech.md)*
+- [x] **T12.5** Error handling pass: verify every adapter call is wrapped (PDF render, EXIF, weather, speech, IndexedDB). Ensure no silent failures — every error surfaces to user + console. *(design §7.2–§7.3)*
 - [ ] **T12.6** Run the full test suite (`npx vitest run`), fix any failures. Run a production build (`npm run build`) and verify it outputs a static `dist/`. *(tech.md)*

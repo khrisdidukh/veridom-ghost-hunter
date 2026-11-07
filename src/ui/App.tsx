@@ -1,15 +1,16 @@
 /**
- * App shell (T5.1).
+ * App shell (T5.1, T12.1, T12.3).
  *
  * A single-page app with a left nav rail and a main content area. The router
- * selects the active screen. Only the Diary screen is implemented in Phase 5;
- * the other screens are placeholders filled in later phases.
+ * selects the active screen. Providers are composed here:
+ * AdapterProvider → ProjectProvider → RouterProvider → shell.
  *
- * Providers are composed here: AdapterProvider → ProjectProvider →
- * RouterProvider → shell.
+ * On a failing hash-chain verification at load, a warning modal lists the
+ * tampered/broken entries once (REQ-2.2 AC2–AC3); the owner can dismiss it and
+ * continue read-only or jump to Settings.
  */
 import type { Adapters } from "./AdapterContext";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AdapterProvider, productionAdapters } from "./AdapterContext";
 import { ProjectProvider, useProject } from "./ProjectContext";
 import { RouterProvider, useRouter } from "./router";
@@ -19,6 +20,8 @@ import { PlanScreen } from "./plan/PlanScreen";
 import { EvidenceScreen } from "./evidence/EvidenceScreen";
 import { GhostsScreen } from "./ghosts/GhostsScreen";
 import { ChecklistScreen } from "./checklist/ChecklistScreen";
+import { SettingsScreen } from "./settings/SettingsScreen";
+import { ChainWarningModal } from "./components/ChainWarningModal";
 
 const NAV_ITEMS: { screen: Screen; label: string }[] = [
   { screen: "diary", label: "Diary" },
@@ -49,15 +52,6 @@ function NavRail() {
         </button>
       ))}
     </nav>
-  );
-}
-
-function PlaceholderScreen({ title }: { title: string }) {
-  return (
-    <div className="placeholder-screen">
-      <h1>{title}</h1>
-      <p>This screen is implemented in a later phase.</p>
-    </div>
   );
 }
 
@@ -116,12 +110,29 @@ function ScreenRouter() {
     case "checklist":
       return <ChecklistScreen />;
     case "settings":
-      return <PlaceholderScreen title="Settings" />;
+      return <SettingsScreen />;
   }
 }
 
 function Shell() {
   const { loading, error, verification, project } = useProject();
+  const { navigate } = useRouter();
+  // Show the chain-warning modal once per failing load. Dismiss is remembered
+  // so re-verifying from Settings does not re-pop the modal.
+  const [modalDismissed, setModalDismissed] = useState(false);
+  useEffect(() => {
+    // A fresh project load resets the dismissal so a newly loaded broken
+    // project warns again.
+    setModalDismissed(false);
+  }, [project?.meta.projectId]);
+
+  const showModal =
+    !loading &&
+    !!project &&
+    !!verification &&
+    !verification.ok &&
+    !modalDismissed;
+
   return (
     <div className="app-shell">
       <NavRail />
@@ -141,6 +152,16 @@ function Shell() {
           <HomeScreen />
         )}
       </main>
+      {showModal && verification && (
+        <ChainWarningModal
+          verification={verification}
+          onDismiss={() => setModalDismissed(true)}
+          onOpenSettings={() => {
+            setModalDismissed(true);
+            navigate("settings");
+          }}
+        />
+      )}
     </div>
   );
 }

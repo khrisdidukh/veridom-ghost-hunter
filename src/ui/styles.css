@@ -2,20 +2,21 @@
    Calm, precise, slightly eerie — "ghosts in the walls", never alarmist. */
 
 :root {
-  /* Palette */
-  --c-bg: #0f1419;
-  --c-surface: #1a2029;
-  --c-surface-2: #222a35;
+  /* Palette — deep night-blue "walls", calm and slightly eerie. */
+  --c-bg: #0e1218;
+  --c-surface: #171d26;
+  --c-surface-2: #212a36;
   --c-border: #2d3744;
   --c-text: #e6edf3;
-  --c-text-dim: #9aa7b4;
-  --c-accent: #7c9cbf; /* muted spectral blue */
-  --c-accent-soft: #3b4a5e;
+  --c-text-dim: #96a3b1;
+  --c-accent: #8aa6c8; /* muted spectral blue */
+  --c-accent-soft: #38485c;
+  --c-spectral: #9fe3d6; /* faint ghost-glow teal, used sparingly */
 
   /* Severity */
-  --c-cover-up-soon: #d96a6a; /* red */
-  --c-covered: #d9a441; /* amber */
-  --c-info: #7a8794; /* grey */
+  --c-cover-up-soon: #e07a7a; /* red — act now */
+  --c-covered: #e0b057; /* amber — already covered */
+  --c-info: #7a8794; /* grey — advisory */
 
   /* Spacing */
   --sp-1: 4px;
@@ -25,10 +26,11 @@
   --sp-5: 24px;
   --sp-6: 32px;
 
-  /* Radius / type */
+  /* Radius / type / motion */
   --radius: 8px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-size: 15px;
+  --shadow-ghost: 0 0 0 1px var(--c-border), 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 * {
@@ -44,6 +46,18 @@ body,
 
 body {
   background: var(--c-bg);
+  background-image:
+    radial-gradient(
+      60% 50% at 80% -10%,
+      rgba(159, 227, 214, 0.05),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 40% at 0% 110%,
+      rgba(138, 166, 200, 0.05),
+      transparent 70%
+    );
+  background-attachment: fixed;
   color: var(--c-text);
   font-family: var(--font);
   font-size: var(--font-size);
@@ -70,6 +84,7 @@ body {
   font-weight: 600;
   letter-spacing: 0.02em;
   margin-bottom: var(--sp-4);
+  text-shadow: 0 0 12px rgba(159, 227, 214, 0.25);
 }
 
 .nav-rail__brand small {
@@ -98,6 +113,7 @@ body {
 .nav-item--active {
   background: var(--c-accent-soft);
   color: var(--c-text);
+  box-shadow: inset 3px 0 0 var(--c-spectral);
 }
 
 .main-content {
@@ -689,4 +705,81 @@ body {
 .button--primary {
   background: var(--c-accent-soft);
   border-color: var(--c-accent);
+}
+
+/* ── Evidence coverage grid (T12.2) ──────────────────────── */
+.coverage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-4);
+}
+
+.coverage-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.coverage-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-2);
+  border-bottom: 1px solid var(--c-border);
+  padding-bottom: var(--sp-2);
+}
+
+.coverage-card__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.coverage-card__photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--sp-2);
+}
+
+.coverage-photo {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.coverage-photo figcaption {
+  font-size: 0.8em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Settings screen (T12.3) ─────────────────────────────── */
+.settings-screen {
+  max-width: 720px;
+}
+
+.settings-screen .evidence-section h2 {
+  border-bottom: 1px solid var(--c-border);
+  padding-bottom: var(--sp-2);
+}
+
+/* Inline code inside the chain-warning modal. */
+.modal code {
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-size: 0.85em;
+}
+
+.modal h3 {
+  font-size: 0.9em;
+  color: var(--c-text-dim);
+  margin: var(--sp-3) 0 var(--sp-2);
 }
