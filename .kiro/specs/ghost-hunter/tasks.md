@@ -110,11 +110,11 @@ Ordered implementation plan. Each task is small, references requirement IDs, and
 
 ## Phase 11 — Demo project
 
-- [ ] **T11.1** Create `public/demo/plan-ground-floor.pdf` and `public/demo/plan-electrical.pdf` — simple sample floor plans (can be generated or sourced royalty-free). *(REQ-10.1 AC1, design §9.1)*
-- [ ] **T11.2** Create `public/demo/photos/` with ~30 JPEGs with EXIF metadata (dates matching diary days; some with GPS near Klosterneuburg; one with a date 3 days off for Ghost D). *(REQ-10.1 AC1, design §9.2)*
-- [ ] **T11.3** Write `public/demo/project.json`: project meta (Klosterneuburg, `isDemo: true`), 2 plan sheets with 6–8 areas, ~20 diary entries with valid hash chain (compute hashes with the real builder), ~30 photo metas, 6–7 checks per design §9.3. *(REQ-10.1 AC1–AC2, REQ-10.2 AC1–AC3)*
-- [ ] **T11.4** Verify the four planted ghosts: run `runGhostHunt` on the demo project in a test and assert exactly the four expected findings (A: missing-evidence vapour barrier, B: plan-deviation socket, C: missing-evidence pressure test, D: source-contradiction window photo date). Adjust demo data until the test passes. *(REQ-10.1 AC3, design §9.4, §9.6)*
-- [ ] **T11.5** Build demo loading: "Load demo project" button on home screen when no project loaded. Fetch `/demo/project.json`, load photos from `/demo/photos/`, populate IndexedDB, render plans, run initial ghost hunt. Label "Demo — sample data" in the UI header. *(REQ-10.3 AC1–AC3, design §9.5)*
+- [x] **T11.1** Create `public/demo/plan-ground-floor.pdf` and `public/demo/plan-electrical.pdf` — simple sample floor plans (can be generated or sourced royalty-free). *(REQ-10.1 AC1, design §9.1)*
+- [x] **T11.2** Create `public/demo/photos/` with ~30 JPEGs with EXIF metadata (dates matching diary days; some with GPS near Klosterneuburg; one with a date 3 days off for Ghost D). *(REQ-10.1 AC1, design §9.2)*
+- [x] **T11.3** Write `public/demo/project.json`: project meta (Klosterneuburg, `isDemo: true`), 2 plan sheets with 6–8 areas, ~20 diary entries with valid hash chain (compute hashes with the real builder), ~30 photo metas, 6–7 checks per design §9.3. *(REQ-10.1 AC1–AC2, REQ-10.2 AC1–AC3)*
+- [x] **T11.4** Verify the four planted ghosts: run `runGhostHunt` on the demo project in a test and assert exactly the four expected findings (A: missing-evidence vapour barrier, B: plan-deviation socket, C: missing-evidence pressure test, D: source-contradiction window photo date). Adjust demo data until the test passes. *(REQ-10.1 AC3, design §9.4, §9.6)*
+- [x] **T11.5** Build demo loading: "Load demo project" button on home screen when no project loaded. Fetch `/demo/project.json`, load photos from `/demo/photos/`, populate IndexedDB, render plans, run initial ghost hunt. Label "Demo — sample data" in the UI header. *(REQ-10.3 AC1–AC3, design §9.5)*
 
 ---
 

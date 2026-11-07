@@ -9,6 +9,7 @@
  * RouterProvider → shell.
  */
 import type { Adapters } from "./AdapterContext";
+import { useState } from "react";
 import { AdapterProvider, productionAdapters } from "./AdapterContext";
 import { ProjectProvider, useProject } from "./ProjectContext";
 import { RouterProvider, useRouter } from "./router";
@@ -60,6 +61,47 @@ function PlaceholderScreen({ title }: { title: string }) {
   );
 }
 
+/**
+ * Home screen shown when no project is loaded (REQ-10.3 AC1). Offers the
+ * one-click demo load. Any load error surfaces via the Shell banner.
+ */
+function HomeScreen() {
+  const { loadDemo } = useProject();
+  const [busy, setBusy] = useState(false);
+
+  const onLoadDemo = async () => {
+    setBusy(true);
+    try {
+      await loadDemo();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="home-screen">
+      <h1>Veridom Ghost Hunter</h1>
+      <p className="muted">
+        A construction diary that hunts for the ghosts in your walls — plan
+        deviations, missing checks before cover-up, and contradictory evidence.
+      </p>
+      <p>
+        No project is loaded yet. Load the bundled demo — a small Klosterneuburg
+        apartment renovation with four planted ghosts — to explore the full
+        workflow.
+      </p>
+      <button
+        type="button"
+        className="button button--primary"
+        onClick={onLoadDemo}
+        disabled={busy}
+      >
+        {busy ? "Loading demo…" : "Load demo project"}
+      </button>
+    </div>
+  );
+}
+
 function ScreenRouter() {
   const { screen } = useRouter();
   switch (screen) {
@@ -79,7 +121,7 @@ function ScreenRouter() {
 }
 
 function Shell() {
-  const { loading, error, verification } = useProject();
+  const { loading, error, verification, project } = useProject();
   return (
     <div className="app-shell">
       <NavRail />
@@ -91,7 +133,13 @@ function Shell() {
             chain is broken — see the warning badges in the diary.
           </div>
         )}
-        {loading ? <p className="muted">Loading…</p> : <ScreenRouter />}
+        {loading ? (
+          <p className="muted">Loading…</p>
+        ) : project ? (
+          <ScreenRouter />
+        ) : (
+          <HomeScreen />
+        )}
       </main>
     </div>
   );

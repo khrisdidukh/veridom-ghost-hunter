@@ -115,7 +115,7 @@ export function parseImport(json: string): Project {
     );
   }
 
-  assertProjectShape(project as Record<string, unknown>);
+  assertProjectShape(project as unknown as Record<string, unknown>);
   return project as Project;
 }
 

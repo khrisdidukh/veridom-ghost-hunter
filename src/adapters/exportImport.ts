@@ -53,10 +53,16 @@ export interface PhotoBlobSource {
  * Infer a file extension for a photo's ZIP entry from its original file name.
  * Falls back to `.jpg`. The extension is cosmetic — import matches by the
  * `photoId` stem, so any extension round-trips.
+ *
+ * The extension is sanitised to a leading dot plus alphanumerics only: a
+ * `fileName` may contain arbitrary characters (including `/` or extra dots),
+ * which must never leak into the entry name, or the `photoId` stem could not be
+ * recovered on import. Anything unexpected falls back to `.jpg`.
  */
 function zipEntryName(photoId: string, fileName: string): string {
   const dot = fileName.lastIndexOf(".");
-  const ext = dot >= 0 ? fileName.slice(dot) : ".jpg";
+  const raw = dot >= 0 ? fileName.slice(dot + 1) : "";
+  const ext = /^[A-Za-z0-9]+$/.test(raw) ? `.${raw}` : ".jpg";
   return `${photoId}${ext}`;
 }
 
@@ -141,6 +147,11 @@ export async function loadImportIntoStorage(
   storage: Storage,
 ): Promise<void> {
   await storage.saveProject(project);
+
+  // An empty ZIP (no photos, or a deliberately empty byte array) is valid: the
+  // project may have no photo blobs. `unzipSync` throws "invalid zip data" on a
+  // zero-length buffer, so skip extraction entirely in that case.
+  if (photosZip.length === 0) return;
 
   const knownPhotoIds = new Set(project.photos.map((p) => p.photoId));
   const entries = unzipSync(photosZip);

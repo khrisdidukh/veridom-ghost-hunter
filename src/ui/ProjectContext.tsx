@@ -33,6 +33,7 @@ import { verifyChain } from "@/diary/verifyChain";
 import { webCryptoSha256 } from "@/diary/hash";
 import { runGhostHunt } from "@/engine/runGhostHunt";
 import { useAdapters } from "./AdapterContext";
+import { loadDemoProject } from "./demoLoader";
 
 export interface ProjectContextValue {
   /** The current project, or `null` while loading / before a project exists. */
@@ -45,6 +46,11 @@ export interface ProjectContextValue {
   error: string | null;
   /** Replace the whole project (e.g. after import or demo load) and persist it. */
   setProject(project: Project): Promise<void>;
+  /**
+   * Load the bundled demo project (REQ-10.3): fetch its JSON + photo blobs,
+   * store them, run the initial ghost hunt, and make it the current project.
+   */
+  loadDemo(): Promise<void>;
   /** Append a new diary entry from form input; re-runs the ghost hunt. */
   saveEntry(input: EntryInput): Promise<void>;
   /** Append a correction of an existing entry; re-runs the ghost hunt. */
@@ -134,6 +140,19 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     },
     [persist],
   );
+
+  const loadDemo = useCallback(async () => {
+    try {
+      const demo = await loadDemoProject(storage);
+      // Run the initial ghost hunt so the Ghosts screen is populated on load
+      // (REQ-10.3 AC2).
+      const findings = runGhostHunt(demo);
+      await persist({ ...demo, findings });
+      setFindingsStale(false);
+    } catch (err) {
+      setError(`Could not load demo project: ${String(err)}`);
+    }
+  }, [storage, persist]);
 
   /** Append `entry` to the project, re-run the ghost hunt, and persist. */
   const appendEntry = useCallback(
@@ -242,6 +261,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       loading,
       error,
       setProject,
+      loadDemo,
       saveEntry,
       saveCorrection,
       rerunGhostHunt,
@@ -258,6 +278,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       loading,
       error,
       setProject,
+      loadDemo,
       saveEntry,
       saveCorrection,
       rerunGhostHunt,
