@@ -6,6 +6,8 @@ On a building site the expensive mistakes get covered up: screed poured over pip
 
 Veridom Ghost Hunter revives the old paper construction diary (*Bautagebuch*) as a tamper-evident, hash-chained log. It then hunts for ghosts by comparing three sources: the approved plan, the diary with its photos, and a checklist of what must be checked before something is covered. Every finding cites its sources. A missing proof is a finding too.
 
+**Live demo:** https://khrisdidukh.github.io/veridom-ghost-hunter/ (click "Load demo project")
+
 Built for **Kiroween 2026** (Frankenstein category) with **Kiro**, as a new module of [Veridom](https://veridom.space), a house-building control app for private builders in Austria.
 
 ## What it does
