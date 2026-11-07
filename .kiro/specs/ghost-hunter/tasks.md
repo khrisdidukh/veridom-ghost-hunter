@@ -47,11 +47,11 @@ Ordered implementation plan. Each task is small, references requirement IDs, and
 
 ## Phase 4 — Adapters (test-first with fakes)
 
-- [ ] **T4.1** Define adapter interfaces in `src/adapters/interfaces.ts`: `Storage`, `ExifAdapter`, `WeatherAdapter`, `SpeechAdapter`. *(design §6)*
-- [ ] **T4.2** Write `src/adapters/storage.ts` implementing `Storage` with IndexedDB (`veridom-ghost-hunter` DB, `project` + `photos` stores). Tests with a mocked `indexedDB` (fake-indexeddb or manual fake): save/load project round-trip, save/get photo blob, delete photo. *(REQ-3.1 AC1, design §6.1)*
-- [ ] **T4.3** Write `src/adapters/exif.ts` implementing `ExifAdapter` with `exifr`. Tests: extract date and GPS from a JPEG buffer (bundled test image), missing EXIF returns `undefined`. *(REQ-3.1 AC2, REQ-3.2 AC1, design §6.2)*
-- [ ] **T4.4** Write `src/adapters/weather.ts` implementing `WeatherAdapter` with Open-Meteo archive API. Tests: parse a fixture response into `Weather`; network error → `null`; parse error → `null`. *(REQ-8.1 AC1–AC3, design §6.3)*
-- [ ] **T4.5** Write `src/adapters/speech.ts` implementing `SpeechAdapter` wrapping `SpeechRecognition`. Tests: `isAvailable()` returns false when API absent; start/stop calls delegate to the API. *(REQ-1.2 AC1–AC4, design §6.4)*
+- [x] **T4.1** Define adapter interfaces in `src/adapters/interfaces.ts`: `Storage`, `ExifAdapter`, `WeatherAdapter`, `SpeechAdapter`. *(design §6)*
+- [x] **T4.2** Write `src/adapters/storage.ts` implementing `Storage` with IndexedDB (`veridom-ghost-hunter` DB, `project` + `photos` stores). Tests with a mocked `indexedDB` (fake-indexeddb or manual fake): save/load project round-trip, save/get photo blob, delete photo. *(REQ-3.1 AC1, design §6.1)*
+- [x] **T4.3** Write `src/adapters/exif.ts` implementing `ExifAdapter` with `exifr`. Tests: extract date and GPS from a JPEG buffer (bundled test image), missing EXIF returns `undefined`. *(REQ-3.1 AC2, REQ-3.2 AC1, design §6.2)*
+- [x] **T4.4** Write `src/adapters/weather.ts` implementing `WeatherAdapter` with Open-Meteo archive API. Tests: parse a fixture response into `Weather`; network error → `null`; parse error → `null`. *(REQ-8.1 AC1–AC3, design §6.3)*
+- [x] **T4.5** Write `src/adapters/speech.ts` implementing `SpeechAdapter` wrapping `SpeechRecognition`. Tests: `isAvailable()` returns false when API absent; start/stop calls delegate to the API. *(REQ-1.2 AC1–AC4, design §6.4)*
 
 ---
 
