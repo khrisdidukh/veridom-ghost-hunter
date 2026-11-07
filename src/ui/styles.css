@@ -443,3 +443,210 @@ body {
   color: var(--c-text-dim);
   border: 1px dashed var(--c-border);
 }
+
+/* ── Ghosts screen ───────────────────────────────────────── */
+.ghosts-header {
+  justify-content: space-between;
+}
+
+.findings-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.finding-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.finding-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  width: 100%;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: var(--sp-4);
+  cursor: pointer;
+}
+
+.finding-card__head:hover {
+  background: var(--c-surface-2);
+}
+
+.finding-card__title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.finding-card__summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9em;
+}
+
+.finding-card__body {
+  padding: 0 var(--sp-4) var(--sp-4);
+  border-top: 1px solid var(--c-border);
+}
+
+.finding-card__body h3 {
+  font-size: 0.9em;
+  color: var(--c-text-dim);
+  margin-bottom: var(--sp-2);
+}
+
+.finding-advice {
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px dashed var(--c-border);
+}
+
+.finding-advice p {
+  margin: var(--sp-1) 0;
+}
+
+/* Severity badges */
+.severity-badge {
+  flex-shrink: 0;
+}
+
+.severity--cover-up-soon {
+  border-color: var(--c-cover-up-soon);
+  color: var(--c-cover-up-soon);
+}
+
+.severity--covered {
+  border-color: var(--c-covered);
+  color: var(--c-covered);
+}
+
+.severity--info {
+  border-color: var(--c-info);
+  color: var(--c-info);
+}
+
+/* Source list */
+.source-list {
+  list-style: none;
+  margin: 0 0 var(--sp-2);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.source-link {
+  background: none;
+  border: none;
+  color: var(--c-accent);
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.source-link:hover {
+  color: var(--c-text);
+}
+
+.source-link--inert {
+  color: var(--c-text-dim);
+  text-decoration: none;
+  cursor: default;
+}
+
+.source-note {
+  font-size: 0.9em;
+}
+
+/* ── Modal ───────────────────────────────────────────────── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-5);
+  z-index: 10;
+}
+
+.modal {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: var(--sp-4);
+  max-width: min(90vw, 720px);
+  max-height: 90vh;
+  overflow: auto;
+}
+
+.modal__head {
+  justify-content: space-between;
+  margin-bottom: var(--sp-3);
+}
+
+.photo-full {
+  max-height: 70vh;
+  width: auto;
+  object-fit: contain;
+}
+
+/* ── Checklist screen ────────────────────────────────────── */
+.checklist-group {
+  margin-bottom: var(--sp-5);
+}
+
+.checklist-group h2 {
+  border-bottom: 1px solid var(--c-border);
+  padding-bottom: var(--sp-2);
+}
+
+.check-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-2);
+}
+
+.check-card__covering {
+  color: var(--c-text-dim);
+  font-size: 0.9em;
+}
+
+.norm-ref {
+  margin-top: var(--sp-2);
+  font-size: 0.9em;
+  color: var(--c-text-dim);
+}
+
+.norm-ref--owner {
+  font-style: italic;
+}
+
+.check-form {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  max-width: 560px;
+}

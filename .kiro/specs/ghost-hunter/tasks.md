@@ -85,16 +85,16 @@ Ordered implementation plan. Each task is small, references requirement IDs, and
 
 ## Phase 8 — Findings UI
 
-- [ ] **T8.1** Build the Ghosts screen: findings list sorted by severity then stable order. Severity badges, title, affected area, one-line summary. Click to expand: full description, sources, `whatToDoNow`, `whyCheaperNow`. *(REQ-7.1 AC1–AC3, REQ-7.3 AC1–AC3)*
-- [ ] **T8.2** Source rendering: clickable references — plan → plan screen, diary → diary entry, photo → thumbnail modal. Missing-evidence findings show check name + area with "no evidence found" note. *(REQ-7.2 AC1–AC3)*
-- [ ] **T8.3** Auto re-run: on `diary-saved` event, call `runGhostHunt` and refresh the Ghosts screen if open, or mark stale if not. Manual "Re-run" button. *(REQ-7.4 AC1–AC2)*
+- [x] **T8.1** Build the Ghosts screen: findings list sorted by severity then stable order. Severity badges, title, affected area, one-line summary. Click to expand: full description, sources, `whatToDoNow`, `whyCheaperNow`. *(REQ-7.1 AC1–AC3, REQ-7.3 AC1–AC3)*
+- [x] **T8.2** Source rendering: clickable references — plan → plan screen, diary → diary entry, photo → thumbnail modal. Missing-evidence findings show check name + area with "no evidence found" note. *(REQ-7.2 AC1–AC3)*
+- [x] **T8.3** Auto re-run: on `diary-saved` event, call `runGhostHunt` and refresh the Ghosts screen if open, or mark stale if not. Manual "Re-run" button. *(REQ-7.4 AC1–AC2)*
 
 ---
 
 ## Phase 9 — Checklist UI
 
-- [ ] **T9.1** Build the checklist view: group checks by plan area, show covering work and norm reference (document, edition, issuer, review date, URL link). Owner-defined checks show "No norm reference — owner-defined check". *(REQ-5.1 AC1–AC3, REQ-5.2 AC1–AC3)*
-- [ ] **T9.2** Add custom check form: generate `checkId`, select area, covering-work text, optional norm reference. Save to project JSON (via storage adapter). Include in subsequent ghost hunts. *(REQ-5.3 AC1–AC2)*
+- [x] **T9.1** Build the checklist view: group checks by plan area, show covering work and norm reference (document, edition, issuer, review date, URL link). Owner-defined checks show "No norm reference — owner-defined check". *(REQ-5.1 AC1–AC3, REQ-5.2 AC1–AC3)*
+- [x] **T9.2** Add custom check form: generate `checkId`, select area, covering-work text, optional norm reference. Save to project JSON (via storage adapter). Include in subsequent ghost hunts. *(REQ-5.3 AC1–AC2)*
 
 ---
 

@@ -21,6 +21,7 @@ import {
 import type { ReactNode } from "react";
 import type {
   ChainVerification,
+  Check,
   DiaryEntry,
   EntryInput,
   PhotoMeta,
@@ -51,12 +52,25 @@ export interface ProjectContextValue {
   /** Re-run the ghost hunt over the current project without changing data. */
   rerunGhostHunt(): void;
   /**
+   * True when a diary save re-ran the ghost hunt since the Ghosts screen was
+   * last viewed, so the findings list may be showing stale results to the user
+   * (REQ-7.4 AC2). Cleared by `markFindingsFresh` or a manual re-run.
+   */
+  findingsStale: boolean;
+  /** Clear the stale flag (called when the Ghosts screen is viewed). */
+  markFindingsFresh(): void;
+  /**
    * Import a photo: store its blob and add `meta` to the project. Re-runs the
    * ghost hunt (photo dates/GPS feed the source-contradiction rule).
    */
   importPhoto(meta: PhotoMeta, blob: Blob): Promise<void>;
   /** Replace the assigned plan areas of a photo (T7.3). */
   assignPhotoAreas(photoId: string, areaIds: string[]): Promise<void>;
+  /**
+   * Append a custom cover-up check to the project and re-run the ghost hunt so
+   * the new check is considered immediately (REQ-5.3 AC2).
+   */
+  addCheck(check: Check): Promise<void>;
   /** Read a photo blob by id (for thumbnails / full-size display). */
   getPhotoBlob(photoId: string): Promise<Blob | null>;
 }
@@ -71,6 +85,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [findingsStale, setFindingsStale] = useState(false);
 
   // Load the project from storage once on mount and verify the chain.
   useEffect(() => {
@@ -127,6 +142,9 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       const withEntry: Project = { ...base, entries };
       const findings = runGhostHunt(withEntry);
       await persist({ ...withEntry, findings });
+      // diary-saved: the ghost hunt re-ran; the Ghosts screen (if not open)
+      // should show a stale indicator until viewed/re-run (REQ-7.4 AC2).
+      setFindingsStale(true);
     },
     [persist],
   );
@@ -162,7 +180,12 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     if (!project) return;
     const findings = runGhostHunt(project);
     setProjectState({ ...project, findings });
+    setFindingsStale(false);
   }, [project]);
+
+  const markFindingsFresh = useCallback(() => {
+    setFindingsStale(false);
+  }, []);
 
   const importPhoto = useCallback(
     async (meta: PhotoMeta, blob: Blob) => {
@@ -200,6 +223,18 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     [storage],
   );
 
+  const addCheck = useCallback(
+    async (check: Check) => {
+      if (!project) return;
+      const checks = [...project.checks, check];
+      const withCheck: Project = { ...project, checks };
+      const findings = runGhostHunt(withCheck);
+      await persist({ ...withCheck, findings });
+      setFindingsStale(true);
+    },
+    [project, persist],
+  );
+
   const value = useMemo<ProjectContextValue>(
     () => ({
       project,
@@ -210,9 +245,12 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       saveEntry,
       saveCorrection,
       rerunGhostHunt,
+      findingsStale,
+      markFindingsFresh,
       importPhoto,
       assignPhotoAreas,
       getPhotoBlob,
+      addCheck,
     }),
     [
       project,
@@ -223,9 +261,12 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       saveEntry,
       saveCorrection,
       rerunGhostHunt,
+      findingsStale,
+      markFindingsFresh,
       importPhoto,
       assignPhotoAreas,
       getPhotoBlob,
+      addCheck,
     ],
   );
 

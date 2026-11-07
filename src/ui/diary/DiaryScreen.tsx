@@ -6,9 +6,10 @@
  * in correction mode (REQ-2.3). The form itself handles new entries, voice,
  * and weather.
  */
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Area, DiaryEntry, PhotoMeta } from "@/domain/types";
 import { useProject } from "../ProjectContext";
+import { useRouter } from "../router";
 import { DiaryList } from "./DiaryList";
 import { DiaryEntryForm } from "./DiaryEntryForm";
 import { formatWeather } from "./formatWeather";
@@ -17,8 +18,21 @@ import { formatCaptureDate } from "../photos/photoMeta";
 
 export function DiaryScreen() {
   const { project, verification } = useProject();
+  const { focus, clearFocus } = useRouter();
   const [selected, setSelected] = useState<DiaryEntry | null>(null);
   const [correcting, setCorrecting] = useState<DiaryEntry | null>(null);
+
+  // When a finding source deep-links to a diary entry (T8.2), select it so the
+  // read-only detail opens, then consume the focus.
+  useEffect(() => {
+    if (focus?.kind !== "diary" || !project) return;
+    const entry = project.entries.find((e) => e.entryId === focus.entryId);
+    if (entry) {
+      setSelected(entry);
+      setCorrecting(null);
+    }
+    clearFocus();
+  }, [focus, project, clearFocus]);
 
   const onSelect = useCallback((entry: DiaryEntry) => {
     setSelected(entry);

@@ -9,11 +9,30 @@
 import { createContext, useContext, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
-export type Screen = "diary" | "plan" | "ghosts" | "evidence" | "settings";
+export type Screen =
+  | "diary"
+  | "plan"
+  | "ghosts"
+  | "evidence"
+  | "checklist"
+  | "settings";
+
+/**
+ * An optional deep-link target carried alongside a navigation. Lets a finding
+ * source (T8.2) open a screen focused on a specific diary entry, plan area, or
+ * photo. Consumers read `focus` once and clear it with `clearFocus()` so the
+ * highlight does not persist across later navigations.
+ */
+export type Focus =
+  | { kind: "diary"; entryId: string }
+  | { kind: "plan"; sheetId: string; areaId: string }
+  | { kind: "photo"; photoId: string };
 
 export interface RouterValue {
   screen: Screen;
-  navigate(screen: Screen): void;
+  focus: Focus | null;
+  navigate(screen: Screen, focus?: Focus): void;
+  clearFocus(): void;
 }
 
 const RouterContext = createContext<RouterValue | null>(null);
@@ -26,9 +45,18 @@ export function RouterProvider({
   children: ReactNode;
 }) {
   const [screen, setScreen] = useState<Screen>(initial);
+  const [focus, setFocus] = useState<Focus | null>(null);
   const value = useMemo<RouterValue>(
-    () => ({ screen, navigate: setScreen }),
-    [screen],
+    () => ({
+      screen,
+      focus,
+      navigate: (next: Screen, nextFocus?: Focus) => {
+        setScreen(next);
+        setFocus(nextFocus ?? null);
+      },
+      clearFocus: () => setFocus(null),
+    }),
+    [screen, focus],
   );
   return (
     <RouterContext.Provider value={value}>{children}</RouterContext.Provider>

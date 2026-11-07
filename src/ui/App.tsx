@@ -16,12 +16,15 @@ import type { Screen } from "./router";
 import { DiaryScreen } from "./diary/DiaryScreen";
 import { PlanScreen } from "./plan/PlanScreen";
 import { EvidenceScreen } from "./evidence/EvidenceScreen";
+import { GhostsScreen } from "./ghosts/GhostsScreen";
+import { ChecklistScreen } from "./checklist/ChecklistScreen";
 
 const NAV_ITEMS: { screen: Screen; label: string }[] = [
   { screen: "diary", label: "Diary" },
   { screen: "plan", label: "Plan" },
   { screen: "ghosts", label: "Ghosts" },
   { screen: "evidence", label: "Evidence" },
+  { screen: "checklist", label: "Checklist" },
   { screen: "settings", label: "Settings" },
 ];
 
@@ -65,9 +68,11 @@ function ScreenRouter() {
     case "plan":
       return <PlanScreen />;
     case "ghosts":
-      return <PlaceholderScreen title="Ghosts" />;
+      return <GhostsScreen />;
     case "evidence":
       return <EvidenceScreen />;
+    case "checklist":
+      return <ChecklistScreen />;
     case "settings":
       return <PlaceholderScreen title="Settings" />;
   }

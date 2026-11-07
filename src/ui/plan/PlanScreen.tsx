@@ -10,9 +10,10 @@
  *   the linked diary entries and photos. A hint is shown when a sheet has no
  *   areas.
  */
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Area, PlanSheet } from "@/domain/types";
 import { useProject } from "../ProjectContext";
+import { useRouter } from "../router";
 import { PdfPage } from "./PdfPage";
 import { PhotoThumb } from "../photos/PhotoThumb";
 import { formatCaptureDate } from "../photos/photoMeta";
@@ -28,6 +29,7 @@ const SCALE_STEP = 0.25;
 
 export function PlanScreen() {
   const { project } = useProject();
+  const { focus, clearFocus } = useRouter();
   const [sheetIndex, setSheetIndex] = useState(0);
   const [scale, setScale] = useState(1);
   const [selectedAreaId, setSelectedAreaId] = useState<string | null>(null);
@@ -36,6 +38,19 @@ export function PlanScreen() {
 
   const sheets: PlanSheet[] = project?.planSheets ?? [];
   const sheet = sheets[sheetIndex];
+
+  // When a finding source deep-links to a plan area (T8.2), switch to the sheet
+  // that holds it and highlight the area, then consume the focus.
+  useEffect(() => {
+    if (focus?.kind !== "plan") return;
+    const idx = sheets.findIndex((s) => s.sheetId === focus.sheetId);
+    if (idx >= 0) {
+      setSheetIndex(idx);
+      setSelectedAreaId(focus.areaId);
+      setRenderError(null);
+    }
+    clearFocus();
+  }, [focus, sheets, clearFocus]);
 
   const onViewport = useCallback(
     (size: { width: number; height: number }) => setViewport(size),
