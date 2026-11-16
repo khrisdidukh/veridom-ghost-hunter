@@ -32,6 +32,7 @@ import {
   chainStatusLabel,
 } from "../components/verificationView";
 import { TamperPanel } from "./TamperPanel";
+import { ReportButton } from "../report/ReportContext";
 
 /** Trigger a browser download of `data` (string or bytes) as `fileName`. */
 function download(data: string | Uint8Array, fileName: string, mime: string) {
@@ -206,6 +207,17 @@ export function SettingsScreen() {
       </section>
 
       <TamperPanel />
+
+      <section className="evidence-section">
+        <h2>Evidence report</h2>
+        <p className="muted">
+          A print-ready document for a contractor, an expert or a lawyer: chain
+          status, findings with sources and advice, and the diary with photos.
+          The chain is verified when the report is created. Choose “Save as
+          PDF” in the print dialog.
+        </p>
+        <ReportButton />
+      </section>
 
       <section className="evidence-section">
         <h2>Export project</h2>

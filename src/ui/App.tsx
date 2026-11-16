@@ -20,6 +20,7 @@ import { EvidenceScreen } from "./evidence/EvidenceScreen";
 import { GhostsScreen } from "./ghosts/GhostsScreen";
 import { ChecklistScreen } from "./checklist/ChecklistScreen";
 import { SettingsScreen } from "./settings/SettingsScreen";
+import { ReportProvider } from "./report/ReportContext";
 import { ChainWarningModal } from "./components/ChainWarningModal";
 import { NAV_ITEMS } from "./layout/navItems";
 import { Icon } from "./layout/icons";
@@ -191,7 +192,9 @@ export function App({
     <AdapterProvider adapters={adapters}>
       <ProjectProvider>
         <RouterProvider initial="diary">
-          <Shell />
+          <ReportProvider>
+            <Shell />
+          </ReportProvider>
         </RouterProvider>
       </ProjectProvider>
     </AdapterProvider>

@@ -26,6 +26,7 @@ import { useProject } from "../ProjectContext";
 import { useRouter } from "../router";
 import type { Focus } from "../router";
 import { PhotoThumb } from "../photos/PhotoThumb";
+import { ReportButton } from "../report/ReportContext";
 import {
   affectedAreaLabel,
   describeSources,
@@ -109,9 +110,12 @@ export function GhostsScreen() {
     <div>
       <div className="row ghosts-header">
         <h1>Ghosts</h1>
-        <button type="button" className="btn" onClick={rerunGhostHunt}>
-          Re-run ghost hunt
-        </button>
+        <div className="row">
+          <button type="button" className="btn" onClick={rerunGhostHunt}>
+            Re-run ghost hunt
+          </button>
+          <ReportButton />
+        </div>
       </div>
 
       {findingsStale && (

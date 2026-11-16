@@ -1252,3 +1252,223 @@ input[type="radio"] {
   gap: var(--sp-3);
   overflow-wrap: anywhere;
 }
+
+/* ── Evidence report (REQ-P10, design §11) ───────────────── */
+
+/* On screen: a full-screen light-paper overlay above the app. */
+.report-root {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: auto;
+  background: var(--paper);
+  color: var(--paper-ink);
+}
+
+.report-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--c-surface);
+  color: var(--c-text);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.report-toolbar__hint {
+  color: var(--c-text-dim);
+  font-size: var(--fs-1);
+}
+
+.report {
+  --c-text: var(--paper-ink);
+  max-width: 190mm;
+  margin: 0 auto;
+  padding: var(--sp-5) var(--sp-4);
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.report h1,
+.report h2,
+.report h3 {
+  color: var(--paper-ink);
+}
+
+.report h2 {
+  margin: var(--sp-5) 0 var(--sp-2);
+  padding-bottom: var(--sp-1);
+  border-bottom: 1px solid var(--paper-ink);
+}
+
+.report-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--sp-1) var(--sp-4);
+  margin: var(--sp-3) 0;
+}
+
+.report-facts dt {
+  font-weight: 600;
+}
+
+.report-facts dd {
+  margin: 0;
+}
+
+.report code {
+  font-size: 0.9em;
+}
+
+.report-chain {
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--paper-ink);
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+
+.report-chain--broken {
+  border-width: 3px;
+  border-style: double;
+}
+
+.report-finding {
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--paper-ink);
+  border-radius: var(--radius);
+}
+
+.report-finding h3 {
+  margin: var(--sp-1) 0;
+  font-size: var(--fs-0);
+}
+
+.report-severity {
+  display: inline-block;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--paper-ink);
+  border-radius: 999px;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.report-finding ul {
+  margin: var(--sp-1) 0;
+  padding-left: var(--sp-5);
+}
+
+.report-finding p {
+  margin: var(--sp-1) 0;
+}
+
+.report table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.report th,
+.report td {
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--paper-ink);
+  text-align: left;
+  vertical-align: top;
+}
+
+.report th {
+  background: rgba(27, 36, 51, 0.08);
+}
+
+.report-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.report-photo {
+  margin: 0;
+  width: 96px;
+  font-size: 0.8em;
+}
+
+.report-photo img,
+.report-photo__missing {
+  display: block;
+  width: 96px;
+  height: 72px;
+  object-fit: cover;
+}
+
+.report-photo__missing {
+  padding: var(--sp-1);
+  border: 1px dashed var(--paper-ink);
+  overflow: hidden;
+}
+
+.report-notes {
+  margin-top: var(--sp-5);
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--paper-ink);
+}
+
+.report-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  align-items: flex-start;
+}
+
+@page {
+  size: A4;
+  margin: 16mm;
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    height: auto;
+  }
+
+  body {
+    background: #fff;
+    background-image: none;
+  }
+
+  body > *:not(.report-root) {
+    display: none;
+  }
+
+  .report-root {
+    position: static;
+    overflow: visible;
+    background: var(--paper);
+  }
+
+  .report-toolbar {
+    display: none;
+  }
+
+  .report {
+    --c-text: var(--paper-ink);
+    max-width: none;
+    padding: 0;
+    background: var(--paper);
+  }
+
+  .report tr,
+  .report-finding {
+    break-inside: avoid;
+  }
+
+  .report thead {
+    display: table-header-group;
+  }
+}

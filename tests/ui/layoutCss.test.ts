@@ -132,6 +132,63 @@ describe("tap targets (REQ-P1.3)", () => {
   });
 });
 
+describe("evidence report print CSS (REQ-P10.2, design §11)", () => {
+  const print = atRuleBody(css, "@media print") ?? "";
+  const printRules = flatRules(print);
+  const printRule = (sel: string) =>
+    printRules.find((r) => hasSelector(r, sel));
+
+  it("prints on A4 with a 16 mm margin", () => {
+    expect(css).toMatch(/@page\s*\{[^}]*size:\s*A4/);
+    expect(css).toMatch(/@page\s*\{[^}]*margin:\s*16mm/);
+  });
+
+  it("has one print block", () => {
+    expect(print.length).toBeGreaterThan(0);
+    expect(css.split("@media print").length - 1).toBe(1);
+  });
+
+  it("hides the app shell and the toolbar when printing", () => {
+    expect(printRule("body > *:not(.report-root)")?.body).toMatch(
+      /display:\s*none/,
+    );
+    expect(printRule(".report-toolbar")?.body).toMatch(/display:\s*none/);
+  });
+
+  it("lets the report flow over several pages", () => {
+    expect(printRule(".report-root")?.body).toMatch(/position:\s*static/);
+    expect(printRule(".report-root")?.body).toMatch(/overflow:\s*visible/);
+    const page = printRules.find((r) => hasSelector(r, "html"));
+    expect(page?.body).toMatch(/height:\s*auto/);
+  });
+
+  it("uses dark ink on white paper, independent of the dark theme", () => {
+    const body = printRule(".report")?.body ?? "";
+    expect(body).toMatch(/--c-text:\s*var\(--paper-ink\)/);
+    expect(body).toMatch(/background:\s*var\(--paper\)/);
+  });
+
+  it("does not split a diary row or a finding across pages", () => {
+    const rule = printRules.find(
+      (r) => hasSelector(r, ".report tr") && hasSelector(r, ".report-finding"),
+    );
+    expect(rule?.body).toMatch(/break-inside:\s*avoid/);
+  });
+
+  it("repeats the table header on every page", () => {
+    expect(printRule(".report thead")?.body).toMatch(
+      /display:\s*table-header-group/,
+    );
+  });
+
+  it("shows the report as a full-screen paper overlay on screen", () => {
+    const rule = baseRules.find((r) => hasSelector(r, ".report-root"));
+    expect(rule?.body).toMatch(/position:\s*fixed/);
+    expect(rule?.body).toMatch(/overflow:\s*auto/);
+    expect(rule?.body).toMatch(/background:\s*var\(--paper\)/);
+  });
+});
+
 describe("index.html viewport", () => {
   it("uses device width and the safe-area viewport-fit", () => {
     const here = dirname(fileURLToPath(import.meta.url));
