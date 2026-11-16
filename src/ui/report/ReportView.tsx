@@ -172,7 +172,13 @@ export function ReportView({
         <p>No checks in this project.</p>
       ) : (
         <div className="table-scroll">
-          <table>
+          <table className="report-checks">
+            <colgroup>
+              <col className="report-col--check" />
+              <col className="report-col--area" />
+              <col className="report-col--covering" />
+              <col className="report-col--norm" />
+            </colgroup>
             <thead>
               <tr>
                 <th>Check</th>
@@ -204,12 +210,21 @@ export function ReportView({
         <p>No diary entries.</p>
       ) : (
         <div className="table-scroll">
-          <table>
+          <table className="report-diary">
+            <colgroup>
+              <col className="report-col--date" />
+              <col className="report-col--who" />
+              <col className="report-col--work" />
+              <col className="report-col--extra" />
+              <col className="report-col--areas" />
+              <col className="report-col--photos" />
+              <col className="report-col--weather" />
+              <col className="report-col--chain" />
+            </colgroup>
             <thead>
               <tr>
                 <th>Date</th>
-                <th>Author</th>
-                <th>Personnel</th>
+                <th>Who</th>
                 <th>Work</th>
                 <th>Deliveries and problems</th>
                 <th>Areas</th>
@@ -221,9 +236,11 @@ export function ReportView({
             <tbody>
               {model.diary.map((r) => (
                 <tr key={r.entryId}>
-                  <td>{r.date}</td>
-                  <td>{r.author}</td>
-                  <td>{r.personnel}</td>
+                  <td className="report-diary__date">{r.date}</td>
+                  <td>
+                    <div>{r.author}</div>
+                    {r.personnel && <div>{r.personnel}</div>}
+                  </td>
                   <td>
                     {r.work}
                     {r.correctionOf && (
@@ -254,9 +271,9 @@ export function ReportView({
                   <td>
                     <strong>{r.mark === "sealed" ? "Sealed" : "Broken"}</strong>
                     <br />
-                    <code>{r.shortHash}</code>
+                    <code className="report-hash">{r.shortHash}</code>
                     <br />
-                    {r.entryId}
+                    <span className="report-hash">{r.entryId}</span>
                   </td>
                 </tr>
               ))}

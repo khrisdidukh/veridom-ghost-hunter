@@ -1395,23 +1395,100 @@ input[type="radio"] {
   background: rgba(27, 36, 51, 0.08);
 }
 
+/* Diary and checklist tables: fixed layout, explicit column widths. */
+.report-diary,
+.report-checks {
+  table-layout: fixed;
+}
+
+.report-diary {
+  font-size: 9pt;
+}
+
+.report-diary th,
+.report-diary td,
+.report-checks th,
+.report-checks td {
+  padding: 1mm 1.2mm;
+}
+
+.report-col--date {
+  width: 11%;
+}
+
+.report-col--who {
+  width: 9%;
+}
+
+.report-col--work {
+  width: 17%;
+}
+
+.report-col--extra {
+  width: 12%;
+}
+
+.report-col--areas {
+  width: 8%;
+}
+
+.report-col--photos {
+  width: 22%;
+}
+
+.report-col--weather {
+  width: 8%;
+}
+
+.report-col--chain {
+  width: 13%;
+}
+
+.report-col--check {
+  width: 26%;
+}
+
+.report-col--area {
+  width: 12%;
+}
+
+.report-col--covering {
+  width: 20%;
+}
+
+.report-col--norm {
+  width: 42%;
+}
+
+.report-diary__date {
+  white-space: nowrap;
+}
+
+.report-hash {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
 .report-photos {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-2);
+  gap: 1mm;
 }
 
 .report-photo {
   margin: 0;
-  width: 96px;
-  font-size: 0.8em;
+  width: 18mm;
+  font-size: 6pt;
+  line-height: 1.2;
 }
 
 .report-photo img,
 .report-photo__missing {
   display: block;
-  width: 96px;
-  height: 72px;
+  width: 18mm;
+  height: 13.5mm;
   object-fit: cover;
 }
 
@@ -1475,6 +1552,14 @@ input[type="radio"] {
   .report tr,
   .report-finding {
     break-inside: avoid;
+  }
+
+  .report-diary {
+    font-size: 8pt;
+  }
+
+  .report-checks {
+    font-size: 9pt;
   }
 
   .report thead {

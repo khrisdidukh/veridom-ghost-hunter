@@ -198,6 +198,45 @@ describe("evidence report print CSS (REQ-P10.2, design §11)", () => {
   });
 });
 
+describe("evidence report tables (REQ-P10.2)", () => {
+  const rule = (sel: string) => baseRules.find((r) => hasSelector(r, sel));
+  const print = atRuleBody(css, "@media print") ?? "";
+  const printRule = (sel: string) =>
+    flatRules(print).find((r) => hasSelector(r, sel));
+
+  it.each([".report-diary", ".report-checks"])(
+    "%s uses a fixed table layout",
+    (sel) => {
+      expect(rule(sel)?.body).toMatch(/table-layout:\s*fixed/);
+    },
+  );
+
+  it("keeps the diary date on one line", () => {
+    expect(rule(".report-diary__date")?.body).toMatch(/white-space:\s*nowrap/);
+  });
+
+  it("sets column widths with a colgroup class per diary column", () => {
+    for (const col of ["date", "who", "work", "extra", "areas", "photos", "weather", "chain"]) {
+      expect(rule(`.report-col--${col}`)?.body, col).toMatch(/width:\s*\d+(\.\d+)?%/);
+    }
+  });
+
+  it("shows the chain hash in a monospace font that may break", () => {
+    const body = rule(".report-hash")?.body ?? "";
+    expect(body).toMatch(/font-family:\s*ui-monospace/);
+    expect(body).toMatch(/overflow-wrap:\s*anywhere|word-break:\s*break-all/);
+  });
+
+  it("makes report thumbnails about 18 mm wide", () => {
+    expect(rule(".report-photo")?.body).toMatch(/width:\s*18mm/);
+    expect(rule(".report-photo img")?.body).toMatch(/width:\s*18mm/);
+  });
+
+  it("uses a smaller table font when printing", () => {
+    expect(printRule(".report-diary")?.body).toMatch(/font-size:\s*8pt/);
+  });
+});
+
 describe("index.html viewport", () => {
   it("uses device width and the safe-area viewport-fit", () => {
     const here = dirname(fileURLToPath(import.meta.url));
