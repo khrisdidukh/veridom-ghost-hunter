@@ -1,0 +1,93 @@
+I'll start with the type error and the existing UI structure.
+[tool] Reading listing src, listing tests, ReportContext.tsx:1
+[tool] status: Completed
+The type error is a wrong relative import: `ProjectContext` is in `src/ui/`, not `src/ui/report/`. I'll fix it, then read the files these two tasks touch.
+[tool] Editing ReportContext.tsx
+[tool] Reading App.tsx:1, ProjectContext.tsx:1, DiaryScreen.tsx:1, router.tsx:1, demoLoader.ts:1, diaryPane.ts:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading types.ts:151, serialize.ts:1, DiaryEntryForm.tsx:1-120, SettingsScreen.tsx:1, constants.ts:1, shortHash.test.ts:1
+[tool] status: Completed
+Next: the top of `types.ts` for `ProjectMeta` and `engineConfig`.
+[tool] Reading types.ts:1-150, DiaryList.tsx:1
+[tool] status: Completed
+[tool] Reading hash.ts:1, chainMarks.test.ts:1-40
+[tool] status: Completed
+Tests first. I'm writing the `emptyProject` test and the `latestEntry` test.
+[tool] Creating emptyProject.test.ts
+[tool] Creating latestEntry.test.ts
+[tool] status: Completed
+[tool] status: Completed
+Now the pure modules.
+[tool] Creating emptyProject.ts
+[tool] Creating latestEntry.ts
+[tool] status: Completed
+[tool] status: Completed
+Next I need to see how the form renders its cancel button.
+[tool] Reading DiaryEntryForm.tsx:121
+[tool] status: Completed
+The form only shows Cancel while correcting, so I'll make it appear whenever `onCancel` is passed. Then I'll rework `DiaryScreen`.
+[tool] Editing DiaryEntryForm.tsx
+[tool] Editing DiaryEntryForm.tsx
+[tool] Editing DiaryScreen.tsx
+[tool] Editing DiaryScreen.tsx
+[tool] Editing DiaryScreen.tsx
+[tool] Editing DiaryScreen.tsx
+[tool] Editing DiaryScreen.tsx
+[tool] Editing DiaryScreen.tsx
+[tool] Editing DiaryScreen.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading styles.css:1-140
+[tool] Reading layoutCss.test.ts:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading styles.css:141-470
+[tool] status: Completed
+Now `LandingScreen`.
+[tool] Creating LandingScreen.tsx
+[tool] Reading GhostMark.tsx:1
+[tool] status: Completed
+[tool] status: Completed
+The logo sits next to the product name, so REQ-P12.2 says it should be `aria-hidden`. I'll fix that, then update `loadDemo`, `App` and `Settings`.
+[tool] Editing LandingScreen.tsx
+[tool] Editing ProjectContext.tsx
+[tool] Editing ProjectContext.tsx
+[tool] Editing SettingsScreen.tsx
+[tool] Editing SettingsScreen.tsx
+[tool] Editing SettingsScreen.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Now `App.tsx`: remove `HomeScreen` and use `LandingScreen`.
+[tool] Editing App.tsx
+[tool] Editing App.tsx
+[tool] Editing App.tsx
+[tool] Reading styles.css:471-500
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+I'll append the CSS for the new classes at the end of `styles.css`.
+[tool] Editing styles.css
+[tool] status: Completed
+Quick check that `DiaryScreen` reads coherently after the edits.
+[tool] Reading DiaryScreen.tsx:21-140
+[tool] status: Completed
+Code is in place. I'll tick both tasks.
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+
+Error: Internal error (code -32603): server shut down unexpectedly

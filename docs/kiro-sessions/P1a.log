@@ -1,0 +1,54 @@
+I'll start by reading the failing test and the files it checks.
+[tool] Reading layoutCss.test.ts:1, styles.css:1, App.tsx:1, index.html:1, listing ui
+[tool] status: Completed
+[tool] Reading cssHelpers.ts:1, navItems.ts:1, icons.tsx:1, GhostMark.tsx:1, DiaryScreen.tsx:1, listing ui
+[tool] status: Completed
+I have what I need. I'll write the failing test for the pane helper first (TP1.4), then the helper.
+[tool] Creating diaryPane.test.ts
+[tool] Creating diaryPane.ts
+[tool] Editing index.html
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Next, the CSS: the shell and nav section first.
+[tool] Editing styles.css
+[tool] Editing styles.css
+[tool] Editing styles.css
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Now the mobile block, appended at the end of the stylesheet so it wins on order.
+[tool] Editing styles.css
+[tool] status: Completed
+Now the App shell.
+[tool] Editing App.tsx
+[tool] Editing App.tsx
+[tool] status: Completed
+[tool] status: Completed
+Now the Diary screen with the pane state.
+[tool] Editing DiaryScreen.tsx
+[tool] Reading tasks.md:9-14
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+TP1.3 and TP1.4 are written and ticked in `tasks.md`. I can't run `tsc` or `vitest`, so I haven't confirmed either is green. Please run both and send me the output.
+
+**TP1.3** (`tests/ui/layoutCss.test.ts`)
+- **`index.html`:** the viewport meta now has `initial-scale=1, viewport-fit=cover`.
+- **`styles.css`:**
+  - `.nav-rail` is renamed to `.nav` and `.nav-rail__brand` to `.nav__brand`.
+  - Added `.app-header` (hidden on desktop), `.nav-item__label` and `.nav-item__short`.
+  - Added `.table-scroll` and `img, canvas, svg { max-width: 100% }`. I excluded `.plan-canvas` and `.plan-overlay` from that rule, because the plan stage sizes them itself and TP1.7 will rework it.
+  - Added one rule for the 44 px minimum on buttons, selects and inputs, plus a 44 px row for checkbox and radio labels.
+  - The single mobile block at 759.98 px has a fixed bottom tab bar with six columns, padded by `env(safe-area-inset-bottom)`, and a short label under each icon. It also has one-column overrides, 140 px photo tiles, stacked finding headers, and the diary pane rules.
+- **`App.tsx`:** the nav now uses `NAV_ITEMS`, `Icon` and `GhostMark`, and there is a new mobile `AppHeader`. Each nav item holds both the full label and the short label, and CSS shows one. The visible label serves as the accessible name in both layouts.
+
+**TP1.4**
+- **Test:** `tests/ui/diaryPane.test.ts`, written first.
+- **Helper:** `src/ui/diary/diaryPane.ts` has `initialPane` and `nextPane`. An empty diary starts on the form.
+- **`DiaryScreen.tsx`:** it now has `diary-list-col` and `diary-detail-col` columns, a `diary-layout--pane-*` class, and a "← All entries" back button that only shows on mobile. Saving an entry returns to the list.
+
+I left `.nav-rail` out of any search, since I can't grep. If a test or component outside the files I read still uses that class name, it will need the same rename.

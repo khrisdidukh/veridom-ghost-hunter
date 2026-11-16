@@ -1,0 +1,59 @@
+I'll start by reading the files these tasks touch.
+[tool] Reading listing scripts, listing tests, listing docs, PlanStage.tsx:1, package.json:1
+[tool] status: Completed
+[tool] Reading demo-layout.mjs:1, generate-plans.mjs:1, project-json-matches.test.ts:1, tsconfig.json:1, brief-2-proof-and-polish.md:1
+[tool] Reading listing demo, listing veridom-ghost-hunter
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading demoData.ts:1-140, demo-ghosts.test.ts:1-40, planGeometry.test.ts:1-30, vite.config.ts:1, tsconfig.node.json:1
+[tool] status: Completed
+[tool] Reading generate-project.mjs:1-60, fit.test.ts:1-25, layoutCss.test.ts:1-30, tasks.md:16-21
+[tool] status: Completed
+[tool] Editing PlanStage.tsx
+[tool] Creating demo-layout.d.mts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Creating demoLayout.test.ts
+[tool] status: Completed
+[tool] Creating demo-layout.mjs
+[tool] status: Completed
+[tool] Creating planDraw.test.ts
+[tool] status: Completed
+[tool] Creating plan-draw.mjs
+[tool] status: Completed
+[tool] Editing plan-draw.mjs
+[tool] Editing plan-draw.mjs
+[tool] Editing plan-draw.mjs
+[tool] Creating plan-draw.d.mts
+[tool] Creating generate-plans.mjs
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Creating audit-checklist-2.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+TP1.8 and TP1.9 are written and ticked in `tasks.md`, and the `PlanStage.tsx` type error is fixed. I couldn't run `tsc` or `vitest`, so none of it is checked yet. TP1.10 stays unticked because it is a Human task.
+
+- **Type error:** `PlanStage.tsx(75,26)` now casts the style object through `unknown`, because `CSSProperties` doesn't list custom properties like `--plan-scale`.
+- **TP1.8 (`scripts/demo-layout.mjs`, `scripts/demo-layout.d.mts`):**
+  - The file now holds the walls, doors, windows, sockets, dimension, title block and the seven areas with `shortLabel`, including the new Bedroom. It also has the validators from design §6 and keeps `planSheetsForJson`.
+  - `tests/demo/demoLayout.test.ts` checks the real layout and that each validator names the offending element. It also runs P11 for 1000 runs against an independent brute-force check.
+- **TP1.9 (`scripts/plan-draw.mjs`, `scripts/plan-draw.d.mts`, `scripts/generate-plans.mjs`):**
+  - `buildSheetPdf(sheet)` returns the PDF bytes and the list of every text drawn, using `pdf-lib`. `generate-plans.mjs` now just writes the two files.
+  - `tests/demo/planDraw.test.ts` checks the following:
+    - The page is A4 landscape.
+    - The title block texts are present.
+    - No room name or area label is drawn.
+    - Each sheet draws exactly the allowed texts. A.02 additionally draws the socket legend.
+- **Docs:** `docs/audit-checklist-2.md` covers the two PDFs, the phone layout at 390 px, plan fit and zoom, labels, and focus and theme spot checks.
+
+Two things differ from the design or from what you might expect:
+- Door swing arcs are a 16-segment polyline, not `drawSvgPath`. I couldn't run it, so I avoided guessing the SVG arc direction. The north-arrow triangle does use `drawSvgPath`, so check that in the PDF.
+- Plan areas in `src/demo/demoData.ts` are still the old ones until TP2.7. Don't run `npm run demo:build` or `npm run demo:project` before then. They would write the new areas into `project.json` and break `project-json-matches.test.ts`. `npm run demo:plans` is safe, but the overlay won't line up with the new drawing until TP2.7.
+
+Please run `tsc` and `vitest` again and send the output.

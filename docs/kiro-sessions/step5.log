@@ -1,0 +1,193 @@
+I'll implement Phase 8 and Phase 9. Let me first explore the current state of the UI code to understand the existing patterns.
+[tool] Reading listing src, listing ui
+[tool] status: Completed
+Let me read the key context files: contexts, router, App, existing screens, and domain types.
+[tool] Reading ProjectContext.tsx:1, router.tsx:1, App.tsx:1, AdapterContext.tsx:1, Badges.tsx:1
+[tool] status: Completed
+Now let me look at the existing screens (DiaryScreen, PlanScreen, EvidenceScreen) and domain types for Finding/SourceRef/Check, plus the styles.
+[tool] Reading DiaryScreen.tsx:1, EvidenceScreen.tsx:1, PhotoThumb.tsx:1, types.ts:1, constants.ts:1
+[tool] status: Completed
+Now let me look at PlanScreen (for navigation patterns and how it exposes selecting a sheet/area), and the PhotoGallery and a sample rule to understand finding shapes. Let me also check the styles.css and how tests are structured.
+[tool] Reading PlanScreen.tsx:1, styles.css:1, listing tests
+[tool] status: Completed
+I have a good understanding of the patterns. The UI tests follow a pattern of testing pure helper functions (photoMeta, planGeometry, formatWeather) rather than React components. Let me look at one UI test and the photoMeta helper to replicate that style, and check the staleness tracking in ProjectContext.
+[tool] Reading formatWeather.test.ts:1, planGeometry.test.ts:1, planGeometry.ts:1, photoMeta.ts:1, PhotoGallery.tsx:1
+[tool] status: Completed
+I now have a clear picture of the conventions:
+- Pure helpers in separate `.ts` files, unit-tested in `tests/ui/`.
+- React components in `.tsx` files (not unit tested).
+- Navigation via `useRouter()`.
+- Staleness: the ProjectContext needs a way to track whether findings are stale. Currently `saveEntry` re-runs ghost hunt automatically, so findings are never actually stale in the data. But T8.3 requires a "stale" indicator when findings weren't re-run since the last save while the Ghosts screen wasn't open.
+
+Let me look at how the router/navigation works for cross-screen linking. The router has no concept of "navigate to a specific diary entry/sheet/area." I'll extend the router to carry an optional focus target, following the existing pattern minimally.
+
+Let me start with Phase 8. First, I'll build the pure helper modules with tests (T8.1 source/severity helpers, T8.2 source descriptors).
+
+Let me create the findings helper module (pure) first.
+[tool] Creating findingView.ts
+[tool] status: Completed
+Now the test for this helper module:
+[tool] Creating findingView.test.ts
+[tool] status: Completed
+Now I need to handle cross-screen navigation (T8.2) and staleness tracking (T8.3). Let me extend the router to carry an optional focus target, and add staleness state to ProjectContext.
+
+First, extend the router to accept a focus payload on navigate:
+[tool] Editing router.tsx
+[tool] status: Completed
+[tool] Editing router.tsx
+[tool] status: Completed
+Now add staleness tracking to ProjectContext. The pattern: `saveEntry`/`saveCorrection`/photo imports all re-run the ghost hunt internally, so the findings are never actually behind the data. But T8.3's requirement (REQ-7.4 AC2) is about the *Ghosts screen UI* refreshing or being marked stale. 
+
+The cleanest interpretation: track a `findingsStale` flag that is set true whenever a diary save produces new findings while the ghosts screen isn't the active view, and cleared when the user views/re-runs. However, since `saveEntry` already recomputes findings into `project.findings`, the data is current — the "staleness" is purely a UI-display concern about whether the user has seen the latest run.
+
+I'll add a `findingsStale` flag and a `markFindingsFresh()` to the context. `diary-saved` (the save operations) sets it stale; `rerunGhostHunt` and the Ghosts screen clear it.
+[tool] Reading ProjectContext.tsx:49-78
+[tool] status: Completed
+I'll add the staleness interface members, state, and wiring. Let me add to the interface first.
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+Now wire staleness into `appendEntry` (the diary-saved path), `rerunGhostHunt`, and add `markFindingsFresh`:
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+Now add the new members to the memoized value and its dependency array:
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+Now build the Ghosts screen component (T8.1, T8.2, T8.3). It needs: findings list sorted (already sorted by engine), severity badges, click-to-expand, clickable sources with navigation, a photo thumbnail modal for photo sources, a stale indicator, and a Re-run button.
+[tool] Creating GhostsScreen.tsx
+[tool] status: Completed
+Now wire the Ghosts screen into App.tsx, replacing the placeholder:
+[tool] Editing App.tsx
+[tool] status: Completed
+[tool] Editing App.tsx
+[tool] status: Completed
+Now T8.2 requires the plan/diary screens to honor the focus target (so clicking a source actually highlights the right thing). Let me wire focus handling into PlanScreen and DiaryScreen.
+
+For PlanScreen: when focus is `plan`, select the matching sheet and area.
+[tool] Editing PlanScreen.tsx
+[tool] status: Completed
+[tool] Editing PlanScreen.tsx
+[tool] status: Completed
+Now DiaryScreen: honor a `diary` focus by selecting that entry. Let me update DiaryScreen.
+[tool] Editing DiaryScreen.tsx
+[tool] status: Completed
+[tool] Editing DiaryScreen.tsx
+[tool] status: Completed
+Now add CSS for the Ghosts screen (severity badges, finding cards, source links, modal). Let me append to styles.css.
+[tool] Editing styles.css
+[tool] status: Completed
+Phase 8 is implemented. Let me tick T8.1–T8.3 in tasks.md.
+[tool] Editing tasks.md
+[tool] status: Completed
+Now Phase 9. T9.1 is the checklist view (group by area, show covering work + norm ref, owner-defined note). T9.2 is a custom check form that persists via storage adapter and feeds subsequent ghost hunts.
+
+First, I need the ProjectContext to support adding a check. Let me add `addCheck` to the context.
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+Now I need to import `Check` type and implement `addCheck`. Let me check the import line.
+[tool] Reading ProjectContext.tsx:21-30
+[tool] status: Completed
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+Now implement `addCheck` near `assignPhotoAreas`:
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+Now add `addCheck` to the memoized value and dependency array:
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+The `strReplace` for the value object didn't add addCheck because both blocks were identical. Let me add `addCheck` specifically to the value object.
+[tool] Reading ProjectContext.tsx:241-265
+[tool] status: Completed
+[tool] Reading ProjectContext.tsx:229-248
+[tool] status: Completed
+There are two `assignPhotoAreas,\n      getPhotoBlob,` occurrences (one in object, one in deps). I'll replace both using replaceAll with addCheck inserted after getPhotoBlob in each.
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+That didn't change anything (identical strings). Let me read the deps array end to append addCheck there.
+[tool] Reading ProjectContext.tsx:251-262
+[tool] status: Completed
+[tool] Reading ProjectContext.tsx:263-272
+[tool] status: Completed
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+I need a unique anchor. The deps array tail ends with `getPhotoBlob,\n    ],\n  );\n\n  return (`. Let me add addCheck before that `],`.
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+Now create a pure helper for grouping checks by area and formatting norm references, with a test. Then the checklist component.
+[tool] Creating checklistView.ts
+[tool] status: Completed
+[tool] Creating checklistView.test.ts
+[tool] status: Completed
+Now the Checklist screen component with the norm reference display and the custom-check form (T9.1, T9.2).
+[tool] Creating ChecklistScreen.tsx
+[tool] status: Completed
+The checklist screen needs to be reachable. The router has five screens; the checklist isn't one of them. The design (§5) doesn't include a dedicated checklist route — but the tasks require the view to exist and be usable. The most sensible wiring without adding scope: add a "Checklist" nav item. Let me add it to the router Screen type and nav.
+[tool] Editing router.tsx
+[tool] status: Completed
+[tool] Editing App.tsx
+[tool] status: Completed
+[tool] Editing App.tsx
+[tool] status: Completed
+Now let me verify the GhostsScreen's unused `SourceRef` import and the `sources.length === 0` check — `sources` is passed but I reference it. Let me re-check the SourceList: I pass `sources={finding.sources}` and `descriptors`. The `sources` prop is only used for the length-0 defensive check. That's fine. But `SourceRef` import is used in the prop type. Good.
+
+Let me double-check that the `go` function's photo branch properly resolves the filename. Currently it searches descriptors for any photo descriptor — but with multiple photos this would pick the wrong one. Let me simplify: pass the descriptor directly to the click handler instead of reconstructing. Let me refine SourceList.
+[tool] Reading GhostsScreen.tsx:181-235
+[tool] status: Completed
+Let me fix the photo branch to use the specific descriptor by passing `d` into the click handler.
+[tool] Editing GhostsScreen.tsx
+[tool] status: Completed
+Now `SourceTarget` is no longer used in GhostsScreen. Let me remove it from the import to avoid an unused-import error under strict settings.
+[tool] Editing GhostsScreen.tsx
+[tool] status: Completed
+Now let me verify there are no other unused imports. In GhostsScreen, `SourceRef` is used in `SourceList` prop type. Good. Let me check whether `crypto.randomUUID` is available in the type environment (it's used elsewhere in entryBuilder, so the lib is configured). 
+
+Let me check the DiaryEntryForm handles the photoIds since the fixture — actually not relevant. Let me verify the tsconfig path alias `@/` resolves for tests (existing tests use it, so fine).
+
+Now tick Phase 9 boxes.
+[tool] Editing tasks.md
+[tool] status: Completed
+Let me do a final review of the files I touched to catch type issues before you run the checks. Let me re-read the App.tsx (PlaceholderScreen is still referenced only for settings — good) and the GhostsScreen imports/usages once more.
+[tool] Reading GhostsScreen.tsx:21-60, GhostsScreen.tsx:171-190
+[tool] status: Completed
+Everything looks consistent. Let me verify the `satisfies Focus` usage is valid TypeScript (it is, TS 4.9+). The project uses strict TS; `satisfies` should be supported. Let me confirm the TS version in package.json to be safe.
+[tool] Reading package.json:1, tsconfig.json:1
+[tool] status: Completed
+TS 5.7.3 supports `satisfies`. `noUnusedLocals`/`noUnusedParameters` are on, so I need to ensure no unused bindings. Let me verify:
+
+- GhostsScreen: `sources` prop is used in the length check. Good. All imports used.
+- findingView.ts: all exports used; within, `SourceTarget` type exported and used. Good.
+- ChecklistScreen: `useProject`, `allAreas`, `groupChecksByArea`, `hasNormReference` — wait, I import `hasNormReference` but don't use it in the component (the `NormRefView` checks `!reference` directly). That's an unused import. Let me remove it.
+[tool] Editing ChecklistScreen.tsx
+[tool] status: Completed
+`hasNormReference` is still used in the test, which is fine (exported function). Now let me double-check `Area` import in ChecklistScreen is used — yes, in `AddCheckForm({ areas }: { areas: Area[] })`. `Check` and `NormReference` used. Good.
+
+Now in ProjectContext, `Check` type is now imported and used in `addCheck`. Good.
+
+Let me verify there are no issues with the `document` variable name in ChecklistScreen's AddCheckForm — I used `const [document, setDocument]`. This shadows the global `document`, but within that component scope it's fine and I don't use the global DOM `document` there. TypeScript won't complain about shadowing. It's a slight smell but valid. 
+
+Let me verify the final App.tsx routing is complete and PlaceholderScreen still used (settings).
+[tool] Reading App.tsx:64-88
+[tool] status: Completed
+All six screen cases are handled exhaustively (the `Screen` union now has six members), so the switch is complete and TypeScript's exhaustiveness is satisfied without a default.
+
+Everything is wired. Here's a summary of what I implemented.
+
+Phase 8 — Ghosts screen:
+- `src/ui/ghosts/findingView.ts` (pure, tested): severity labels/classes, `findArea`, `affectedAreaLabel`, and `describeSource`/`describeSources` that resolve each `SourceRef` to a human label plus a navigation target. Check sources get a "no diary entry or photo documents this check" note (REQ-7.2 AC2).
+- `src/ui/ghosts/GhostsScreen.tsx`: renders `project.findings` in the engine's deterministic order, with severity badges, affected area, one-line summary, click-to-expand detail (description, sources, what-to-do-now, why-cheaper-now). Sources are clickable: plan → Plan screen focused on the area, diary → the diary entry, photo → a thumbnail modal. Includes a stale banner and a manual "Re-run ghost hunt" button.
+- Staleness (T8.3): added `findingsStale` + `markFindingsFresh()` to `ProjectContext`. A diary save (the `diary-saved` path) marks findings stale; viewing the Ghosts screen or re-running clears it.
+- Cross-screen navigation (T8.2): extended the router with an optional `Focus` payload; `PlanScreen` and `DiaryScreen` now consume it to select/highlight the deep-linked area or entry.
+
+Phase 9 — Checklist:
+- `src/ui/checklist/checklistView.ts` (pure, tested): `groupChecksByArea` (stable ordering by area declaration, with a trailing group for unknown areas), `allAreas`, `hasNormReference`.
+- `src/ui/checklist/ChecklistScreen.tsx`: checks grouped by area, showing covering work and the norm reference (document, edition, issuer, review date, optional URL link); owner-defined checks show the "No norm reference" note. No numeric norm values are ever shown — only document metadata exists in the model. A custom-check form generates a `checkId`, selects an area, takes covering-work text and an optional norm reference, persists via the new `addCheck` context op, and re-runs the ghost hunt.
+- Added a "Checklist" nav item/route so the view is reachable.
+
+New tests: `tests/ui/findingView.test.ts` and `tests/ui/checklistView.test.ts`, following the existing pure-helper test convention (no React rendering). Ticked T8.1–T8.3 and T9.1–T9.2 in tasks.md.
+
+I can't run the type-checker or tests in this environment. Please run `npx tsc -b` (or `npm run build`) and `npx vitest run` and paste any output — the previous 139 tests plus the new findingView and checklistView suites should pass. If anything is red, send it over and I'll fix it before moving on.

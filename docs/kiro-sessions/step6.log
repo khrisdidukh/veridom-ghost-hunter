@@ -1,0 +1,79 @@
+I'll implement Phase 10. Let me first examine the current project structure and relevant existing files.
+[tool] Reading listing veridom-ghost-hunter
+[tool] status: Completed
+Let me read the key existing files I need to integrate with.
+[tool] Reading types.ts:1, canonical.ts:1, verifyChain.ts:1, hash.ts:1, storage.ts:1, interfaces.ts:1, package.json:1
+[tool] status: Completed
+Now let me look at the ProjectContext to understand how adapters/storage are wired, and the fixtures used for property tests.
+[tool] Reading ProjectContext.tsx:1, engine-properties.test.ts:1
+[tool] status: Completed
+I have enough context. Now let me implement Phase 10. Starting with T10.1 — the serialize/parseImport module. Design places this at `src/diary/serialize.ts`.
+
+Let me first write the serialize module and the ZIP helpers. I'll check the constants file quickly.
+[tool] Reading constants.ts:1
+[tool] status: Completed
+Now I'll add `fflate` to package.json (T10.1-T10.2 use it) and implement the modules.
+[tool] Editing package.json
+[tool] status: Completed
+Now T10.1: the serialize module. This is a pure module (no side effects) producing/parsing the export JSON.
+[tool] Creating serialize.ts
+[tool] status: Completed
+Now T10.2-T10.4: the export/import adapter that builds the ZIP, runs chain verification, and loads into storage. This is where side effects (fflate ZIP, storage) live.
+[tool] Creating exportImport.ts
+[tool] status: Completed
+Now T10.5: the P6 round-trip property test. Let me look at an existing fixture/property test for the import style and how they build a valid chained project. I need to build a project with a *valid* hash chain using the fake hash (since fast-check runs many iterations). Let me check the chain-properties test for the pattern.
+[tool] Reading chain-properties.test.ts:1, entryBuilder.ts:1
+[tool] status: Completed
+Now I have the full pattern. Let me write the P6 round-trip property test. It will build a valid project with a real hash chain (via `buildEntry` + `fakeSha256`), export it, re-import it, and assert data equality + chain verification + byte-identical re-export.
+
+I need a Storage fake for the import side. Let me check if there's an existing in-memory fake in the storage test.
+[tool] Reading storage.test.ts:1
+[tool] status: Completed
+Now I'll write the P6 property test. I'll build a valid chained project, export (with an in-memory blob source), re-import into an in-memory Storage fake, and verify data preservation + chain validity + byte-identical re-export. I'll include unit-level assertions for the serialize and ZIP flows too.
+[tool] Creating round-trip-properties.test.ts
+[tool] status: Completed
+Let me clean up a leftover no-op `.map` in the photo generator.
+[tool] Editing round-trip-properties.test.ts
+[tool] status: Completed
+Now there's a potential issue with the P6 byte-identical re-export assertion. `serializeForExport` uses `fast-json-stable-stringify`, which omits `undefined` but does **not** preserve `undefined`-vs-absent distinctions across a JSON round-trip — that's fine because both drop to absent. But `buildEntry` sets `weather: undefined` and `correctionOf: undefined` as explicit properties. After `parseImport` (JSON.parse), those keys are simply absent. `toEqual` treats `{a: undefined}` and `{}` as equal in Vitest, so `reimported.entries` toEqual `project.entries` holds. Good.
+
+One concern: `fcPhoto.gps` with `fc.float` could produce `-0`. JSON serialises `-0` as `0`, so a round-trip changes `-0` → `0`, which `toEqual` treats as equal anyway. Fine.
+
+Let me verify the import side handles `new Uint8Array()` (empty ZIP) in the broken-chain not-forced path — it returns before `loadImportIntoStorage`, so `unzipSync` is never called. Good.
+
+Now let me tick the Phase 10 checkboxes in tasks.md.
+[tool] Reading tasks.md:151-170
+[tool] status: Completed
+[tool] Reading tasks.md:186-205
+[tool] status: Completed
+The offsets are past EOF. Let me read the Phase 10 section directly.
+[tool] Reading tasks.md:141
+[tool] status: Completed
+[tool] Reading tasks.md:101
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] status: Completed
+Phase 10 is implemented. Since you run install/type-check/tests, here's what to run and what to expect.
+
+Run first (new dependency):
+```
+npm install
+```
+`fflate@0.8.2` is now pinned in package.json dependencies.
+
+Then:
+```
+npx tsc -b
+npx vitest run
+```
+
+What I added:
+- `src/diary/serialize.ts` (T10.1) — pure `serializeForExport(project, exportedAt?)` and `parseImport(json)`. The payload wraps the whole `Project` verbatim in an envelope (`formatVersion`, `exportedAt`, `project`) and uses `fast-json-stable-stringify` for deterministic key order, so re-exporting an imported project is byte-identical apart from `exportedAt` (REQ-9.3 AC2). `parseImport` validates the envelope and required top-level fields, throwing `ImportParseError` with a human-readable reason.
+- `src/adapters/exportImport.ts` (T10.2–T10.4) — the side-effecting flows. `exportProject` runs `verifyChain` first and aborts with the verification result on a broken chain (REQ-2.4), otherwise produces JSON plus an `fflate` ZIP of photo blobs named by `photoId`. `importProject` parses, verifies, and only commits to storage when the chain is ok or `force: true` (REQ-9.2 AC2); `loadImportIntoStorage` extracts blobs from the ZIP back into storage.
+- `tests/property/round-trip-properties.test.ts` (T10.5) — P6 at 1000 runs (serialize→parse preserves entries/photos/checks/plans/meta, chain stays valid, byte-identical re-export), plus a 200-run full ZIP export→import property that also checks photo blobs round-trip, and unit tests for format-version/parse-error handling and the abort/force behaviours.
+
+A couple of notes on decisions I made, since they go slightly beyond the literal task text:
+- I put the ZIP/storage flow in `src/adapters/exportImport.ts` and kept `serialize.ts` pure, so the P6 property stays side-effect-free. The task allowed either location.
+- ZIP photos are stored at level 0 (no deflate) — JPEGs are already compressed, so this is faster and keeps output deterministic.
+
+I can't run the toolchain myself, so please paste the `tsc` and `vitest` output. If anything is red I'll fix it before considering Phase 10 done.

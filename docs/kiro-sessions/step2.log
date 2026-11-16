@@ -1,0 +1,68 @@
+I'll implement Phase 4 test-first. Let me first understand the existing structure and conventions.
+[tool] Reading listing veridom-ghost-hunter, package.json:1, types.ts:1
+[tool] status: Completed
+Let me look at existing conventions: how adapters might import, the vite config, tsconfig, and an existing adapter-adjacent file style.
+[tool] Reading vite.config.ts:1, tsconfig.json:1, hash.ts:1, .gitkeep:1
+[tool] status: Completed
+I note `verbatimModuleSyntax: true` requires `import type` for type-only imports, and imports use `.ts` extensions (`allowImportingTsExtensions`). Let me check how existing tests import, and look at an existing engine test to match style.
+[tool] Reading verifyChain.ts:1, verifyChain.test.ts:1-15, source-contradiction.ts:1-20
+[tool] status: Completed
+I have a clear picture of conventions: `@/` aliases, `.ts`-less imports within same dir use `./name`, `import type` for types, non-null assertions with `!`. Now let me start Phase 4.
+
+Starting with T4.1 — the interfaces file.
+[tool] Creating interfaces.ts
+[tool] status: Completed
+Now T4.2 — storage test first, then implementation. Tests use `fake-indexeddb`. I'll build a reusable valid Project for round-trip.
+[tool] Creating storage.test.ts
+[tool] status: Completed
+[tool] Creating storage.ts
+[tool] status: Completed
+Now T4.3 — EXIF adapter. The challenge: tests must use fixtures, not network, and not depend on a bundled binary JPEG. I'll design the adapter so the `exifr` parse function is injectable, letting tests pass a fake parser with fixture data. The production export wires in the real `exifr`.
+[tool] Creating exif.test.ts
+[tool] status: Completed
+[tool] Creating exif.ts
+[tool] status: Completed
+Now T4.4 — weather adapter. Inject a `fetch`-like function so tests use a fixture response and never hit the network. Let me check the Open-Meteo field mapping from the design: `daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,windspeed_10m_max`.
+[tool] Creating weather.test.ts
+[tool] status: Completed
+[tool] Creating weather.ts
+[tool] status: Completed
+Now T4.5 — speech adapter. Wrap `SpeechRecognition`/`webkitSpeechRecognition`. Make the recognition constructor injectable so tests can verify delegation and the absent-API case without a DOM.
+[tool] Creating speech.test.ts
+[tool] status: Completed
+[tool] Creating speech.ts
+[tool] status: Completed
+Now add dependencies to package.json with exact versions: `exifr` 7.1.3 as a runtime dependency, `fake-indexeddb` 6.0.0 as a dev dependency.
+[tool] Editing package.json
+[tool] status: Completed
+Now there's one concern: the storage test imports `fake-indexeddb/auto` which sets globals, but the weather/speech/exif tests run in the same `node` vitest environment and don't need IndexedDB. The `fake-indexeddb/auto` side-effect import in the storage test is scoped but sets globals for that test file's run — that's fine and isolated.
+
+One type concern: in the speech test, the fake uses `Object.assign([{ transcript }], { isFinal })` which produces an array-with-property — the adapter reads `event.results[i]` then `result[0]` and `result.isFinal`. That matches `ArrayLike<...> & { isFinal }`. Good.
+
+Let me also verify `SpeechRecognitionEventLike` doesn't clash — I defined my own type, not relying on DOM lib types, so no conflict. The tsconfig has `"types": ["node"]` so DOM globals aren't in the type scope for tests, but `lib` includes DOM. `Blob`, `Response`, `indexedDB`, `IDBDatabase`, `fetch` come from the DOM lib. Good.
+
+Now let me verify there are no issues with `noUnusedLocals` — the `continuous` field in the fake test class is set but that's fine (it's a class field). The adapter sets `rec.continuous = true`. Good.
+
+Let me tick the checkboxes in tasks.md for T4.1–T4.5.
+[tool] Reading tasks.md:87-96
+[tool] status: Completed
+[tool] Reading tasks.md:44-51
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] status: Completed
+Phase 4 is complete. Here's what I implemented, all test-first and all checkboxes ticked.
+
+Files created:
+- `src/adapters/interfaces.ts` (T4.1) — `Storage`, `ExifAdapter`, `WeatherAdapter`, `SpeechAdapter`, plus the `ExifResult` type.
+- `src/adapters/storage.ts` + `tests/adapters/storage.test.ts` (T4.2) — `IndexedDbStorage` with `project` and `photos` object stores. Tests use `fake-indexeddb/auto` and cover project round-trip, overwrite, photo blob put/get/list/delete, and missing-key cases.
+- `src/adapters/exif.ts` + `tests/adapters/exif.test.ts` (T4.3) — `createExifAdapter(parse)` with the real `exifr` wired into the exported `exifAdapter` via lazy import. Tests inject a fake parser (fixtures, no real image or network) covering date→ISO normalisation, GPS extraction, missing fields, no-EXIF, and parser-error safety.
+- `src/adapters/weather.ts` + `tests/adapters/weather.test.ts` (T4.4) — `createWeatherAdapter(fetchFn)` targeting the Open-Meteo archive API; exported `weatherAdapter` uses global `fetch`. Tests inject a fake fetch with a fixture response, assert the mapped `Weather`, verify URL params, and confirm `null` on non-200, network error, parse failure, and empty daily data.
+- `src/adapters/speech.ts` + `tests/adapters/speech.test.ts` (T4.5) — `createSpeechAdapter(factory, lang)` with `de-AT` default; exported `speechAdapter` resolves `SpeechRecognition`/`webkitSpeechRecognition`. Tests use a fake recognition to verify availability, start/stop delegation, interim/final transcript callbacks, and no-op behaviour when the API is absent.
+
+package.json: added `exifr` 7.1.3 (dependency) and `fake-indexeddb` 6.0.0 (devDependency), both pinned exactly.
+
+Design decision worth noting: for the EXIF, weather, and speech adapters I used an injectable-factory pattern (`create...Adapter(dependency)`). This keeps the side-effecting dependency (`exifr`, `fetch`, `SpeechRecognition`) out of the test path entirely, so tests run on fixtures with no network and no bundled binary fixtures required, while production exports wire in the real implementations.
+
+Please run `npm install`, the type-checker, and `npx vitest run`, and feed the results back. The 96 existing tests should still pass; I expect roughly 28 new tests across the four new files. If anything is red, send me the output and I'll fix it.

@@ -1,0 +1,89 @@
+I'll start by looking at the existing code these tasks touch.
+[tool] Reading listing src, listing tests
+[tool] status: Completed
+[tool] Reading verifyChain.ts:1, hash.ts:1, AdapterContext.tsx:1, interfaces.ts:1, DiaryList.tsx:1, DiaryScreen.tsx:1, SettingsScreen.tsx:1, chain-properties.test.ts:1, Badges.tsx:1
+[tool] status: Completed
+[tool] Reading cssHelpers.ts:1-25, corrections.test.ts:1-40, verificationView.ts:1
+[tool] Reading layoutCss.test.ts:1
+[tool] status: Completed
+[tool] status: Completed
+Tests first.
+[tool] Creating shortHash.test.ts
+[tool] Creating chainMarks.test.ts
+[tool] Creating tamper.test.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Creating shortHash.ts
+[tool] Creating chainMarks.ts
+[tool] Creating tamper.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing tamper.ts
+[tool] status: Completed
+Now the clipboard adapter and context.
+[tool] status: Failed
+[tool] Editing interfaces.ts
+[tool] Creating clipboard.ts
+[tool] Creating clipboard.test.ts
+[tool] Editing AdapterContext.tsx
+[tool] Editing AdapterContext.tsx
+[tool] Editing AdapterContext.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Now the UI pieces.
+[tool] status: Failed
+[tool] Editing Badges.tsx
+[tool] Creating HashRow.tsx
+[tool] Editing DiaryList.tsx
+[tool] Editing DiaryList.tsx
+[tool] Editing DiaryScreen.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing DiaryList.tsx
+[tool] Editing DiaryScreen.tsx
+[tool] Editing DiaryScreen.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Now the Settings panel.
+[tool] status: Failed
+[tool] Creating TamperPanel.tsx
+[tool] Editing SettingsScreen.tsx
+[tool] Editing SettingsScreen.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing styles.css
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+TP3.4 and TP3.5 are written and ticked in `tasks.md`. I can't run `tsc` or `vitest`, so none of it has been type-checked or tested. Please run both and send me the output. I'll stop once they're green.
+
+**TP3.4: chain marks, short hashes, clipboard**
+- `src/diary/shortHash.ts` returns the first 8 and last 6 characters. It returns values shorter than 14 characters unchanged.
+- `src/diary/chainMarks.ts` gives each entry "sealed" or "broken".
+- `src/adapters/clipboard.ts` implements a new `Clipboard` interface in `interfaces.ts`. It returns `false` instead of throwing. It's added to `Adapters` and `productionAdapters` in `AdapterContext.tsx`.
+- `DiaryList` shows a "Sealed" or "Broken" badge on each entry once a verification result exists. I kept the existing "tampered" and "broken link" badges, so a broken entry shows two badges.
+- The entry detail shows the entry hash and previous hash through `src/ui/diary/HashRow.tsx`. Each hash has a copy button and the full value in its title. If copying fails, it shows the full hash as selectable text with a hint.
+- Tests: `shortHash.test.ts`, `chainMarks.test.ts` (including P16) and `tests/adapters/clipboard.test.ts`.
+
+**TP3.5: tamper test**
+- `src/diary/tamper.ts` has `pickTarget`, `tamperCopy` and `explain`. It imports nothing from `adapters/` or `ui/`.
+- The word is replaced at the matched position, not at its first substring occurrence.
+- Stopwords are a small English and German list I made up. Tell me if the spec has a canonical one.
+- `TamperPanel.tsx` is added to Settings. It has a "Try to rewrite history" action, a result view and an Undo button. It never calls `storage` or `setProject`, and the action is disabled with a reason when no entry qualifies.
+- Tests: `tamper.test.ts` covers target picking, replacement, the explanation, an import-purity grep and P15.
+- New CSS for the badges and the tamper panel is appended to `styles.css`.
+
+If any test or fake builds an `Adapters` object, it will now need a `clipboard` field. The `tsc` run will show that.

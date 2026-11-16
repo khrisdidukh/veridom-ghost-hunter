@@ -1,0 +1,68 @@
+I'll start by reading the current plan UI code and tests.
+[tool] Reading listing ui, listing ui
+[tool] status: Completed
+[tool] Reading PlanScreen.tsx:1, PdfPage.tsx:1, planGeometry.ts:1, planGeometry.test.ts:1, diaryPane.test.ts:1
+[tool] Reading types.ts:1-60
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading styles.css:1
+[tool] status: Completed
+[tool] Reading layoutCss.test.ts:1, cssHelpers.ts:1
+[tool] status: Completed
+Writing the tests first.
+[tool] Creating fit.test.ts
+[tool] status: Completed
+[tool] Creating fit.ts
+[tool] status: Completed
+[tool] status: Failed
+[tool] Creating useElementWidth.ts
+[tool] status: Completed
+Tick TP1.5, then TP1.6 tests.
+[tool] Editing tasks.md
+[tool] Editing planGeometry.test.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing planGeometry.ts
+[tool] Editing types.ts
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Failed
+[tool] Creating PdfPage.tsx
+[tool] status: Completed
+[tool] Creating PlanStage.tsx
+[tool] status: Completed
+[tool] Editing PlanStage.tsx
+[tool] status: Completed
+[tool] Editing PlanScreen.tsx
+[tool] Editing PlanScreen.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing styles.css
+[tool] Editing styles.css
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] status: Completed
+I've implemented TP1.5, TP1.6 and TP1.7 and ticked all three in `tasks.md`. I can't run `tsc` or `vitest`. Please run both and send me the output. Your last run was 271 passing, so I can't claim green yet.
+
+**TP1.5 (fit and zoom)**
+- `tests/ui/fit.test.ts` covers properties P8 and P9 at 1000 runs each. It also tests `stepZoom`, `zoomLabel` and `renderScale` quantisation.
+- `src/ui/plan/fit.ts` has `fitScale`, `displayWidth`, `needsHScroll`, `stepZoom`, `zoomLabel` and `renderScale`. `displayWidth` adds a 1e-9 epsilon so float error can't make it one pixel short of the container.
+- `src/ui/plan/useElementWidth.ts` measures the content-box width with `ResizeObserver` and batches updates with `requestAnimationFrame`.
+
+**TP1.6 (labels)**
+- I extended `tests/ui/planGeometry.test.ts` with P10 and example tests for the new helpers.
+- `planGeometry.ts` gains `bboxOf`, `labelAnchor`, `areaLabelText` and `labelFontSize`. `areaLabelText` falls back to `label` when `shortLabel` is blank.
+- `Area.shortLabel?` is added in `types.ts`.
+
+**TP1.7 (stage)**
+- `PdfPage` now takes `renderScale` and the canvas is `width: 100%`. The document loads when the URL changes, and the page re-renders only when the render scale changes.
+- The new `PlanStage.tsx` handles fit, zoom controls (−, label, +, Fit), the canvas, an SVG overlay with one label per area, and an empty `div.plan-markers`. It keeps the last non-zero container width if the container reports 0, and shows the "Could not render sheet …" card on failure.
+- `PlanScreen` now uses `PlanStage`.
+
+**Differences from the design**
+- **CSS layout:** `.plan-layout` was always two columns, and its "one column" rule targeted the wrong element. It is now one column, and the new `.plan-layout--with-panel` adds the second column only while an area is selected. The mobile override lists the new class.
+- **Selected-area outline:** I used the ink colour (`--paper-ink`) instead of the pale ghost colour, which is hard to see on the white sheet.
+- **Not built yet:** `PlanStage` has no `ghosts`, `onMarker` or `compact` props. They arrive with TP3.2.

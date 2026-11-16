@@ -1,0 +1,73 @@
+[tool] Reading brief-2-proof-and-polish.md:1, listing .kiro
+[tool] status: Completed
+[tool] Reading evidence-rules.md:1, ghost-builder.json:1, requirements.md:1-140, tasks.md:1-120
+[tool] status: Completed
+[tool] Searching for '^#{1,3} ' in ghost-hunter
+[tool] Reading tasks.md:121
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: cd /home/claude/kiroween/veridom-ghost-hunter/.kiro/specs/ghost-hunter; grep -nE '^(##|###) ' design.md | head -80; grep -nE '^(###|#### REQ)' requirements.md | sed -n 1,80p; tail -20 requ...
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-all-tools to auto-approve.
+[tool] status: Failed: Running: cd /home/claude/kiroween/veridom-ghost-hunter/.kiro/specs/ghost-hunter; grep -nE '^(##|###) ' design.md | head -80; grep -nE '^(###|#### REQ)' requirements.md | sed -n 1,80p; tail -20 requ...
+Shell isn't available; I'll use grep and read instead.
+[tool] Searching for '^(## |### |#### REQ)' in design.md
+[tool] Searching for '^(## |### |#### REQ)' in requirements.md
+[tool] Finding {src,scripts,tests,mcp,public/demo}/**/* in veridom-ghost-hunter
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading types.ts:1, demo-layout.mjs:1, planGeometry.ts:1, PdfPage.tsx:1, photo-manifest.json:1, findingView.ts:1
+[tool] Reading requirements.md:331
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for '^## [0-9]+\.|^\| P[0-9]|^### 9|^### 8' in design.md
+[tool] Reading design.md:1-50
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading design.md:601-835
+[tool] Reading demoData.ts:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading work-without-evidence.ts:1, missing-evidence-before-coverup.ts:1, plan-deviation.ts:1
+[tool] status: Completed
+[tool] Reading source-contradiction.ts:1, App.tsx:1, router.tsx:1, styles.css:1-120, package.json:1, demo-ghosts.test.ts:1, CREDITS.md:1
+[tool] status: Completed
+[tool] Reading demoLoader.ts:1, PlanScreen.tsx:1, project-json-matches.test.ts:1, prepare-photos.mjs:1-60, SettingsScreen.tsx:1-50, exportImport.ts:1-60
+[tool] status: Completed
+[tool] Reading verifyChain.ts:1, hash.ts:1, serialize.ts:1-60, runGhostHunt.ts:1
+[tool] status: Completed
+[tool] Searching for 'meta\.location|\.location\b' in src
+[tool] Searching for 'loadDemo|createProject|saveProject|setProject' in ui
+[tool] Reading vite.config.ts:1, tsconfig.json:1, DiaryScreen.tsx:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Introspecting
+[tool] status: Completed
+[tool] Searching for 'demo-layout|allowJs|tsconfig.node' in veridom-ghost-hunter
+[tool] Reading verificationView.ts:1, AdapterContext.tsx:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Creating requirements.md
+[tool] status: Completed
+[tool] Finding .kiro/specs/proof-and-polish/* in veridom-ghost-hunter
+[tool] status: Completed
+[tool] Creating design.md
+[tool] status: Completed
+[tool] Creating tasks.md
+[tool] status: Completed
+All three files of the second spec are now in `.kiro/specs/proof-and-polish/`. I wrote no source code and ran no tests.
+
+- **`requirements.md`:** Requirements are numbered REQ-P1.1 to REQ-P15.1, with user stories and EARS criteria. A table at the top maps every brief item (A1–A7, B1–B5, C1–C3) to its requirements.
+- **`design.md`** (423 lines): It has all the parts you listed except the ghost-hunter agent config, which is described in §15 but not written out.
+- **`tasks.md`** (54 lines): There are 36 tasks in phases P1–P4. Each names its requirement ids and says where a test comes first. Steps the agent can't do are marked "Human", for example `npm run demo:build`, deleting the 30 old demo photos, and the Playwright or browser checks.
+
+Three things I decided beyond the brief:
+
+1. **Work-without-evidence rule (decision D1 in `design.md`):** The brief wants four demo days with a plan area but no photo, and still exactly four ghosts. The current rule flags those days as extra findings. I narrowed it so only "no photo and no plan area" or "photo but no plan area" count. That matches the README wording, but it changes engine behaviour and the first spec's T3.7 tests.
+2. **Photo evidence is still coarse:** The missing-evidence rule counts any photo linked to an area as evidence. The demo story is arranged so no bathroom or living-room photo falls before its covering work. I left the rule alone and noted it as a limitation.
+3. **Empty project location (D2):** The empty-project form asks for the site location, prefilled with Vienna, because weather and the GPS check need one. There is no editor for it in Settings.
+
+I couldn't verify two things:
+- **`mcp.json` fields:** It uses only fields the Kiro CLI docs list, so there is no `autoApprove`. Check it with `kiro-cli agent validate`.
+- **MCP protocol details:** The versions (2025-06-18, 2025-03-26, 2024-11-05), the newline-delimited stdio framing and the error-code behaviour come from my memory of the MCP spec. I didn't check them against the spec.

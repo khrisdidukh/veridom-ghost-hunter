@@ -1,0 +1,187 @@
+I'll implement Phase 6 and Phase 7. Let me first understand the current state of the codebase.
+[tool] Reading listing veridom-ghost-hunter
+[tool] status: Completed
+Let me read the key existing files to understand the patterns and conventions in use.
+[tool] Reading App.tsx:1, router.tsx:1, ProjectContext.tsx:1, AdapterContext.tsx:1, interfaces.ts:1, exif.ts:1, storage.ts:1
+[tool] status: Completed
+Now let me read the remaining UI files, types, package.json, and a test to understand testing conventions.
+[tool] Reading types.ts:1, DiaryEntryForm.tsx:1, DiaryScreen.tsx:1, styles.css:1, package.json:1, formatWeather.test.ts:1, vite.config.ts:1, tsconfig.json:1
+[tool] status: Completed
+Now I have a solid understanding of the conventions. Let me look at the DiaryList and Badges components to match styling patterns, and check the vitest test include pattern (tests are `.ts` only, env is `node`). Since UI components need DOM/jsdom for component tests, let me check how existing UI logic is tested — the formatWeather test is pure logic, no rendering.
+
+The test environment is `node` and only `.ts`/`.test-d.ts` files run. So I'll keep testable logic in pure `.ts` helper files (like `formatWeather.ts`) and test those, consistent with the Phase 5 approach.
+
+Let me read the remaining small files.
+[tool] Reading DiaryList.tsx:1, Badges.tsx:1, formatWeather.ts:1, useVoiceInput.ts:1
+[tool] status: Completed
+Now I have a full picture. Key observations:
+
+- Tests run in `node` environment, `.test.ts` only. Phase 5 tested pure logic helpers (like `formatWeather.ts`), not React rendering. I'll follow the same pattern: extract pure helpers into `.ts` files and test those.
+- The `ProjectContext` has `setProject` but no photo-specific operations. I need to add photo import handling. Photos go through the storage adapter (blob) + `PhotoMeta` into the project.
+- pdfjs-dist is not yet a dependency — I need to add it (4.10.38).
+
+Let me start with Phase 6. First, add `pdfjs-dist` to package.json.
+[tool] Editing package.json
+[tool] status: Completed
+Now let me think about the architecture for Phase 6 and 7.
+
+**Phase 6 (Plan UI):**
+- T6.1: Plan screen with sheet selector + PDF render via pdfjs-dist with zoom/pan, error card on failure.
+- T6.2: SVG polygon overlay, click highlights + side panel of linked entries/photos, hint if no areas.
+- T6.3: Sheet metadata display; findings cite sheet+area (engine already does this).
+
+**Phase 7 (Photo import + EXIF UI):**
+- T7.1: Photo import flow (file picker → exifr → photoId → store blob → PhotoMeta). No network upload.
+- T7.2: Photo display: capture date (ISO, Europe/Vienna), GPS decimal degrees, assigned areas, "import date" label if no EXIF.
+- T7.3: Photo-to-area assignment dropdown, persist areaIds.
+- T7.4: Photo references in diary entries: thumbnail, capture date, assigned area.
+
+I'll extract pure helpers for testing (consistent with Phase 5). Let me write the testable pure logic first.
+
+For Phase 6, pure helpers:
+- polygon → SVG points string, bounding box for label placement, linked-entries/photos lookup for an area.
+
+For Phase 7, pure helpers:
+- building a `PhotoMeta` from import inputs (photoId, fileName, exif result, dimensions, importedAt).
+- formatting capture date for Europe/Vienna, formatting GPS, the "import date, not capture date" label.
+
+Let me write the tests first for the pure helpers (test-first per instructions).
+[tool] Creating planGeometry.test.ts
+[tool] status: Completed
+[tool] Creating photoMeta.test.ts
+[tool] status: Completed
+Now let me implement the pure helpers. First, plan geometry:
+[tool] Creating planGeometry.ts
+[tool] status: Completed
+[tool] Creating photoMeta.ts
+[tool] status: Completed
+Now I need to add project operations for photos. The `ProjectContext` needs: `importPhoto` (store blob + add PhotoMeta), `getPhotoBlob`, and `assignPhotoAreas`. Let me add these to the context.
+[tool] Reading ProjectContext.tsx:37-81
+[tool] status: Completed
+Now I'll add photo operations to the ProjectContext. I'll add `importPhoto`, `assignPhotoAreas`, and expose `getPhotoBlob`. Let me update the interface and implementation.
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+Now add the implementation functions and wire them into the context value.
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+Now let me create a reusable PhotoThumb component that loads blobs via the context (used by diary, plan, and photo screens), then build the photo import flow and screen.
+[tool] Creating PhotoThumb.tsx
+[tool] status: Completed
+Now a helper to read image dimensions from a blob (side effect, browser-only). I'll put it alongside the import flow component.
+[tool] Creating PhotoImport.tsx
+[tool] status: Completed
+Now the photo gallery with EXIF display and area assignment (T7.2, T7.3). This can live on the Evidence screen later, but for Phase 7 I'll surface it. Let me build a Photos screen/section. The nav only has 5 screens; photos fit naturally on the Evidence screen (Phase 12) but that's a placeholder. I'll add a dedicated Photos area accessible — simplest is to add photo management to the Plan/Evidence context. 
+
+Given the nav is fixed, I'll put the photo import + gallery on the Evidence placeholder screen replacement isn't in scope (Phase 12). Instead, I'll render the photo gallery within the Plan screen's side panel area assignment, and create a standalone PhotoGallery component used by both the import UI block and diary. 
+
+Let me reconsider: T7.1–T7.4 need a visible place. The cleanest approach that fits the existing nav: add the photo import + gallery as a section on the Diary screen (photos are attached to diary entries) — but that crowds it. Better: upgrade the Evidence screen now minimally to host photos, since Evidence is "photo gallery with EXIF info" per design §5.4. I'll create an Evidence screen that shows the photo gallery + import, and wire it into the router (replacing the placeholder). Phase 12 T12.2 can extend it with the cross-reference grid.
+
+Let me build the PhotoGallery component (T7.2, T7.3).
+[tool] Creating PhotoGallery.tsx
+[tool] status: Completed
+Now the Evidence screen to host the photo import + gallery (T7.1–7.3 landing place):
+[tool] Creating EvidenceScreen.tsx
+[tool] status: Completed
+Now T7.4: show photo references (thumbnail, capture date, assigned area) in the diary entry view. Let me update the `EntryDetail` in DiaryScreen to render linked photos. I'll add a small component.
+[tool] Editing DiaryScreen.tsx
+[tool] status: Completed
+The `EntryDetail` component is called with just `entry`, but it needs access to project photos/areas. Let me update `EntryDetail` to pull from context and render the linked photos.
+[tool] Editing DiaryScreen.tsx
+[tool] status: Completed
+Now Phase 6 — the Plan screen. I need a pdfjs-dist renderer. Let me build a `usePdfPage` hook/renderer that renders a PDF page to a canvas, plus the PlanScreen with sheet selector, zoom/pan, SVG overlay, side panel, and error cards.
+
+First, the pdf rendering component. pdfjs-dist 4.x uses `GlobalWorkerOptions.workerSrc` and `getDocument`. For a Vite app I'll use the worker via `?url` import or the mjs worker. I'll set the worker from the bundled module URL.
+[tool] Creating PdfPage.tsx
+[tool] status: Completed
+Now the PlanScreen with sheet selector, zoom controls, SVG overlay, click-to-select area with side panel (T6.1, T6.2, T6.3).
+[tool] Creating PlanScreen.tsx
+[tool] status: Completed
+Now wire PlanScreen and EvidenceScreen into App.tsx, replacing the placeholders.
+[tool] Editing App.tsx
+[tool] status: Completed
+[tool] Editing App.tsx
+[tool] status: Completed
+Now add CSS for the new components (plan, photos, evidence).
+[tool] Editing styles.css
+[tool] status: Completed
+Now let me check the vite-env.d.ts to ensure `?url` imports and image types are declared, since `verbatimModuleSyntax` and strict TS are on. Also `crypto.randomUUID` and `new Image()` need DOM lib (present). Let me check the current vite-env.d.ts.
+[tool] Reading vite-env.d.ts:1
+[tool] status: Completed
+`vite/client` provides `*?url` module typing. Good. However, my `PdfPage.tsx` uses `@ts-expect-error` for the worker import — `vite/client` already types `*?url` imports, so the `@ts-expect-error` could itself be an *unused* error with strict settings (TS6133-like, but `@ts-expect-error` with no error is TS2578). Let me verify: `pdfjs-dist/build/pdf.worker.min.mjs?url` — the `?url` suffix matches vite/client's `declare module '*?url'`. So there won't be an error, and `@ts-expect-error` would fail. Let me remove it.
+[tool] Editing PdfPage.tsx
+[tool] status: Completed
+Now a concern: pdfjs 4.x `page.render()` in recent versions requires a `canvas` param in some APIs, but 4.10.38's `RenderParameters` uses `canvasContext` + `viewport`. That's correct. 
+
+Another concern: the dynamic import string `"pdfjs-dist/build/pdf.worker.min.mjs?url"` — TS with `moduleResolution: bundler` may not resolve this as a known module type for the `.default`. Since it matches `declare module '*?url'` from vite/client which exports `const src: string; export default src;`, `.default` is a string. Good.
+
+One more: in strict mode with `noUnusedParameters`, the `PdfPage` `pageNumber = 1` default param is used. Fine.
+
+Now, `crypto.randomUUID()` in PhotoImport — available in DOM lib and used elsewhere (entryBuilder). Good.
+
+Let me double check the tsconfig `include` covers `src` and `tests` — yes. The test files I wrote import from `@/ui/plan/planGeometry` and `@/ui/photos/photoMeta`, both pure modules with no React import, so they're safe in the node test environment. Good.
+
+Now, one issue: `planGeometry.ts` imports types from `@/domain/types` — fine. `photoMeta.ts` imports `ExifResult` from `@/adapters/interfaces` which imports `Project`/`Weather` types only — no side effects, safe in node.
+
+Let me verify the `PdfPage` render return type. `page.render()` returns a `RenderTask` with `.promise` and `.cancel()`. Good.
+
+Let me also verify there are no React import issues — I use JSX with `jsx: react-jsx`, so no explicit React import needed. The existing files follow that. Good.
+
+Now let me check that `useMemo` is imported in PlanScreen (used in AreaPanel) — yes, imported. And `PdfPage` uses `useEffect, useRef, useState` — imported.
+
+Let me re-read the full PlanScreen to verify the `grid-template-columns` logic when no panel is open. When `selectedAreaId` is null, only `.plan-viewport` renders inside `.plan-layout`, so the second grid column is empty — that's fine visually. Let me verify the DiaryScreen edit compiles — `Area` and `PhotoMeta` now imported and used. Good.
+
+Let me verify the complete modified DiaryScreen and App for correctness.
+[tool] Reading DiaryScreen.tsx:1-20
+[tool] status: Completed
+Everything looks consistent. Now let me verify there are no issues with the `crypto.randomUUID` type in node-less DOM context — it's in lib.dom. Fine.
+
+Let me reconsider the pdfjs worker import path for version 4.10.38. In pdfjs-dist 4.x, the worker file is at `pdfjs-dist/build/pdf.worker.min.mjs`. That path exists. Good.
+
+Now let me reconsider: the `import("pdfjs-dist")` in a strict TS build with `noImplicitAny` — pdfjs-dist ships its own types. `pdfjs.getDocument`, `GlobalWorkerOptions`, `getViewport`, `render` are all typed. Good.
+
+Let me run a final review of the PdfPage `onError`/`onViewport` in the deps array — they're passed as stable `useCallback` from PlanScreen, so no infinite loop. Good.
+
+Now let me tick the checkboxes for T6.1–T6.3 and T7.1–T7.4.
+[tool] Reading tasks.md:113-142
+[tool] status: Completed
+[tool] Reading tasks.md:86-101
+[tool] status: Completed
+[tool] Reading tasks.md:63-82
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] status: Completed
+I cannot run the type-checker or tests myself — that's your role. Before handing off, let me re-verify a couple of risk points in the new code.
+
+One concern: in `formatCaptureDate`, the test expects `"2025-09-15"` to appear and `"import date"` note appended. The `en-CA` locale with the given options produces `"2025-09-15, 14:00"` → after `.replace(", ", " ")` → `"2025-09-15 14:00"`. The test uses `toContain("2025-09-15")` — passes. Import-source test checks `toContain("import date, not capture date")` — passes.
+
+Another: `formatGps({ lat: 48.30512, lng: 16.3432 })` → `48.30512°, 16.34320°` (toFixed(5)). Matches the expected string.
+
+Let me verify the `photoMeta.test.ts` `buildPhotoMeta` first case expects exact object equality including `capturedAt` and `gps`. My implementation sets `capturedAt` conditionally and `gps` conditionally — for the exif case both present → matches. The object key order doesn't matter for `toEqual`. Good.
+
+Let me double-check one strict-mode risk in `PdfPage.tsx`: `noUnusedParameters` — all params used. `cleanup` is assigned and called. Good.
+
+A potential strict issue: in `planGeometry.ts` test I import `Point` type but TS `verbatimModuleSyntax` requires type-only imports to use `import type` — the test does `import type { DiaryEntry, PhotoMeta, Point }`. Good.
+
+Let me verify the pdfjs render call signature once more by checking what's installed, since the human will run install. Let me confirm the package-lock already references pdfjs or if install is needed.
+[tool] status: Failed
+pdfjs-dist is not installed yet — you'll need to run `npm install` so the new dependency (`pdfjs-dist@4.10.38`) is pulled in before the type-check and build. The adapter/engine tests don't touch pdfjs (it's lazily imported inside an effect), so the existing `vitest` suite won't require it, but `tsc -b` will need the types present.
+
+Phase 6 and 7 are implemented and both task groups are ticked. Here's what I added and why:
+
+Phase 6 — Plan UI
+- `src/ui/plan/PdfPage.tsx` renders a PDF page to a canvas via `pdfjs-dist@4.10.38` (lazy-imported with its worker wired from the bundled `pdf.worker.min.mjs?url`), reports the scale-1 viewport, and shows an error card on failure (T6.1).
+- `src/ui/plan/PlanScreen.tsx` adds the sheet selector tabs, zoom controls (50–300%), scroll-pan viewport, an SVG polygon overlay scaled to the page, click-to-select with a side panel of linked diary entries and photos, and a hint when a sheet has no areas (T6.1–T6.3). Sheet number + title are shown in the tab and toolbar.
+- `src/ui/plan/planGeometry.ts` holds the pure geometry/cross-reference helpers, unit-tested in `tests/ui/planGeometry.test.ts`.
+
+Phase 7 — Photo import and EXIF UI
+- `src/ui/photos/photoMeta.ts` builds `PhotoMeta` from an import (EXIF date → `"exif"`, else import timestamp → `"import"`), formats capture dates for Europe/Vienna with the "import date, not capture date" note, and GPS in decimal degrees (T7.1, T7.2). Unit-tested in `tests/ui/photoMeta.test.ts`.
+- `src/ui/photos/PhotoImport.tsx` handles the local file picker → EXIF extraction → dimensions → store, with an explicit "never uploaded" note (T7.1).
+- `src/ui/photos/PhotoGallery.tsx` + `PhotoThumb.tsx` show thumbnails, EXIF, and per-photo area assignment (T7.2, T7.3).
+- `EvidenceScreen` now hosts import + gallery, and `DiaryScreen`'s entry detail shows linked photos with thumbnail/date/area (T7.4).
+- `ProjectContext` gained `importPhoto`, `assignPhotoAreas`, and `getPhotoBlob`, each re-running the ghost hunt and persisting.
+
+To get to green, please run `npm install` (for `pdfjs-dist`), then the type-check and `npx vitest run`, and feed back any failures. I added 2 new pure-logic test files (7 new tests) and made no changes that should affect the existing 126.

@@ -1,0 +1,28 @@
+I'll start by reading the brief and checking the steering docs to ground the requirements in the actual project context.
+[tool] status: Failed
+[tool] Reading brief.md:1, listing steering, listing .kiro
+[tool] status: Completed
+I have the brief, product.md, tech.md, and structure.md from context. Let me read the evidence-rules.md steering doc too, since the brief references it.
+[tool] Reading evidence-rules.md:1
+[tool] status: Completed
+I have all five steering docs and the brief. Now I'll write the requirements document. This is a substantial document covering ten feature areas with EARS-format acceptance criteria.
+[tool] Creating requirements.md
+[tool] status: Completed
+Created `.kiro/specs/ghost-hunter/requirements.md` (437 lines). It covers all ten areas you listed:
+
+- **Introduction** with users (owner, contractor) and the five design principles from the steering docs
+- **Glossary** — 22 terms (Bautagebuch, hash chain, ghost, finding, source, cover-up, norm reference, severity, etc.)
+- **37 numbered requirements** across 10 sections, each with a user story and EARS-format acceptance criteria (WHEN/IF/WHILE ... THE SYSTEM SHALL ...):
+
+1. Diary entries — typed input (REQ-1.1), voice via Web Speech API with typed fallback (REQ-1.2), linking to plan areas and photos (REQ-1.3), contractor role constraints (REQ-1.4)
+2. Hash chain — SHA-256 construction with deterministic serialisation (REQ-2.1), verification on load with tamper/break detection (REQ-2.2), corrections as new entries referencing originals (REQ-2.3), verification on export (REQ-2.4)
+3. Photos — local import with `exifr`, no upload (REQ-3.1), EXIF date/GPS display and area linking (REQ-3.2), diary cross-referencing (REQ-3.3)
+4. Plan sheets — PDF rendering via `pdfjs-dist` (REQ-4.1), area polygon overlays (REQ-4.2), sheet metadata for source citations (REQ-4.3)
+5. Cover-up checklist — structure with covering work and norm references (REQ-5.1), no numeric norm values ever (REQ-5.2), custom check extensibility (REQ-5.3)
+6. Ghost rules — plan deviation (REQ-6.1), missing evidence before cover-up (REQ-6.2), source contradiction via EXIF date/GPS mismatch (REQ-6.3), work without evidence (REQ-6.4), engine determinism and stable ordering (REQ-6.5), finding structure with ≥1 source (REQ-6.6)
+7. Findings view — sorted list by severity (REQ-7.1), clickable sources (REQ-7.2), "what to do now" + "why cheaper now" in plain language (REQ-7.3), auto re-run on diary save (REQ-7.4)
+8. Weather — Open-Meteo historical fetch with manual fallback (REQ-8.1), display with source labelling (REQ-8.2)
+9. Export/import — JSON + photos ZIP with hash verification (REQ-9.1), import with chain validation (REQ-9.2), round-trip integrity (REQ-9.3)
+10. Demo project — ~20 diary days, ~30 photos, four planted ghosts (REQ-10.1), realistic checklist with norm refs (REQ-10.2), one-click loading (REQ-10.3)
+
+The requirements are grounded in the brief and all five steering docs (product, tech, structure, evidence-rules), and respect the constraints: no backend, no LLM at runtime, no norm values, every finding has ≥1 source, deterministic engine.

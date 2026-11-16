@@ -1,0 +1,46 @@
+Let me read the requirements and steering docs first.
+[tool] Reading requirements.md:1
+[tool] status: Completed
+Now let me check the existing project structure and the steering docs.
+[tool] Reading listing veridom-ghost-hunter
+[tool] status: Completed
+[tool] Reading evidence-rules.md:1, brief.md:1
+[tool] status: Completed
+[tool] Reading listing ghost-hunter
+[tool] status: Completed
+[tool] Reading listing agents
+[tool] status: Completed
+[tool] status: Failed
+[tool] Reading structure.md:1
+[tool] status: Completed
+[tool] status: Failed
+[tool] status: Failed
+The tech and product steering docs were provided in context entries. I have everything I need. Let me now create the design and tasks files.
+[tool] Creating task list: Write design.md and tasks.md for the ghost-hunter spec.
+[tool] status: Completed
+Now I'll write the design document.
+[tool] Creating design.md
+[tool] status: Completed
+[tool] status: Failed
+[tool] Completing #1
+[tool] status: Completed
+Now the tasks file.
+[tool] Creating tasks.md
+[tool] status: Completed
+[tool] Completing #2
+[tool] status: Completed
+Both files are written.
+
+**`.kiro/specs/ghost-hunter/design.md`** covers:
+- Architecture overview with layering rules and data flow
+- Full data model as TypeScript interfaces (Project, PlanSheet, Area, DiaryEntry, Correction, Photo, Check, NormReference, Finding, SourceRef, etc.)
+- Hash-chain algorithm: canonical JSON serialisation (sorted keys, UTF-8), SHA-256 via WebCrypto with injectable interface, entry building, verification, and corrections
+- Each ghost rule as a detailed algorithm with inputs/outputs/severity logic and edge cases (plan-deviation, missing-evidence-before-coverup, source-contradiction, work-without-evidence)
+- Engine ordering and determinism guarantees
+- UI screens (Diary, Plan, Ghosts, Evidence, Settings) and navigation
+- Four adapters (IndexedDB, exifr, Open-Meteo, Web Speech) with interfaces for DI
+- Error handling table covering all failure scenarios
+- Seven fast-check correctness properties (P1–P7) with generators and invariants
+- Demo data design: Klosterneuburg apartment renovation with 2 plan sheets, ~20 diary days, ~30 photos, 7-check checklist, and four planted ghosts each triggering a specific rule
+
+**`.kiro/specs/ghost-hunter/tasks.md`** is a 12-phase ordered checklist (~50 tasks) from scaffolding through polish, each task tagged with the requirement IDs it satisfies, test-first where the logic is pure (hash chain, engine rules, round-trip properties).

@@ -1,0 +1,49 @@
+I'll start by reading the report view, the CSS and the existing tests.
+[tool] Reading ReportView.tsx:1, layoutCss.test.ts:1, listing report
+[tool] Reading styles.css:1
+[tool] status: Completed
+[tool] status: Completed
+Tests first, then the view and CSS.
+[tool] Editing layoutCss.test.ts
+[tool] status: Completed
+[tool] Editing styles.css
+[tool] Editing styles.css
+[tool] status: Completed
+[tool] status: Completed
+Now the view.
+[tool] Editing ReportView.tsx
+[tool] Editing ReportView.tsx
+[tool] Editing ReportView.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+My last edit removed the checks table's `<thead>` opening by mistake. I'll restore it.
+[tool] Editing ReportView.tsx
+[tool] status: Completed
+[tool] Reading ReportView.tsx:171-210
+[tool] status: Completed
+[tool] Editing ReportView.tsx
+[tool] status: Completed
+I reworked the diary and checklist tables in the evidence report. I haven't run `tsc`, `vitest` or the Playwright PDF, so none of it is checked yet.
+
+**Diary table** (`ReportView.tsx`, `styles.css`)
+- **Class and layout:** the table has the class `report-diary` with `table-layout: fixed`. A `<colgroup>` sets the column widths in percent.
+- **Columns:** Author and Personnel are now one "Who" column, with the author on the first line and personnel below. That leaves eight columns.
+- **Date:** it sits on one line (`white-space: nowrap`) in an 11% column.
+- **Chain:** the cell shows Sealed or Broken, the short hash, and the entry id. The hash and id are monospace and break anywhere.
+- **Thumbnails:** they are 18 × 13.5 mm with a 6 pt caption. The Photos column is 22% wide, so two fit side by side.
+- **Font size:** the table text is 9 pt on screen and 8 pt in print, with tighter cell padding.
+
+**Checklist table:** it has the class `report-checks`, a fixed layout, widths of 26/12/20/42% and 9 pt text in print.
+
+**Tests:** I added a describe block to `tests/ui/layoutCss.test.ts`, written before the CSS. It checks:
+- fixed layout on both tables;
+- nowrap on the date;
+- a width for every diary column;
+- monospace breakable hashes;
+- 18 mm thumbnails;
+- 8 pt table text in print.
+
+I didn't touch `tests/report/buildReport.test.ts`. The report model is unchanged, because the Who merge happens only in the view.
+
+**What to check:** the page count is a guess until you print the PDF again. If the date still wraps, widen `.report-col--date`. Its 11% is about 19 mm, and "2025-09-03" in 8 pt is close to that.

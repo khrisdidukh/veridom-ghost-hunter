@@ -1,0 +1,85 @@
+I'll start by reading the files these tasks touch.
+[tool] Reading listing veridom-ghost-hunter, types.ts:1, work-without-evidence.ts:1, missing-evidence-before-coverup.ts:1
+[tool] status: Completed
+[tool] Reading work-without-evidence.test.ts:1, fixtures.ts:1, types.test-d.ts:1, engine-properties.test.ts:1, serialize.ts:1, listing ghosts, evidence-rules.md:1
+[tool] status: Completed
+[tool] Reading GhostsScreen.tsx:1, round-trip-properties.test.ts:1-140, integration.test.ts:1, demo-ghosts.test.ts:1
+[tool] status: Completed
+[tool] Reading runGhostHunt.test.ts:1, round-trip-properties.test.ts:141, findingView.ts:1-40
+[tool] status: Completed
+TP2.1: types, with the type-level test first.
+[tool] Editing types.test-d.ts
+[tool] Editing types.ts
+[tool] Editing types.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+TP2.2 (D1): update the tests first, then the rule.
+[tool] Editing work-without-evidence.test.ts
+[tool] Editing work-without-evidence.test.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing work-without-evidence.ts
+[tool] Editing work-without-evidence.ts
+[tool] status: Completed
+[tool] status: Completed
+TP2.3: the advice test first.
+[tool] Creating advice.test.ts
+[tool] status: Completed
+[tool] Reading runGhostHunt.ts:1
+[tool] status: Completed
+[tool] status: Failed
+[tool] Editing engine-properties.test.ts
+[tool] status: Completed
+That second edit was a stray no-op and it failed harmlessly. Now I'll append P12.
+[tool] status: Failed
+[tool] Editing engine-properties.test.ts
+[tool] status: Completed
+Now the rule change.
+[tool] Editing missing-evidence-before-coverup.ts
+[tool] Editing missing-evidence-before-coverup.ts
+[tool] status: Completed
+[tool] status: Completed
+TP2.4: round-trip test (`serialize.ts` writes the project verbatim, so I expect no source change).
+[tool] Editing round-trip-properties.test.ts
+[tool] status: Completed
+TP2.5: `adviceView` test first.
+[tool] Creating adviceView.test.ts
+[tool] Creating adviceView.ts
+[tool] Editing GhostsScreen.tsx
+[tool] Editing GhostsScreen.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Now I'll tick the five boxes in tasks.md.
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+TP2.1 to TP2.5 are written and ticked in `tasks.md`. I can't run `tsc` or `vitest`, so none of it has been run. Please run both before I treat this as done.
+
+**TP2.1: types.** I added `Advice`, `Check.ifMissed` and `Finding.advice`. `tests/types.test-d.ts` now checks all three, and that `whatToDoNow` and `whyCheaperNow` stay required.
+
+**TP2.2: narrower work-without-evidence rule (D1).**
+- **Tests:** I updated `tests/engine/work-without-evidence.test.ts` first. An entry with an area and no photo now gives no finding. The correction test now uses an entry with no area. A new test checks the two remaining titles.
+- **Rule:** The rule now skips any entry that has an area. It still reports "no photo and no plan area" and "photo but no plan area".
+- **Not changed:** I left `evidence-rules.md` alone because it never mentions this rule.
+
+**TP2.3: advice on findings.**
+- **Rule:** `missing-evidence-before-coverup` copies `check.ifMissed` into `finding.advice` when the check has one. The generic texts stay as they were.
+- **Tests:** The new `tests/engine/advice.test.ts` covers copying, an absent field when there is no `ifMissed`, unchanged generic texts and unchanged findings. P12 is in `engine-properties.test.ts` at 1000 runs, and `fcCheck` now generates an optional `ifMissed`.
+
+**TP2.4: round trip.** I added two tests to `round-trip-properties.test.ts`. One covers JSON export and import, the other the ZIP flow. Both check that `ifMissed` and `advice` survive. `serialize.ts` writes the project verbatim, so I didn't change it.
+
+**TP2.5: advice display.** The new `src/ui/ghosts/adviceView.ts` has `adviceBlocks(finding)`, with `tests/ui/adviceView.test.ts`. `GhostsScreen.tsx` now renders those blocks. With advice they read "What to do now" and "What it takes later". Without advice they read as before.
+
+The existing demo, `runGhostHunt` and integration tests should still pass. Their entries without a photo either have no area or already expected no work-without-evidence finding.
+
+TP2.6 and later are untouched.

@@ -1,0 +1,528 @@
+I'll start by understanding the current state. There are pre-existing failures I should look at, plus the Phase 11 work. Let me read the relevant existing code first.
+[tool] Reading listing veridom-ghost-hunter, serialize.ts:1, round-trip-properties.test.ts:1
+[tool] status: Completed
+Now let me look at the exportImport adapter to understand the two failures, plus the domain types, engine rules, constants, and demo CREDITS.
+[tool] Reading exportImport.ts:1, types.ts:1, constants.ts:1, listing photos-src, CREDITS.md:1, package.json:1
+[tool] status: Completed
+Now I understand the failures. Let me analyze:
+
+1. **TS2352 in serialize.ts line 118**: `project as Record<string, unknown>` — the fix per the error message is to cast through `unknown`.
+
+2. **Round-trip test failures**: Both failing cases call `importProject` with `new Uint8Array()` as the ZIP, and the ZIP test uses `result.photosZip`. The "import flow on a broken chain" test passes `new Uint8Array()` (empty) to `importProject` with `force: true`, which calls `loadImportIntoStorage` → `unzipSync(new Uint8Array())` → "invalid zip data". The ZIP round-trip test fails with "expected null not to be null" — `loaded` is null meaning the project wasn't committed, OR a photo blob round-trip returns null.
+
+Let me look more carefully. The "invalid zip data" error is the second failure (broken chain test, forced import with empty Uint8Array). The first failure ("expected null not to be null") is in the ZIP round-trip — `expect(restored).not.toBeNull()`. 
+
+Let me check the `zipSync` level 0 behavior. With `level: 0`, fflate stores entries. But when `photoSpecs` has `minLength: 1`, there's always ≥1 photo. The issue: `blobSourceFor` maps every photo to a blob, so all blobs exist. But if two photos generate the same `photoId`... no, they're `photo-0`, `photo-1`. 
+
+Actually the "expected null not to be null" could be `loaded` being null if `committed` is false. But the test asserts `committed).toBe(true)` first. Let me think about `unzipSync` on an empty-but-valid zip. If `files` is non-empty, `zipSync` produces valid data. The round-trip test always has ≥1 photo so the zip is non-empty.
+
+The real issue is likely `importProject` with empty `Uint8Array()` in the broken-chain test → `unzipSync` throws "invalid zip data". That's clearly one failure. For the other, let me reconsider: fast-check shrank to 14 tests then failed. The photo blob restore returning null.
+
+The root cause for both: `loadImportIntoStorage` calls `unzipSync` unconditionally. When the ZIP is empty (0 bytes), it throws. In the ZIP round-trip there's always a photo... unless a photo blob is null and skipped during export, making `files` empty, then `zipSync({})` produces a minimal zip, and `unzipSync` on it is fine. But `blobSourceFor` always provides blobs. 
+
+Let me reconsider the "expected null not to be null" - it's `expect(restored).not.toBeNull()`. This happens if a photo's blob wasn't stored. That occurs if `photoIdFromEntry` doesn't match. The `zipEntryName` uses `fileName`'s extension. The `fcPhoto` generates random `fileName` strings up to 20 chars. If a fileName contains a `/`, then... no, zipEntryName just appends ext. But `photoIdFromEntry` strips everything before `/`. If the extension derived from fileName contains characters... Actually, consider a fileName like `"a.b.c"` — ext = `.c`, entry = `photo-0.c`, stem = `photo-0`. Fine.
+
+The real problem: fileName could be an empty-ish or contain a dot making a weird extension, but photoId is always `photo-N` so the stem recovery works. Unless `fileName` contains no chars... minLength 1.
+
+Let me just run and check the actual fflate behavior with these. The most robust fix addresses both: guard `unzipSync` against empty input, and ensure the extension logic doesn't break. Let me handle empty ZIP safely.
+[tool] Reading listing rules, plan-deviation.ts:1, missing-evidence-before-coverup.ts:1
+[tool] status: Completed
+[tool] Reading source-contradiction.ts:1, work-without-evidence.ts:1, runGhostHunt.ts:1, entryBuilder.ts:1, hash.ts:1
+[tool] status: Completed
+Now I have a complete picture. Let me first fix the two pre-existing failures, then implement Phase 11.
+
+**Fix 1 — serialize.ts TS2352:** cast through `unknown`.
+
+**Fix 2 — the two round-trip test failures:** Both stem from `loadImportIntoStorage` calling `unzipSync` on an empty `Uint8Array`. In the ZIP round-trip, when `exportProject` collects blobs — wait, there's always ≥1 photo with a real blob, so the zip isn't empty. Let me reconsider the "expected null not to be null" failure.
+
+Looking again at `blobSourceFor`: it creates blobs. `zipEntryName(photoId, fileName)` — fileName can contain weird chars but the ext handling is fine. However `zipSync` with `level: 0`... Actually the real issue: when two distinct photos produce entry names that collide. If two photos have the same `photoId`? No — `photo-0`, `photo-1` are unique. But `zipEntryName` uses the fileName's extension; two photos `photo-0` and `photo-1` always differ. 
+
+The "expected null not to be null" is `expect(restored).not.toBeNull()`. This means a blob wasn't restored. `photoIdFromEntry` strips directory then extension. A random `fileName` could itself contain a `/`. E.g. fileName `"a/b.jpg"` → `zipEntryName` = `photo-0.jpg` (lastIndexOf "." then slice). Wait zipEntryName uses `fileName.lastIndexOf(".")` to get ext, appends to photoId: `photo-0` + ext. So entry = `photo-0.jpg`. Fine. But if fileName has no dot, ext defaults to `.jpg`. Fine.
+
+Actually the subtle bug: `zipEntryName` takes the extension as everything after the last dot *of the fileName*, including if the "extension" contains a slash. E.g. fileName = `"x./y"` → lastIndexOf(".") points before `/y`, ext = `./y`, entry = `photo-0./y`. Then `photoIdFromEntry("photo-0./y")`: lastIndexOf("/") → base = `y`, no dot → `y`. Mismatch! So that photo's blob is stored under key `y` not `photo-0`, and `getPhotoBlob("photo-0")` returns null.
+
+That's the root cause of the "expected null not to be null." The fix: `zipEntryName` should not embed path separators or odd characters into the entry name. Since `photoId` is the real key and the extension is cosmetic, I'll sanitize the extension (strip slashes) or better — just not trust the fileName's extension for the entry name structure. The cleanest fix: strip any `/` from the derived extension, and in `photoIdFromEntry`, since the entry is `${photoId}${ext}`, recover by matching known photoIds rather than parsing. But `loadImportIntoStorage` parses the stem generically.
+
+Simplest robust fix: sanitize the extension in `zipEntryName` to only allow a leading dot plus alphanumerics; otherwise default to `.jpg`. And guard `unzipSync` against empty input.
+[tool] Editing serialize.ts
+[tool] status: Completed
+Now fix the exportImport adapter: sanitize the extension and guard against empty ZIP input.
+[tool] status: Failed
+[tool] Editing exportImport.ts
+[tool] status: Completed
+Now guard `loadImportIntoStorage` against an empty ZIP (the broken-chain forced-import test passes `new Uint8Array()`):
+[tool] Editing exportImport.ts
+[tool] status: Completed
+Those two fixes should make the existing suite green. Now Phase 11. Let me add the dependencies and look at existing config files.
+[tool] Reading tsconfig.json:1, tsconfig.node.json:1, vite.config.ts:1, canonical.ts:1, verifyChain.ts:1
+[tool] status: Completed
+Now I have everything. The demo project needs a valid hash chain computed with the real builder. The `buildEntry` uses `crypto.randomUUID()` and `new Date().toISOString()` which are non-deterministic — not suitable for a static project.json. I'll write a dedicated builder in the generation script that computes hashes deterministically with fixed entryIds/createdAt using the same canonical+sha256 logic.
+
+Let me plan the approach:
+
+1. **T11.1** — `scripts/generate-plans.mjs`: use pdf-lib to create the two PDFs with room rectangles whose coordinates match the areas in project.json.
+2. **T11.3** — `scripts/generate-project.mjs`: builds project.json with ~20 diary days, 6-7 checks, photos, and a valid SHA-256 hash chain (using Node's crypto + the same canonical serialization). Four planted ghosts.
+3. **T11.2** — `scripts/prepare-photos.mjs`: copy photos-src → photos, set EXIF dates with piexifjs.
+4. **T11.4** — `tests/demo/demo-ghosts.test.ts`: load project.json, run `runGhostHunt`, assert exactly four findings.
+5. **T11.5** — demo loading UI.
+
+Let me add dependencies to package.json first.
+[tool] Editing package.json
+[tool] status: Completed
+[tool] Editing package.json
+[tool] status: Completed
+Now the shared demo data definition. I'll put the layout (areas, polygon coordinates) in one shared module so the PDF generator and the project generator agree. Let me create a shared JS module under scripts/.
+
+First, the plan layout. I'll define rooms as rectangles in PDF page coordinates. pdf-lib's origin is bottom-left; the app renders areas as polygons in "PDF page coordinates" overlaid via SVG. I'll keep a consistent coordinate system and draw labeled rectangles.
+[tool] Creating demo-layout.mjs
+[tool] status: Completed
+Now the PDF generator (T11.1):
+[tool] Creating generate-plans.mjs
+[tool] status: Completed
+Now the project generator (T11.3). This is the most careful part — I need to engineer exactly four ghosts. Let me design the diary carefully against each rule.
+
+**Available photos (18):** vapour barrier (Dampfbremse, Dampfbremse_mit_Klebestreifen), underfloor heating (8x), liquid screed (3x), anhydrit screed (Einbau_Anhydritestrich, Estrichverlegung_2), electrical (1x), window vapor barrier (Mansard-window).
+
+**Ghost A — missing-evidence vapour barrier before drywall (Living room):** Check "Vapour barrier inspection", area `area-living`, coveringWork "Drywall (Gipskarton)". A diary entry records drywall in living room. No entry/photo before it mentions "vapour"/"barrier"/"dampfsperre" and no photo linked to `area-living` dated before. Covering keyword from `extractKeyword("Drywall (Gipskarton)")` → first word "drywall". Check keyword `extractKeyword("Vapour barrier inspection")` → "vapour". So evidence = any entry on/before cover date with "vapour" in text + area-living, OR photo linked to area-living with capturedAt ≤ cover date. To make the ghost fire: ensure NO such evidence. So no vapour-barrier photo assigned to area-living, and no diary entry mentions "vapour" for area-living before the drywall day.
+
+**Ghost B — socket moved vs plan (Electrical, area-living-sockets):** plannedWork "Socket on north wall". A diary entry on `area-living-sockets` with workPerformed containing "moved". plan-deviation fires. Severity: `determineSeverity` checks covering work for `area-living-sockets`. Covering keywords from checks targeting that area + generics (drywall, etc.). The "Electrical junction boxes" check targets `area-living-sockets` with coveringWork "Drywall / plaster". If a diary entry for area-living-sockets mentions "drywall" (non-scheduled) → `covered`; if scheduled → `cover-up-soon`; else `info`. I want a deterministic severity. Let me make it `cover-up-soon`: the socket entry on day 8 references area-living-sockets and mentions drywall is "scheduled next week". Actually to keep it clean, I'll let the socket entry itself note drywall is scheduled. But careful — that same entry could affect the missing-evidence rule for the electrical junction boxes check.
+
+This is getting intricate. The key risk is accidental extra findings. Let me think about ALL rules firing across ALL entries:
+
+- **work-without-evidence** fires on ANY entry with non-empty workPerformed lacking photo or area. This is the biggest noise source. Every diary entry with work must have BOTH a photo and an area to avoid a finding — OR have empty workPerformed. I'll ensure every work entry has ≥1 area and ≥1 photo. For entries that are purely deliveries/weather, leave workPerformed empty.
+
+That's a strong constraint. ~20 entries each needing a photo. I have 18 photos; I can reuse photos across entries (photoIds can repeat). Good.
+
+- **source-contradiction** fires when a linked photo has exif capturedAt differing >1 day from entry.date. So every photo attached to an entry must have capturedAt within 1 day of the entry date — EXCEPT Ghost D's window photo (3 days off). I control EXIF dates in prepare-photos, and capturedAtSource. To be safe and deterministic, I'll set each photo's `capturedAt` in project.json to match the entry it's used on (and prepare-photos writes matching EXIF). For photos used on multiple entries with different dates, that would create contradictions. So I must assign each photo a single capturedAt and only attach it to entries on that same date (±1 day). Simpler: give each entry its own dedicated photo instance (photoId). I have 18 source images but can create more PhotoMeta entries reusing the same source file. photoId is unique per meta; fileName can repeat. But prepare-photos copies by source filename... Let me make photoId derived and map each photoId to a source file; multiple photoIds can map to the same source file, copied to distinct output filenames.
+
+Let me simplify: each diary work-entry gets exactly one photo meta with capturedAt = entry.date, capturedAtSource "exif", linked to the entry's area. That kills work-without-evidence and source-contradiction noise. Ghost D is the one deliberate exception.
+
+- **missing-evidence-before-coverup** fires per check when covering work recorded and no prior evidence. I have 6-7 checks. For checks I don't want to fire (only A and C should), I must ensure either (a) no covering entry matches, or (b) evidence exists before. Let me handle each check.
+
+Let me enumerate checks (design §9.3) and decide which fire:
+
+1. **Pipework pressure test** — Bathroom, Screed pour. → Ghost C. Should FIRE (covered). Covering keyword "screed"... wait coveringWork "Screed pour" → keyword "screed". Need a bathroom entry mentioning "screed". Check keyword `extractKeyword("Pipework pressure test")` → "pipework". No prior bathroom entry with "pipework" and no bathroom photo before screed date → fires. 
+
+   Wait — but Ghost C is described as "pressure test". The check description "Pipework pressure test" → keyword "pipework". Fine.
+
+2. **Vapour barrier inspection** — Living room, Drywall. → Ghost A. Should FIRE (covered). keyword "vapour". Need living-room drywall entry, no prior "vapour" evidence in area-living.
+
+3. **Insulation check** — Living room, Drywall. This ALSO targets area-living with covering "drywall". The same drywall entry triggers it. Check keyword `extractKeyword("Insulation check")` → "insulation". To NOT fire, I need prior evidence: a living-room entry before drywall mentioning "insulation", OR a photo linked to area-living before drywall date. I'll add an entry documenting insulation in the living room before drywall day → suppresses this check. Good, that's realistic.
+
+4. **Sealing tape at windows** — Living room, Window frame cover (owner-defined). Covering keyword `extractKeyword("Window frame cover")` → "window". Need a living-room entry mentioning "window" to make it a covering entry. If I have NO living-room entry mentioning "window", it won't fire. The window work happens in the kitchen (Ghost D), not living room. So for area-living, if no entry mentions "window", this check has no covering entry → no finding. Good — don't mention "window" in any area-living entry.
+
+5. **Electrical junction boxes** — Living room sockets, Drywall / plaster. Covering keyword "drywall". Need an area-living-sockets entry mentioning "drywall". The socket entry (Ghost B) — if it mentions "drywall", this check becomes a covering entry. Check keyword `extractKeyword("Electrical junction boxes")` → "electrical". To suppress: have a prior area-living-sockets entry mentioning "electrical" (rough-in) OR a photo linked to area-living-sockets before. I'll add an electrical rough-in entry with the electrical photo linked to area-living-sockets before the socket/drywall. That suppresses check 5. But wait — I need drywall to be mentioned for area-living-sockets for Ghost B severity `cover-up-soon`. If the socket entry says drywall is "scheduled", then for check 5 `findCoveringEntries` matches "drywall" keyword → covering entry exists (scheduled). isScheduled → severity cover-up-soon. Then evidence check: is there prior "electrical" evidence for area-living-sockets? If yes → suppressed. Good.
+
+   Actually to be safe, simplest: don't mention "drywall" in the socket entry at all for area-living-sockets, and set Ghost B severity to `info` (no covering work relevant). The design says severity may be `info` if drywall done, or cover-up-soon. REQ-6.1 AC3 allows it. But the test just asserts the four findings exist with correct types; I'll assert type and area, and allow the severity I produce. Let me keep Ghost B as `info` by NOT mentioning covering keywords in area-living-sockets entries. Then check 5 (Electrical junction boxes, keyword "drywall") has no covering entry for area-living-sockets → no finding. Clean. And Ghost B severity = `info`.
+
+   But I still want an electrical rough-in entry (realistic) — that's fine, it mentions "electrical" not "drywall".
+
+6. **Underfloor heating loop test** — Bathroom, Screed pour. Covering keyword "screed". Same bathroom screed entry triggers it. Check keyword `extractKeyword("Underfloor heating loop test")` → "underfloor". To NOT fire, need prior bathroom evidence mentioning "underfloor" OR a bathroom photo before screed. I'll add a bathroom entry documenting the underfloor heating loop test with underfloor-heating photo before screed → suppresses check 6. Realistic (the loop test WAS done, the pressure test was NOT).
+
+7. **Window sealing tape** — Kitchen, Plaster / reveal (owner-defined). Covering keyword "plaster". Need a kitchen entry mentioning "plaster" to be a covering entry. For Ghost D, the primary is source-contradiction on the window photo. The design says the window sealing tape check "may" also produce missing-evidence. To keep EXACTLY four findings, I must avoid this check firing. So: do NOT mention "plaster" in any kitchen entry (no covering entry → no finding). The kitchen window entry mentions "window installation" but not plaster. Good.
+
+So checks 1 (Ghost C) and 2 (Ghost A) fire; checks 3,4,5,6,7 suppressed. Plus Ghost B (plan-deviation) and Ghost D (source-contradiction). Total = 4. 
+
+Now **source-contradiction for ALL other photos**: every attached photo must have capturedAt within 1 day of its entry date (capturedAtSource "exif"), except Ghost D window photo = 3 days off.
+
+Let me also double check **plan-deviation** doesn't fire elsewhere. It only checks areas with `plannedWork`: `area-living-sockets` (Socket on north wall) and `area-bathroom-outlets` (Outlets on east wall). It scans for deviation markers in entries on those areas. Ghost B entry for area-living-sockets contains "moved" → fires (good). For `area-bathroom-outlets`, I must NOT include any deviation marker in entries on that area. Easiest: don't link any entry to `area-bathroom-outlets`, or link entries without deviation words. I'll have a bathroom-outlets entry describing outlet install matching plan ("Outlets installed on east wall per plan") — no deviation marker → no finding. But "east wall" matches plannedWork anyway; the rule only flags on deviation markers, so no finding. Good. Actually to be safe I'll just not use deviation words there.
+
+Now let me design the ~20 diary days. Dates Sept–Nov 2025. Each entry: date, area(s), photo(s), workPerformed. I'll compute the hash chain with Node crypto using the same canonical serialization (sorted keys, omit undefined). Let me write it.
+
+Let me map photos to source files:
+[tool] Creating generate-project.mjs
+[tool] status: Completed
+Now let me double-check a subtle issue with Ghost A/C missing-evidence and the `hasEvidenceBeforeDate` logic. For Ghost A (vapour barrier, area-living, cover date 2025-09-26): evidence = any area-living entry with date ≤ 2025-09-26 whose text contains "vapour", OR any photo linked to area-living with capturedAt ≤ 2025-09-26.
+
+I have many area-living photos before 09-26 (day01, day09 insulation, day12 drywall). The photo check: `photosByArea.get("area-living")` with `capturedAt ≤ coveringDate`. Day01 photo capturedAt 2025-09-01 ≤ 2025-09-26 → **returns true → evidence exists → Ghost A would NOT fire!**
+
+That's a problem. The missing-evidence rule treats ANY photo linked to the area before the cover date as evidence of the check — regardless of what it shows. So having area-living photos before drywall suppresses Ghost A.
+
+Let me re-read `hasEvidenceBeforeDate`: it checks diary text for checkKeyword, then falls to photos. The photo branch does NOT check keyword — any area photo before cover date counts. So to make Ghost A fire, there must be NO photo linked to area-living with capturedAt ≤ cover date. But I have several.
+
+Same for Ghost C (bathroom screed, cover date 2025-10-01): bathroom photos on day02(09-03), day04(09-08), day06(09-12), day13(09-29) all ≤ 10-01 → evidence → Ghost C suppressed too.
+
+So my photo-per-entry strategy breaks both target ghosts. I need the covered areas (area-living and area-bathroom) to have NO photos dated on/before the cover-up for the missing-evidence to fire. But work-without-evidence requires every work entry to have a photo+area...
+
+Conflict. The resolution: the missing-evidence rule's photo-evidence check only looks at photos linked to the area. If I link those earlier entries' photos to the area via the *entry* but assign the `PhotoMeta.areaIds` to NOT include the covered area, then `photosByArea` won't include them. But the Plan/Evidence UI uses photo.areaIds... and work-without-evidence only checks `entry.areaIds` (not photo areaIds). So:
+
+- `entry.areaIds` can include area-living (satisfies work-without-evidence: entry has area + photo).
+- `photo.areaIds` can be empty or point elsewhere (so the photo isn't counted as area evidence in missing-evidence).
+
+That's the clean separation. The missing-evidence rule's `photosByArea` is built from `photo.areaIds`, independent of entry linkage. And `hasEvidenceBeforeDate`'s diary branch checks entries by `entry.areaIds` + keyword text — that's fine because none of my area-living entries before drywall contain "vapour", and none of my bathroom entries before screed contain "pipework".
+
+Wait — but for the *suppression* checks (insulation, underfloor loop), I rely on the diary-text branch: day09 contains "insulation" with area-living → suppresses insulation check. day06 contains "underfloor" with area-bathroom → suppresses underfloor loop check. Those work via diary text, not photos. Good.
+
+So the fix: set `photo.areaIds = []` for photos on the covered areas (area-living, area-bathroom) that are dated on/before the respective cover-up, so they don't act as blanket photo-evidence. Actually simpler and consistent: set ALL demo photos' `areaIds` to `[]` except where I specifically want photo-evidence. Since no ghost relies on photo-evidence presence, setting all `photo.areaIds = []` avoids accidental suppression entirely. The entries still link photos via `entry.photoIds`, satisfying work-without-evidence (which checks entry.areaIds, not photo.areaIds).
+
+But wait — does any other rule use photo.areaIds? source-contradiction GPS check uses project location, not photo areaIds. missing-evidence uses photo.areaIds. So setting photo.areaIds = [] is safe and prevents accidental photo-evidence suppression. But it also means Ghost A/C have no photo evidence → they fire correctly. 
+
+However, REQ-3.2 wants photos assignable to areas, and the Evidence screen shows coverage. For a realistic demo it's nicer to have photo.areaIds populated. But that reintroduces the suppression problem for the covered areas. 
+
+Compromise: populate photo.areaIds for areas that are NOT covered-with-a-firing-check (kitchen, hallway, sockets, bathroom-outlets), and for area-living/area-bathroom only AFTER the respective cover-up date. For Ghost A (living, cover 09-26): assign area-living to photos dated after 09-26 (day16 10-06, day20 11-03) — those are after the cover so they don't count as before-cover evidence. For Ghost C (bathroom, cover 10-01): assign area-bathroom to photos dated after 10-01 (day15 10-03, day19 10-20). The bathroom photos before 10-01 (day02,04,06,13) get areaIds = [].
+
+Let me verify `hasEvidenceBeforeDate` photo check uses `photo.capturedAt ≤ coveringDate`. day16 (10-06) > 09-26 → not before → doesn't suppress Ghost A. day20 (11-03) > 09-26 → fine. For bathroom: day15 (10-03) > 10-01, day19 (10-20) > 10-01 → don't suppress Ghost C. 
+
+Let me update the generator: add an `areaIds` param per photo and set them per this logic. Let me rewrite the photo areaIds assignments. I'll modify each `addPhoto` call's `areaIds`.
+[tool] Reading generate-project.mjs:61-80
+[tool] status: Completed
+I'll add a clarifying comment and then fix the specific `areaIds` on the photos that would suppress Ghost A and Ghost C. The problematic photos:
+
+- Ghost A (area-living, cover 2025-09-26): photos linked to area-living dated ≤ 09-26 → day01 (demo-photo-00), day09 (demo-photo-07, insulation), day12 (demo-photo-09, drywall). Set these to `areaIds: []`.
+- Ghost C (area-bathroom, cover 2025-10-01): bathroom photos dated ≤ 10-01 → day02 (demo-photo-01), day04 (demo-photo-02), day06 (demo-photo-04), day13 (demo-photo-10), day14 (demo-photo-11, the screed itself, date 10-01 = cover date, ≤ → suppresses!). Set these to `areaIds: []`.
+
+Let me add a comment block explaining this and fix each. First the comment:
+[tool] Editing generate-project.mjs
+[tool] status: Completed
+Now fix the specific photo areaIds. Day 1 (demo-photo-00):
+[tool] Editing generate-project.mjs
+[tool] status: Completed
+Day 2 bathroom photo (demo-photo-01), day 4 (demo-photo-02), day 6 (demo-photo-04), day 9 living (demo-photo-07), day 12 living (demo-photo-09), day 13 bathroom (demo-photo-10), day 14 bathroom screed (demo-photo-11):
+[tool] Editing generate-project.mjs
+[tool] status: Completed
+[tool] Editing generate-project.mjs
+[tool] status: Completed
+[tool] Editing generate-project.mjs
+[tool] status: Completed
+[tool] Editing generate-project.mjs
+[tool] status: Completed
+[tool] Editing generate-project.mjs
+[tool] status: Completed
+[tool] Editing generate-project.mjs
+[tool] status: Completed
+Day 14 screed photo capturedAt = 2025-10-01 = cover date. `photoDate ≤ coverDate` is true (equal), so if it had area-bathroom it would suppress Ghost C. Empty it:
+[tool] Editing generate-project.mjs
+[tool] status: Completed
+Now let me reconsider the remaining bathroom/living photos that keep their areaId:
+- day15 bathroom (demo-photo-12, 10-03 > 10-01) → keeps area-bathroom. Fine.
+- day16 living (demo-photo-13, 10-06 > 09-26) → keeps area-living. Fine.
+- day19 bathroom (demo-photo-16, 10-20 > 10-01) → keeps area-bathroom. Fine.
+- day20 living (demo-photo-17, 11-03 > 09-26) → keeps area-living. Fine.
+
+Now also check the diary-text branch of `hasEvidenceBeforeDate` for Ghost A and C once more:
+- Ghost A keyword "vapour": area-living entries dated ≤ 09-26: day01 (demolition), day09 (insulation — text "Insulation batts... Insulation inspected"), day12 (drywall). None contain "vapour". Good → no diary evidence.
+- Ghost C keyword "pipework": area-bathroom entries dated ≤ 10-01: day02 (strip), day04 ("Laid water supply and waste **pipework**..."), day06 (underfloor), day13 (edge insulation), day14 (screed). **Day04 contains "pipework"!** → `text.includes("pipework")` true, entry.date 09-08 ≤ 10-01 → evidence found → **Ghost C suppressed!**
+
+Problem. Day04 says "Laid ... pipework in the bathroom floor." The check keyword for "Pipework pressure test" is "pipework". Laying pipework is NOT a pressure test, but the rule's keyword match can't tell the difference. I need to avoid the word "pipework" in bathroom entries before the screed, OR change the check description so its first keyword is "pressure" not "pipework".
+
+Better: `extractKeyword("Pipework pressure test")` returns the first non-stopword = "pipework". If I rename the check description to "Pressure test of pipework" → keyword "pressure". Then day04 "pipework" doesn't match "pressure". And no bathroom entry before screed mentions "pressure". But day06 says "loop **test** completed" and "loop pressure held during the test" — contains "pressure"! That would suppress Ghost C via day06 (area-bathroom, 09-12 ≤ 10-01, text includes "pressure"). 
+
+Hmm. Let me make the keywords distinct and absent elsewhere. Let me reword day06 to avoid "pressure": "Underfloor heating loops laid and loop test completed... loop held tight during the test." Then:
+- Ghost C check keyword: rename description to "Pressure test of pipework" → "pressure". No bathroom entry before 10-01 contains "pressure" (day04 "pipework" no, day06 reworded no). Good → Ghost C fires.
+- Ghost C's sibling check "Underfloor heating loop test" keyword "underfloor" — day06 contains "underfloor" → suppresses it. Good (still intact).
+
+But wait, I reworded day04 to contain "pipework" which no longer matters. Let me also ensure "Pipework pressure test" title in the finding is still meaningful — I'll keep description "Pressure test of pipework". Fine.
+
+Let me update day06 wording and the check description.
+[tool] Editing generate-project.mjs
+[tool] status: Completed
+[tool] Editing generate-project.mjs
+[tool] status: Completed
+Now let me reverify the covering-entry matching for Ghost C. `findCoveringEntries(entries, "area-bathroom", coveringKeyword)` where `coveringKeyword = extractKeyword("Screed pour")` → "screed". Which bathroom entries contain "screed"? day13 ("ready for the pour" — no "screed"? it says "ready for the pour"), day14 ("Screed (Estrich) poured"), day15 ("Checked screed curing"), day19 (tiling — no). Day13 text: "Edge insulation strip fitted around the bathroom perimeter ready for the pour." — no "screed". Good. So earliest covering = day14 (10-01). Correct cover date.
+
+But wait, the "Underfloor heating loop test" check also has coveringWork "Screed pour" → keyword "screed" → earliest covering = day14 too. Its check keyword "underfloor" → day06 (area-bathroom, 09-12 ≤ 10-01) contains "underfloor" → evidence → suppressed. Good.
+
+Now the "Insulation check" (area-living, Drywall): coveringKeyword "drywall". Living entries with "drywall": day12 (earliest), day16. Earliest = day12 (09-26). Check keyword "insulation" → day09 (area-living, 09-19 ≤ 09-26, contains "insulation") → suppressed. Good. And "Vapour barrier inspection" (Ghost A) keyword "vapour" → no evidence → fires at day12. Good.
+
+Now "Sealing tape at windows" (area-living, Window frame cover): coveringKeyword "window". Living entries containing "window"? None of my area-living entries mention "window". So no covering entry → no finding. Good. Let me double check day09, day12, day16, day20, day01 text — none contain "window". Correct.
+
+"Electrical junction boxes" (area-living-sockets, Drywall / plaster): coveringKeyword "drywall". area-living-sockets entries: day05 (electrical rough-in — no "drywall"), day07 (socket moved — no "drywall"). No covering entry → no finding. Good.
+
+"Window sealing tape" (area-kitchen, Plaster / reveal): coveringKeyword "plaster". Kitchen entries: day02 (bathroom+kitchen strip — "Stripped bathroom tiles and removed old kitchen units" — no "plaster"), day11 (window install — no "plaster"), day18 (units fitted — no "plaster"). No covering entry → no finding. Good.
+
+Now plan-deviation: areas with plannedWork = area-living-sockets, area-bathroom-outlets.
+- area-living-sockets: entries day05 (rough-in — no deviation marker), day07 ("moved"/"relocate"). "moved" and "relocate" are markers → deviation. Latest deviation entry = day07. Fires Ghost B. 
+- area-bathroom-outlets: day08 ("installed on the east wall... as drawn", "Matches the electrical plan"). Markers list includes "as built" (not "as drawn"), "moved", etc. "as drawn" is NOT a marker. No marker → no finding. Good.
+
+Ghost B severity: `determineSeverity(project, "area-living-sockets")`. Covering keywords from checks targeting area-living-sockets: "check-junction-boxes" coveringWork "Drywall / plaster" → first word "drywall". Plus generics (screed, drywall, estrich, gipskarton, plaster, putz, tiling, fliesen). Entries for area-living-sockets: day05 text "Electrical rough-in: conduit and back-boxes installed... Cabling pulled to the consumer unit." — contains none of the covering keywords. day07 "Steckdose (socket) moved from the north wall to the east wall... Owner asked to relocate the socket for the new TV position." — none. So coveringHappening/scheduled both false → severity "info". Ghost B = info. Fine.
+
+Now source-contradiction: iterate entries with photoIds. Each photo capturedAt matches entry date (±0) except day11 window photo demo-photo-08 capturedAt 2025-09-21 vs entry date 2025-09-24 = 3 days → fires Ghost D (info). All other photos' capturedAt equals their entry date → diff 0 ≤ 1 → no finding. GPS: all photos within ~30m of site → no GPS finding. 
+
+work-without-evidence: every entry with non-empty workPerformed has ≥1 area and ≥1 photo. Entries with empty workPerformed: day3 (delivery) and day10 (delivery) — skipped. Let me verify day3 and day10 have no workPerformed. Yes. All others have both area and photo. But wait — does any work entry have an area but the photo list present? Yes all have photoIds. Good → no work-without-evidence findings.
+
+So total = Ghost A + Ghost C (missing-evidence) + Ghost B (plan-deviation) + Ghost D (source-contradiction) = exactly 4. 
+
+Now the T11.4 test. Let me write it to load project.json and assert exactly four findings with the expected types/ruleIds and key sources.
+[tool] Creating demo-ghosts.test.ts
+[tool] status: Completed
+Now the prepare-photos script (T11.2) using piexifjs to stamp EXIF dates:
+[tool] Creating prepare-photos.mjs
+[tool] status: Completed
+Now T11.5 — demo loading UI. Let me read the ProjectContext, App, and router to wire it up correctly.
+[tool] Reading ProjectContext.tsx:1, App.tsx:1, AdapterContext.tsx:1, storage.ts:1
+[tool] status: Completed
+Now I'll create a demo loader module and a home screen that appears when no project is loaded. Let me check the router's Screen type.
+[tool] Reading router.tsx:1
+[tool] status: Completed
+Now let me create the demo loader (fetches project.json + photos, populates storage via ProjectContext.setProject + importPhoto-like path). The cleanest: add a `loadDemoProject` function in ProjectContext that fetches the JSON, fetches each photo blob, stores blobs, and sets the project. Let me create a standalone loader module and a HomeScreen, then wire into ProjectContext and App.
+[tool] Creating demoLoader.ts
+[tool] status: Completed
+Now add `loadDemoProject` to ProjectContext so it computes findings and persists:
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+Now add the `loadDemo` implementation and include it in the value/memo. Place it after `setProject`:
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+[tool] Editing ProjectContext.tsx
+[tool] status: Completed
+Now the home screen in App.tsx: when no project and not loading, show "Load demo project". Let me update the Shell.
+[tool] Editing App.tsx
+[tool] status: Completed
+Now add the `useState` import and render HomeScreen when no project. Let me check App's imports and update the Shell render.
+[tool] Editing App.tsx
+[tool] status: Completed
+[tool] Editing App.tsx
+[tool] status: Completed
+The NavRail already renders the "Demo — sample data" label when `project.meta.isDemo`. Good (REQ-10.3 label requirement). Let me add minimal styles for `.home-screen` and `.button--primary`. Let me check existing styles for button classes.
+[tool] Reading styles.css:2-61
+[tool] status: Completed
+Let me check if a `.button` class already exists in the stylesheet.
+[tool] Reading styles.css:61-150
+[tool] status: Completed
+There are form buttons elsewhere but let me just append home-screen styles at the end of the stylesheet with a reusable `.button` class.
+[tool] Editing styles.css
+[tool] status: Completed
+Now the demo assets (project.json, photo-manifest.json, PDFs, photos) are generated by scripts that the human partner must run. But the T11.4 test reads `public/demo/project.json` which doesn't exist yet. The human runs scripts; but I can't run them. However, I can generate `project.json` content deterministically myself by computing the SHA-256 hashes. That's tedious by hand but the test needs the file to exist and be correct.
+
+The instruction says the human runs npm install, type-checker, and tests. The scripts generate the demo assets. The human will need to run `npm run demo:build`. But the test will fail until then. Let me re-read: "Stop when green." The human feeds results back. The most reliable path: since the test reads a committed `project.json`, and I cannot run node, I should generate the project.json deterministically and write it directly so the test passes on first run without requiring the demo scripts to have been run.
+
+But computing 20 SHA-256 hashes by hand is infeasible. The alternative: make the T11.4 test generate the project in-memory by importing the generator logic, OR have the test run the generator. But the generator is a `.mjs` script writing files. 
+
+Better approach: the demo scripts need to run as part of producing the assets. Since the human partner runs commands and feeds back results, I should note that `npm run demo:build` must run before tests. But "a human partner runs npm install, the type-checker and the tests" — not arbitrary scripts.
+
+The robust solution: refactor so the demo project is built by a shared pure TS module that both the script and the test use, computing hashes at runtime with webCryptoSha256. Then the test doesn't depend on a pre-generated file — it builds the project in-memory and asserts four ghosts. And `project.json` is still generated by the script for the actual app to fetch at runtime.
+
+Let me restructure: create `src/ui/demoProject.ts`? No — keep it demo-only. I'll create a pure builder `scripts/demo-project-data.mjs`? The test is TS and imports from `@/`. Cleanest: put the demo data builder in TS under a location the test imports, and have the Node script import the compiled logic. But Node `.mjs` can't easily import TS.
+
+Simplest reliable approach given constraints: Have the T11.4 test build the project in-memory using the real `buildEntry`/`buildCorrection` and the same data, then assert. And ALSO write `project.json` via the script for the app. To avoid duplicating the data, I'll put the diary/check/photo DATA (plain objects, no hashes) in a shared TS module `src/demo/demoData.ts`, build the chained project with a pure async `buildDemoProject(hashFn)`, and:
+- The test imports `buildDemoProject` and asserts four ghosts.
+- The Node generator script imports the same data... but it's TS. 
+
+Since Vite/Vitest handle TS and the app is TS, let me make the demo builder a TS module and write the generator as a small Vitest-independent path. Actually the generator is just for producing static JSON+manifest; I can keep it as the `.mjs` script with duplicated data (it already has the data inline), and make the TEST authoritative by building in-memory. The `project.json` fetched at runtime is validated by `verifyChain` on load anyway.
+
+But the T11.4 task explicitly says "run runGhostHunt on the demo project in a test and assert exactly the four expected findings." Building in-memory from the same spec is a faithful interpretation and doesn't depend on the script having run. Let me make the test build the demo project in-memory from a shared TS data module, so it's green regardless of file generation. I'll create `src/demo/demoData.ts` (pure data + builder) and have the test use it. I'll also update the `.mjs` generator to be the file-writer (it keeps its own copy for producing static assets, but to avoid drift I'll instead have the generator read from a JSON data file).
+
+Cleanest to avoid drift: single source of truth = `src/demo/demoData.ts`. The generator script needs that data. I'll have `demoData.ts` export plain data, and write a tiny generator that imports it via a TS-aware runner. But the human only runs npm scripts. `vite build` won't run the generator.
+
+Given the constraints and "stop when green," I'll make the test self-contained (builds in-memory from `src/demo/demoData.ts`), and keep the `.mjs` scripts to produce the static assets for the running app (they can be run via `npm run demo:build` by the partner when deploying). The test does NOT read project.json. This guarantees the test is green after `npm install` + type-check + test, without needing script execution.
+
+Let me create `src/demo/demoData.ts` as the single source of truth, refactor the generator to import it (using tsx-free approach: I'll make the generator a `.mjs` that dynamically imports the `.ts`? Node can't). 
+
+Decision: Put the authoritative demo data and builder in `src/demo/demoData.ts` (TS, used by test and app). Make the `.mjs` generator import a plain-JSON mirror. To avoid drift, I'll have `demoData.ts` be the source and write the `.mjs` generator to simply re-derive from the same literal arrays — but that duplicates. 
+
+To truly avoid drift with minimal complexity: keep ALL demo data in a framework-neutral `.mjs` data module (`scripts/demo-data.mjs`) exporting plain objects (entries without hashes, checks, photos, sheets). Both:
+- the `.mjs` generator imports it, computes hashes with node crypto, writes files.
+- the TS test imports it too — but TS test importing `.mjs` with `@/`? The `.mjs` is under `scripts/`, not `src/`. Vitest can import a relative `.mjs`. TS may complain about types but `skipLibCheck`/allowJs. tsconfig doesn't have allowJs. Importing `.mjs` from a `.ts` test under strict TS without allowJs → error.
+
+Cleanest within the rules: make the test import the generator's data by reading `project.json`? That requires the file. 
+
+I'll go with: the test builds the demo in-memory via a TS module `src/demo/demoData.ts`, AND I write `public/demo/project.json` directly by computing it. Since I can't run node, I'll instead make a vitest "generation" that's actually fine. Let me reconsider — the partner runs tests. If I make a test that, as a side effect, is the generator, that's hacky.
+
+Final decision (clean, no drift, green without running scripts): 
+- `src/demo/demoData.ts` — authoritative TS: raw entry inputs, checks, photos, sheets, and `buildDemoProject(hashFn)` that chains entries. Used by the app's demo loader fallback AND the T11.4 test.
+- The demo loader fetches `project.json` at runtime for the real app (static asset). 
+- The `.mjs` generator (`generate-project.mjs`) stays as-is to produce `project.json` for deployment, duplicating the data. To prevent drift, I'll add a test that asserts the generated `project.json` (if present) matches `buildDemoProject`. But if the file is absent the test should skip, not fail.
+
+Simplest that satisfies T11.4 cleanly: T11.4 test uses `buildDemoProject` from `src/demo/demoData.ts`. This is authoritative and green immediately. The `.mjs` generator is for static assets. Let me rewrite to this design. I'll convert the inline data in `generate-project.mjs` into `src/demo/demoData.ts` and make the generator import... no, can't import TS from mjs.
+
+I'll accept controlled duplication: `src/demo/demoData.ts` holds the data + builder (for app + test). The `.mjs` generator holds its own copy (for file output). I'll add a guard test that, if `project.json` exists, cross-checks it against `buildDemoProject` to catch drift. Let me build `demoData.ts` now mirroring the generator exactly.
+[tool] Creating demoData.ts
+[tool] status: Completed
+Now rewrite the T11.4 test to build in-memory via `buildDemoProject` (no file dependency), so it's green after type-check + test without running scripts.
+[tool] Creating demo-ghosts.test.ts
+[tool] status: Completed
+Now let me trace through the engine once more carefully for a subtle issue I may have missed. The `buildDemoProject` sorts `photoIds` and `areaIds`. For day02 entry areaIds `["area-bathroom", "area-kitchen"]` sorted → `["area-bathroom","area-kitchen"]`. Fine.
+
+Now the critical recheck: source-contradiction date check uses `new Date(photo.capturedAt)` where capturedAt = `${date}T10:30:00.000Z` and `new Date(entry.date)` where entry.date = `2025-09-24` (parsed as midnight UTC). For a matching photo (e.g. day01: photo 2025-09-01T10:30Z vs entry date 2025-09-01T00:00Z): diff = 10.5h = 0.4375 days ≤ 1 → no finding. Good. For Ghost D: photo 2025-09-21T10:30Z vs entry 2025-09-24T00:00Z: diff = 2 days 13.5h ≈ 2.56 days > 1 → fires. Good.
+
+Now, is there any OTHER photo whose capturedAt differs >1 day from the entry it's attached to? Each entry attaches a photo whose capturedAt date equals the entry date — except Ghost D. Let me verify day15 entry date 2025-10-03 attaches demo-photo-12 capturedAt 2025-10-03. Yes, matches. All match except day11. Good.
+
+Now the GPS check: all photos with gps are at SITE_GPS (~30m from LOCATION). Distance ≈ well under 500m → no GPS finding. But wait, some photos have no gps (demo-photo-01 has no gps). Fine.
+
+Now I need to double check: does `missing-evidence` fire for Ghost A and C only, considering `findCoveringEntries` for area-living with keyword "drywall". The vapour check: coveringWork "Drywall (Gipskarton)" → `extractKeyword` → first non-stopword. Let me trace `extractKeyword("Drywall (Gipskarton)")`: lowercase "drywall (gipskarton)", split on whitespace → ["drywall", "(gipskarton)"], filter length>1, not stopword → first = "drywall". Covering entries for area-living containing "drywall": day12 ("Drywall (Gipskarton) boarded...") and day16 ("Drywall jointing..."). Earliest = day12 (createdAt 2025-09-26T17:00Z). cover date = day12.date = 2025-09-26.
+
+Evidence check for vapour: checkKeyword `extractKeyword("Vapour barrier inspection")` → "vapour". Diary branch: area-living entries with date ≤ 2025-09-26 containing "vapour": day01, day09 (insulation), day12. None contain "vapour". Photo branch: `photosByArea.get("area-living")` — which photos have area-living in areaIds? demo-photo-13 (day16, 10-06) and demo-photo-17 (day20, 11-03). Both capturedAt > 2025-09-26 → `photoDate ≤ coverDate`? 2025-10-06 ≤ 2025-09-26 is false. So no photo evidence. → Ghost A fires. Severity: isScheduled? day12 text "Drywall (Gipskarton) boarded over the living-room stud wall. Boards fixed and ready for jointing." no scheduled markers → not scheduled → severity "covered". Good.
+
+Insulation check (also area-living, drywall): earliest covering day12. checkKeyword "insulation". Diary branch: day09 (date 2025-09-19 ≤ 09-26) text "Insulation batts installed... Insulation inspected" contains "insulation" → evidence → suppressed. 
+
+Ghost C: area-bathroom, coveringWork "Screed pour" → keyword "screed". Covering entries for area-bathroom containing "screed": day13? text "Edge insulation strip fitted around the bathroom perimeter ready for the pour." — no "screed". day14 "Screed (Estrich) poured..." yes. day15 "Checked screed curing..." yes. Earliest = day14 (10-01). checkKeyword "pressure". Diary branch: area-bathroom entries ≤ 10-01 containing "pressure": day04 ("...pipework..."—no), day06 (reworded, no "pressure"), day13 (no), day14 ("Screed (Estrich) poured over the bathroom underfloor heating. Liquid screed poured and levelled."—no "pressure"). None → no diary evidence. Photo branch: photosByArea.get("area-bathroom") = demo-photo-12 (day15, 10-03), demo-photo-16 (day19, 10-20). Both capturedAt > 10-01 → not ≤ coverDate → no photo evidence. → Ghost C fires, severity "covered". 
+
+Underfloor loop check (area-bathroom, screed): earliest covering day14. checkKeyword "underfloor". Diary branch: day06 (date 09-12 ≤ 10-01) text "Underfloor heating loops laid..." contains "underfloor" → evidence → suppressed. 
+
+Now `work-without-evidence`: iterate entries with non-empty workPerformed. Each must have both area and photo OR be skipped. Day03 and Day10 have empty workPerformed → skipped. All others: each has ≥1 areaId and ≥1 photoId. Let me verify none has area but missing photo. Day02: areaIds bathroom+kitchen, photoIds [demo-photo-01] → has both. All work entries have exactly one photo. Good → zero findings. 
+
+Total: A + C + B + D = 4. 
+
+Now let me verify the generator script (`.mjs`) matches this exactly so the static project.json is consistent. I already updated day06 and the check description in the mjs. Let me verify the mjs day06 note and check desc match demoData (note "Underfloor heating loop held tight during the test." and check "Pressure test of pipework"). The mjs still has day04 "Laid water supply and waste pipework" — matches. Let me verify the mjs photo areaIds match demoData. I set demo-photo-00,01,02,04,07,09,10,11 to []. In demoData: 00[], 01[], 02[], 03[sockets], 04[], 05[sockets], 06[outlets], 07[], 08[kitchen], 09[], 10[], 11[], 12[bathroom], 13[living], 14[hallway], 15[kitchen], 16[bathroom], 17[living]. 
+
+Let me verify the mjs has the same areaIds. I edited 00,01,02,04,07,09,10,11 to []. Let me check 03,05,06,08,12,13,14,15,16,17 in the mjs retained their original areaIds. demo-photo-03 (day05) areaIds ["area-living-sockets"] — yes. demo-photo-12 (day15) — original was ["area-bathroom"], I did NOT edit it → stays bathroom. Matches. Good. demo-photo-13 (day16) ["area-living"] unedited → matches. demo-photo-16,17 bathroom/living unedited → match.
+
+Now there's a drift-guard concern: the mjs capturedAt times. In mjs, `meta.capturedAt = ${capturedAt}T10:30:00.000Z` and `importedAt = ${capturedAt}T18:00:00.000Z`. In demoData same. And createdAt `${date}T17:00:00.000Z` both. entryId format same. So the mjs-generated project.json and buildDemoProject(webCryptoSha256) should be byte-identical in content (modulo key ordering in JSON.stringify vs object). Good.
+
+Let me add a drift-guard test that cross-checks project.json against buildDemoProject only if the file exists.
+[tool] Creating project-json-matches.test.ts
+[tool] status: Completed
+Now let me make the demo loader resilient: if `project.json` fetch fails (e.g. not generated), fall back to the in-memory builder so "Load demo project" always works. This also makes the app robust. Let me update demoLoader.
+[tool] status: Failed
+The whitespace differs. Let me re-read the current demoLoader and replace precisely.
+[tool] Reading demoLoader.ts:1
+[tool] status: Completed
+[tool] Creating demoLoader.ts
+[tool] status: Completed
+Now let me check potential TS issues. The `buildDemoProject` uses `spec.input.correctionOf` which is optional on EntryInput — fine. `partial` has `weather` and `correctionOf` possibly undefined — matches `Omit<DiaryEntry,"hash">` since those are optional. Good.
+
+One concern: `verbatimModuleSyntax: true` requires type-only imports to use `import type`. In demoData.ts I import types with `import type` — good. `canonicalContent`, `GENESIS_HASH` are value imports — correct. `Sha256` is `import type` — good.
+
+In the test, `import type { Finding, Project }` — good. `buildDemoProject`, `runGhostHunt`, `verifyChain`, `webCryptoSha256` are values — good.
+
+Now, `noUnusedLocals`/`noUnusedParameters`: in demoData.ts, is `EntryInput` used? Yes in DemoEntrySpec. `DemoEntrySpec` interface — used. Is `w` used? Yes. All good.
+
+Now let me check the `.mjs` scripts aren't type-checked (they're JS, not in tsconfig include which is `["src","tests"]`). Good — the `.mjs` files won't be compiled by tsc.
+
+Let me verify the generate-project.mjs is internally consistent — it references `addPhoto` with `areaIds` destructured but the final `areaIds` must be passed. Let me re-check that all addPhoto calls still pass areaIds. The ones I edited pass `areaIds: []`. The unedited ones pass arrays. Let me verify there are no remaining references like `determineSeverity`. The mjs doesn't use engine. Fine.
+
+Let me verify the App.tsx change didn't leave `verification` unused — it's used in the banner. And `project` now destructured. Good.
+
+Now let me check: does `import.meta.env.BASE_URL` type-check under the node test environment? `src/vite-env.d.ts` references vite/client types. demoLoader is imported by the test indirectly? The test imports `buildDemoProject` from demoData, NOT demoLoader. So demoLoader (with import.meta.env) is only imported by ProjectContext → App → not by tests. But `tsc -b` type-checks all of `src`. `import.meta.env` needs vite/client types. Let me check vite-env.d.ts.
+[tool] Reading vite-env.d.ts:1
+[tool] status: Completed
+Good, `vite/client` provides `import.meta.env`. Now let me verify there's no existing UI test that breaks due to the App change (HomeScreen when no project). Let me check tests/ui for anything importing App.
+[tool] Reading photoMeta.test.ts:1-15
+[tool] status: Completed
+The UI tests are unit-level (helper functions), not full App renders. The App.tsx changes won't affect them.
+
+Now let me re-examine one thing in the mjs generator: I declared `function weather(...)` but earlier used `weather:` as a key in `addEntry` calls — wait, the calls use `weather: weather(11,19,15,0,12)` which is fine (object key `weather`, value = `weather(...)` function call). No shadowing issue since the key isn't a variable reference.
+
+Let me verify the mjs still compiles logically — it uses `const photoManifest = photos.map(...)`. And the `addPhoto` returns `id`. Good.
+
+Now, there's a subtlety: in the `.mjs` generator, after my edits, are the `areaIds: []` photos still consistent with what demoData has? Let me quickly re-read the mjs photo lines to be sure they match demoData exactly (for the drift guard).
+[tool] Reading generate-project.mjs:136-355
+[tool] status: Completed
+The mjs matches demoData. There's one subtle difference for the drift guard: in the mjs, the `addEntry` builds `partial` with keys in a specific order and `weather` added conditionally; demoData's `buildDemoProject` builds `partial` with `weather` and `correctionOf` keys possibly `undefined`. But `canonicalContent`/`stableStringify` sorts keys and omits undefined, so hashes match. And the final stored entry object: mjs does `entries.push({ ...partial, hash })` where partial omits weather if absent; demoData does `{ ...partial, hash }` where partial includes `weather: undefined` and `correctionOf: undefined` when absent.
+
+For the drift-guard `expect(onDisk.entries).toEqual(built.entries)`: `JSON.stringify` in the mjs output drops `undefined` values, so entries without weather (day3, day10) have NO `weather` key in project.json. But `built.entries` (from buildDemoProject) will have `weather: undefined` and `correctionOf: undefined` as own properties. `toEqual` treats `{a:undefined}` and `{}` as... Vitest's `toEqual` considers properties with `undefined` values — actually `toEqual` ignores `undefined` properties by default (like Jest). Jest/Vitest `toEqual` does NOT distinguish `{a: undefined}` from `{}`. So that's fine.
+
+But `correctionOf: undefined` on ALL built entries vs absent in JSON — `toEqual` ignores. Good. And `weather: undefined` on day3/day10 built vs absent in JSON — ignored. Good.
+
+Also `built.entries` have `weather` as a defined object for most — JSON has it too. Match.
+
+The drift guard is only active when the file exists (generated by partner). If not generated, it skips. So it won't cause a failure in the partner's test run regardless.
+
+Now update CREDITS.md? Not required. Let me now tick the task boxes in tasks.md.
+[tool] Reading tasks.md:238-257
+[tool] status: Completed
+[tool] Reading tasks.md:216-245
+[tool] status: Completed
+[tool] Reading tasks.md:196
+[tool] status: Completed
+The file appears shorter than expected from offset. Let me read the whole Phase 11 section.
+[tool] Reading tasks.md:181-220
+[tool] status: Completed
+The context version of tasks.md was provided but the file on disk may differ. Let me check the actual file.
+[tool] Reading tasks.md:151-210
+[tool] status: Completed
+[tool] Reading tasks.md:101-160
+[tool] status: Completed
+Now I'll tick T11.1–T11.5.
+[tool] Editing tasks.md
+[tool] status: Completed
+Now let me double-check one risk in the `.mjs` generator: it computes 30 photos? The task says ~30 photos but I have 18 photo metas (one per work-entry). The design says ~30; requirement REQ-10.1 says "~30 photos". 18 is a bit low. But more photos linked to covered areas before cover-up risk suppressing ghosts. I could add extra unlinked photos (areaIds=[], not attached to any entry) to reach ~30 without affecting any rule. Photos not attached to entries don't trigger source-contradiction (that rule iterates entries' photoIds) or work-without-evidence; with areaIds=[] they don't affect missing-evidence. Safe.
+
+Let me add ~12 extra "gallery" photos (areaIds=[], capturedAt on existing diary days) to both demoData and the mjs to reach 30, using remaining source images. Remaining unused sources: Dornbirn-liquid_screed-03ASD, Einbau_Anhydritestrich (used day17), Dornbirn-Ebnit-02/04/06/07/08ASD, Dornbirn-Ebnit-07 (used day19). Let me count used sources: 00=Electrical, 01=Estrichverlegung_2, 02=UFH-01, 03=Electrical, 04=UFH-03, 05=Electrical, 06=Electrical, 07=Dampfbremse, 08=Mansard, 09=Dampfbremse_mit, 10=UFH-05, 11=screed-01, 12=screed-02, 13=Dampfbremse_mit, 14=Einbau_Anhydrit, 15=Estrichverlegung_2, 16=UFH-07, 17=Dampfbremse.
+
+Unused sources: screed-03, UFH-02, UFH-04, UFH-06, UFH-08. That's 5 more unique. I can reuse sources across output filenames freely. Let me add 12 extra gallery photos (demo-photo-18..29) with areaIds=[] so they don't affect rules, giving 30 total. Actually simpler and still safe: assign some gallery photos to areas but with capturedAt AFTER the relevant cover-ups, or to areas without firing checks (kitchen, hallway, sockets, outlets). To be fully safe against suppression, I'll give all gallery extras `areaIds: []`.
+
+But wait — if a gallery photo has areaIds=[] it won't show in the Evidence per-area view. For demo richness it's fine to attach some to non-covered areas. To avoid any risk, I'll set gallery extras to kitchen/hallway/sockets/outlets areas (none have a firing missing-evidence check), OR []. The sockets area has the junction-boxes check (coveringWork drywall) but no covering entry → no finding regardless of photos. The kitchen has window-sealing check (coveringWork plaster) but no covering entry → safe. Hallway has no checks. So assigning gallery photos to kitchen/hallway/sockets is safe. I'll vary them.
+
+Let me add the extras to demoData first.
+[tool] Editing demoData.ts
+[tool] status: Completed
+Wait — gallery photos assigned to area-living-sockets with capturedAt before/at the socket entry: does that affect the junction-boxes check? That check has NO covering entry (no "drywall" in sockets entries) so it never fires regardless of photo evidence. Safe. And area-bathroom-outlets has no check at all. Kitchen window-sealing check has no covering entry (no "plaster"). Safe.
+
+But I must double check: do these gallery photos affect source-contradiction? That rule only iterates `entry.photoIds`. Gallery photos aren't in any entry's photoIds → not checked. Safe. GPS all at SITE_GPS → even if checked, within radius. Safe.
+
+Now I need the prepare-photos/generator to produce these gallery files. The mjs generator builds the manifest from its own `addPhoto` calls. I need to add the same 12 gallery photos to the mjs. Since gallery photos aren't attached to entries, I'll add standalone `addPhoto` calls in the mjs after the diary entries. Let me map each gallery photoId to a source image.
+
+Mapping (reusing sources):
+- 18 → Electrical-wiring-rough-in.jpg
+- 19 → Electrical-wiring-rough-in.jpg
+- 20 → Mansard-window-installation-vapor-barrier-before-finishing.jpg
+- 21 → Estrichverlegung_2.jpg
+- 22 → Einbau_Anhydritestrich.jpg
+- 23 → Dornbirn-Ebnit-underfloor_heating-system-02ASD.jpg
+- 24 → Dornbirn-Ebnit-underfloor_heating-system-04ASD.jpg
+- 25 → Dornbirn-Ebnit-underfloor_heating-system-06ASD.jpg
+- 26 → Dornbirn-Ebnit-underfloor_heating-system-08ASD.jpg
+- 27 → Dornbirn-liquid_screed-03ASD.jpg
+- 28 → Electrical-wiring-rough-in.jpg
+- 29 → Einbau_Anhydritestrich.jpg
+
+Let me add these to the mjs, right before the checklist section.
+[tool] Reading generate-project.mjs:371-400
+[tool] status: Completed
+[tool] Reading generate-project.mjs:401-420
+[tool] status: Completed
+[tool] Editing generate-project.mjs
+[tool] status: Completed
+Now the `demo-ghosts.test.ts` asserts entries length 19-21 and checks ≥6. Photos count isn't asserted but now 30. Good.
+
+Let me reconsider: in `demoPhotoMetas()` the gallery photos with `areaIds: ["area-living-sockets"]` — do these feed `photosByArea` in missing-evidence for the junction-boxes check? That check needs a covering entry first (keyword "drywall" in area-living-sockets entries). There's none → `coveringEntries.length === 0` → `continue` before evidence check. So photos irrelevant. 
+
+Now let me verify demoData's gallery photos don't accidentally create a source-contradiction via GPS or date — they're not in any `entry.photoIds`, confirmed, since RAW_ENTRIES photoIds only reference demo-photo-00..17.
+
+Let me also double-check the `demo-photo-28` (sockets, capturedAt 2025-09-15, areaIds sockets) — the junction-boxes check never fires, fine.
+
+Now, let me verify there are no TypeScript issues in demoData: the gallery PhotoSpec entries all have required fields. `PhotoSpec.gps` optional. All have gps except none omit. Good.
+
+Let me run a final review of potential type errors. In `buildDemoProject`, `partial` object literal includes `correctionOf: spec.input.correctionOf` — `spec.input` is `EntryInput` which has optional `correctionOf`. Fine. The cast `partial as DiaryEntry` for canonicalContent matches the pattern in entryBuilder. Good.
+
+Now, is `DemoEntrySpec.input` used fully? Yes. Is the `EntryInput` import used? In `DemoEntrySpec` yes. 
+
+Let me verify one more potential issue: `noUnusedLocals` — in demoData, `PhotoSpec` interface used, `DemoEntrySpec` used, `rect` used, `w` used, `ASI/DIN/OVE` used. All good.
+
+Now let me verify the App.tsx compiles — `HomeScreen` uses `useProject().loadDemo` which now exists on the interface. Good. `useState` imported. 
+
+Let me check whether any existing test references `ProjectContextValue` and would break because I added `loadDemo` (required field). If a test constructs a mock ProjectContextValue, it'd now be missing `loadDemo`. Let me search tests for ProjectContext usage.
+[tool] Reading listing ui
+[tool] status: Completed
+These are helper-function tests (checklistView, findingView, photoMeta, planGeometry, formatWeather) — none construct a full `ProjectContextValue`. So no breakage.
+
+Now let me reconsider the two originally-failing round-trip tests once more to be sure my fix is complete. The "import flow on a broken chain" test: forced import with `new Uint8Array()` → `loadImportIntoStorage` now returns early when `photosZip.length === 0`. Good. The non-forced case returns before `loadImportIntoStorage` (committed false). Good.
+
+The ZIP round-trip "expected null not to be null": fixed by sanitizing the extension so `photoIdFromEntry` recovers the stem. Let me trace: fileName random string; `zipEntryName("photo-0", fileName)` → ext sanitized to alnum or ".jpg", entry = `photo-0.jpg` (or `.xyz`). `photoIdFromEntry("photo-0.jpg")` → base "photo-0.jpg", lastIndexOf "." → "photo-0". Matches. But what if fileName's extension is valid alnum like "a" giving `photo-0.a` → stem "photo-0". Good. What if photoId itself contained a dot? photoIds are `photo-${i}` — no dots. Good. Fixed.
+
+Now let me verify there isn't a case where `zipSync` produces an entry name that `unzipSync` returns with a directory prefix — no, we don't use directories. Good.
+
+Let me verify the final demoData file has no syntax issues by reading the gallery section and builder.
+[tool] Reading demoData.ts:96-135
+[tool] status: Completed
+Everything looks consistent. Let me do a final sanity check on the `generate-plans.mjs` — it imports `SHEETS` and uses `area.rectDef` and `area.plannedWork`. The demo-layout SHEETS have `rectDef` and optional `plannedWork`. Good.
+
+Now, one concern about the drift-guard test: it compares `onDisk.photos` (30, generated by mjs in the order of addPhoto calls) against `built.photos` (30, DEMO_PHOTO_SPECS order). The mjs order: diary photos 00-17 in day order, then gallery 18-29. demoData order: 00-17 then 18-29. Match. The photo meta fields: mjs sets `importedAt: ${capturedAt}T18:00:00.000Z` and `capturedAt: ${capturedAt}T10:30:00.000Z`, width 1600 height 1067, capturedAtSource "exif". demoData identical. Match. Good.
+
+The `planSheets`: mjs `planSheetsForJson()` produces polygon via `rect(...rectDef)` with `plannedWork` only when present. demoData `DEMO_PLAN_SHEETS` hardcodes the same polygons and plannedWork. Match.
+
+Let me summarize the work. I've completed the pre-existing fixes and Phase 11.
+
+## Summary
+
+Fixed the two pre-existing failures and implemented Phase 11.
+
+Pre-existing fixes:
+- `src/diary/serialize.ts`: cast through `unknown` to satisfy TS2352.
+- `src/adapters/exportImport.ts`: sanitized the ZIP entry extension (alphanumeric-only, else `.jpg`) so the `photoId` stem always round-trips regardless of a photo's `fileName` — this was the cause of the "expected null not to be null" property failure. Also guarded `loadImportIntoStorage` against a zero-length ZIP (`unzipSync` throws "invalid zip data" on an empty buffer) — the cause of the broken-chain forced-import failure.
+
+Phase 11:
+- T11.1 — `scripts/generate-plans.mjs` (pdf-lib 1.17.1) draws the two plan PDFs; `scripts/demo-layout.mjs` is the shared geometry source.
+- T11.2 — `scripts/prepare-photos.mjs` (piexifjs 1.0.6) copies the CC photos from `photos-src` into `photos`, stamping EXIF `DateTimeOriginal` from a manifest.
+- T11.3 — `scripts/generate-project.mjs` writes `project.json` (+ `photo-manifest.json`) with ~20 diary days, 7 checks (2 norm-referenced, 2 owner-defined, no numbers), 30 photos, and a genuine SHA-256 hash chain.
+- T11.4 — `tests/demo/demo-ghosts.test.ts` builds the project in-memory via the authoritative `src/demo/demoData.ts` and asserts exactly the four ghosts (A/B/C/D), plus a drift-guard test (`tests/demo/project-json-matches.test.ts`) that cross-checks the generated `project.json` when present.
+- T11.5 — a "Load demo project" home screen (`src/ui/demoLoader.ts`, `App.tsx`, `ProjectContext.loadDemo`) that loads the demo, runs the initial ghost hunt, and shows the "Demo — sample data" label.
+
+Added pinned `pdf-lib@1.17.1` and `piexifjs@1.0.6` devDeps plus `demo:*` npm scripts.
+
+Key engineering detail for "exactly four ghosts": the missing-evidence rule treats any photo on a covered area dated on/before the cover-up as blanket evidence, so photos that would otherwise sit on `area-living` before drywall or `area-bathroom` on/before screed carry `areaIds: []` (still linked via `entry.photoIds`). Suppressor entries (insulation, underfloor-loop, electrical rough-in) mention each non-firing check's keyword before its cover-up; the pipework check was renamed "Pressure test of pipework" so "laid pipework" doesn't count as a pressure test.
+
+One thing to flag: the T11.4 test is deliberately independent of the generated files (it builds in-memory), so it goes green after `npm install` + type-check + test without running the demo scripts. To produce the actual static assets for the running app, run `npm run demo:build` (needs `pdf-lib` and `piexifjs` installed). I couldn't run the type-checker or tests myself — please run them and send any failures back.

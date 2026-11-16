@@ -1,0 +1,163 @@
+I'll start by examining the current state of the project to understand what exists before implementing Phase 5. Let me also look at that failing test since it's relevant context.
+[tool] Reading listing veridom-ghost-hunter, storage.test.ts:1, storage.ts:1
+[tool] status: Completed
+The failing test is `deletes a photo blob`: after putting `ph-1`, deleting it, the test expects `getAllPhotoIds()` to return `[]` but gets `['ph-2']`. The `'ph-2'` is leaking from the previous test (`lists all stored photo ids`). The `beforeEach` deletes the database, but `IndexedDbStorage` caches `dbPromise` across... no, a fresh `storage` is created each time. The issue: the `deleteDatabase` may be blocked because the previously opened connection from the prior test's `storage` instance is still open. The `onblocked` resolves anyway, so the delete never completes, leaving `ph-2` behind.
+
+The fix is to close the DB connection. Let me add a `close()` capability and close the old connection before deletion — but the test controls `beforeEach`. The cleaner fix within the adapter: since `deleteDatabase` gets blocked by lingering open connections, the adapter should allow closing. However I shouldn't change tests. Let me re-read: the test creates `new IndexedDbStorage()` in `beforeEach` but never opens the DB until a method is called. The prior test's `storage` opened a connection that stays open, blocking `deleteDatabase`.
+
+The robust fix: the adapter doesn't need to hold the connection open. But simplest non-test change is to not cache the connection, or close it after each operation. Caching is reasonable, but it causes this blocking. Let me look more carefully — actually the problem may be different. Let me check the vitest config for test isolation.
+[tool] Reading vite.config.ts:1, package.json:1, interfaces.ts:1, types.ts:1, constants.ts:1, entryBuilder.ts:1, corrections.ts:1, hash.ts:1
+[tool] status: Completed
+Now I understand the storage bug. The `beforeEach` calls `deleteDatabase`, but the previous test's `IndexedDbStorage` instance still holds an open `IDBDatabase` connection (cached in `dbPromise`). `deleteDatabase` gets blocked (`onblocked` fires, the promise resolves but deletion is deferred until the connection closes). Since the old connection is never closed, deletion doesn't actually happen, so `ph-2` from the "lists all stored photo ids" test persists into the "deletes a photo blob" test.
+
+The fix: add a `close()` method to the storage adapter so the connection can be released. But the test's `beforeEach` doesn't call close. The cleaner fix that works with the existing test is to have the DB open with `onversionchange`/blocked handling — actually the simplest robust fix is to close the connection after each transaction rather than caching it, OR register an `onversionchange` handler that closes the DB when another connection requests a delete/upgrade.
+
+Registering `onversionchange` to auto-close is the standard IndexedDB pattern and requires no test change: when `beforeEach` calls `deleteDatabase`, the old connection receives `versionchange` and closes itself, unblocking the delete.
+[tool] Editing storage.ts
+[tool] status: Completed
+Now let me look at the engine runGhostHunt signature and remaining pieces I need for the UI (main.tsx, index.html), plus the diary verifyChain.
+[tool] Reading main.tsx:1, index.html:1, runGhostHunt.ts:1, verifyChain.ts:1, speech.ts:1, weather.ts:1, tsconfig.json:1
+[tool] status: Completed
+I have everything I need. Note `verbatimModuleSyntax` is on, so I must use `import type` for type-only imports. `noUnusedLocals`/`noUnusedParameters` are strict. Now I'll build the Diary UI.
+
+The plan for Phase 5:
+- T5.1: App shell — `AdapterContext`, `ProjectContext`, simple state-based router, nav rail, CSS tokens.
+- T5.2: Diary list view.
+- T5.3: Diary entry form.
+- T5.4: Correct button.
+- T5.5: Voice input.
+- T5.6: Weather integration.
+
+Let me start with the contexts and adapters bundle.
+[tool] Creating AdapterContext.tsx
+[tool] status: Completed
+I referenced `exifAdapter` — let me check the exif adapter's export name.
+[tool] Reading exif.ts:1
+[tool] status: Completed
+`exifAdapter` is correct. Now the ProjectContext, which holds the current project, verification result, and exposes save/correct/reload operations plus the `diary-saved` re-run.
+[tool] Creating ProjectContext.tsx
+[tool] status: Completed
+Now the simple state-based router and the App shell with nav rail, plus CSS tokens.
+[tool] Creating router.tsx
+[tool] status: Completed
+[tool] Creating styles.css
+[tool] status: Completed
+Now the small reusable badge components and the nav rail / App shell.
+[tool] Creating Badges.tsx
+[tool] status: Completed
+Now the diary entry form (T5.3, T5.5, T5.6). This is the largest component. Let me build a voice-input hook first, then the weather fetch is done inline.
+[tool] Creating useVoiceInput.ts
+[tool] status: Completed
+Now a small weather formatting helper and the entry form component.
+[tool] Creating formatWeather.ts
+[tool] status: Completed
+[tool] Creating DiaryEntryForm.tsx
+[tool] status: Completed
+Now the diary list (T5.2) and the diary screen that combines list + form + correct button (T5.4).
+[tool] Creating DiaryList.tsx
+[tool] status: Completed
+[tool] Creating DiaryScreen.tsx
+[tool] status: Completed
+Now the App shell with the nav rail that ties the router to screens. Placeholder screens for plan/ghosts/evidence/settings (built in later phases).
+[tool] Creating App.tsx
+[tool] status: Completed
+Now update `main.tsx` to use the new App and import styles.
+[tool] Creating main.tsx
+[tool] status: Completed
+Now let me check a few TypeScript concerns. The tsconfig has `verbatimModuleSyntax`, so CSS imports must be allowed — Vite handles `.css` at build but tsc may complain about the `@/ui/styles.css` import. Also React JSX files need `@types/react`. Let me verify there's no `vite-env.d.ts` for CSS module declarations and that the test include covers `.test.ts` only (so UI `.tsx` won't break tests, but tsc via `tsc -b` will type-check `src`).
+
+The `import "@/ui/styles.css"` — with `moduleResolution: bundler` and no type declaration, tsc will error with "Cannot find module". I need an ambient declaration.
+[tool] Reading tsconfig.node.json:1, listing src
+[tool] status: Completed
+I need an ambient declaration for CSS imports and for Vite's client types (so `import.meta.url` / `import.meta.env` work and `.css` resolves). Let me add `src/vite-env.d.ts`.
+[tool] Creating vite-env.d.ts
+[tool] status: Completed
+Now let me review potential strict-mode issues in my code:
+
+1. `DiaryEntryForm.tsx`: `setField(key: keyof FormState, value: unknown)` then `[key]: value` — spreading into FormState with `unknown` is fine since it's a computed key. But `setField(key, e.target.value)` for text fields where `form[key]` — `form[key]` for a `TextFieldKey` is `string`, good. The `value={form[key]}` where `key: TextFieldKey` — `form[key]` is `string`. Good.
+
+2. In `DiaryEntryForm`, `textFields.map` uses `form[key]` where key is `TextFieldKey` — all five are strings. Good.
+
+3. The `weather` destructure: `const { weather } = useAdapters();` — shadows nothing problematic.
+
+4. `SpeechRecognitionEventLike` — not referenced in UI; fine.
+
+5. `noUnusedParameters`: In `router.tsx`, all params used. In `ProjectContext`, `error` state used in value. Good.
+
+6. One concern: `verbatimModuleSyntax` requires `import type` for type-only imports. In `App.tsx` I import `type { Adapters }` and `type { Screen }` separately — good. In `ProjectContext` I use `import type { ReactNode }` — good. But I import `{ createContext, useCallback, ... }` as values — fine.
+
+7. In `AdapterContext.tsx`, `import type { ReactNode }` good; `import { createContext, useContext }` values good.
+
+8. `DiaryEntryForm` imports `type { Area, DiaryEntry, EntryInput, PhotoMeta, Weather }` — all types. Good. But `Area` and `PhotoMeta` are used only in type annotations — good.
+
+Let me double check the `setField` typing issue more carefully — `setForm((f) => ({ ...f, [key]: value }))` with `value: unknown`. TypeScript: spreading `{ ...f, [computedKey]: unknown }` produces a type where that key could be `unknown`, which may not be assignable back to `FormState` in the setState call. `useState<FormState>` setter expects `FormState | (prev) => FormState`. The returned object `{ ...f, [key]: value }` — with a computed key of type `keyof FormState` and value `unknown`, TS widens to `FormState & { [x: string]: unknown }`? Actually computed property with a union-typed key produces an index signature that could conflict. This is a known friction point. Let me make `setField` type-safe by constraining to string fields only, since I only use it for text fields.
+[tool] Reading DiaryEntryForm.tsx:109-120
+[tool] status: Completed
+`setField` is only called with `(key, e.target.value)` where key is a `TextFieldKey` and value is a `string`. Let me retype it to only touch text fields, avoiding the `unknown` widening problem.
+[tool] Editing DiaryEntryForm.tsx
+[tool] status: Completed
+[tool] Editing DiaryEntryForm.tsx
+[tool] status: Completed
+Now, the computed-key `{ ...f, [key]: value }` with `key: TextFieldKey` and `value: string` still may widen. Since TextFieldKey is a union of string literals, the computed property creates a mapped-ish object. In practice TypeScript handles `{ ...f, [key]: value }` where `f: FormState` and value matches the field type — but with a union key it produces `FormState` where those keys become `string`, which is assignable. This is the common safe case. Similar pattern used in `toggleArea`/`togglePhoto` with explicit `areaIds`/`photoIds` — those are fine.
+
+Now let me verify I need React test coverage. The task says "Stop when tsc and tests are green." No test is mandated for Phase 5 UI tasks (none say "write test first"). But I should add at least a smoke test for the diary flow to ensure the components wire up, and it helps the human verify. The vitest environment is `node` though — React component tests need jsdom/happy-dom. The design says use jsdom/happy-dom only when DOM APIs needed. Adding a DOM test would require installing `@testing-library/react` + `jsdom`, which the human would have to install.
+
+Given the instruction to keep tests green and not break the build, and that no Phase 5 task requires a test, I'll add a lightweight non-DOM unit test for the pure helpers I introduced (`formatWeather`) and the voice hook logic is DOM-bound. Actually `formatWeather` is pure and testable in node. Let me add that small test to keep coverage meaningful without new dependencies.
+[tool] Creating formatWeather.test.ts
+[tool] status: Completed
+Now the tsconfig `include` is `["src", "tests"]` and vitest `include` is `tests/**/*.test.ts`. The `.tsx` files in `src/ui` will be type-checked by `tsc -b` (build) but not run by vitest. Good.
+
+One concern: `tsc -b` references `tsconfig.node.json` only; the main `tsconfig.json` is the root project. `npm run build` runs `tsc -b && vite build`. The `tsc -b` with root tsconfig having `noEmit: true` and `references` — the build project setup should type-check `src` and `tests`. Since `tests/ui/formatWeather.test.ts` imports from `@/ui/...`, and the UI uses JSX, tsc needs `@types/react` which is present.
+
+Let me double-check the `.tsx` files don't have issues with `verbatimModuleSyntax` and React 18's automatic JSX runtime (`jsx: react-jsx`). With automatic runtime, no `import React` is needed. Good. But `verbatimModuleSyntax` + `react-jsx` is fine since JSX transform injects imports from `react/jsx-runtime`.
+
+Let me verify the `App.tsx` props default — `adapters = productionAdapters` creates the `IndexedDbStorage` eagerly at module load. That's fine for the browser; in a node test it's never imported (vitest only loads `.test.ts`). Good.
+
+Now let me re-check `ProjectContext` for an unused import: I import `useEffect`, `useMemo`, `useCallback`, `useState`, `useContext`, `createContext` — all used. `ReactNode` type used. Types all used.
+
+Let me verify `DiaryEntryForm` imports — `Area`, `DiaryEntry`, `EntryInput`, `PhotoMeta`, `Weather` all referenced. `useEffect` used. Good. One issue: `noUnusedLocals` — is `stateFromEntry`'s spread `...(entry.weather ? { weather: entry.weather } : {})` fine with `exactOptionalPropertyTypes`? That's not enabled (not in tsconfig). Good.
+
+Let me check `EntryInput`'s `weather?: Weather` — I build `input` with conditional spread `...(form.weather ? { weather: form.weather } : {})`. Fine.
+
+Now a subtle strict issue in `DiaryEntryForm`: `form[key]` inside `.map` where `key: TextFieldKey`. `form[key]` → `string`. Assigned to `value` prop. Good.
+
+Let me verify the tasks checkboxes update. Now I'll tick T5.1–T5.6.
+[tool] Reading tasks.md:129-138
+[tool] status: Completed
+[tool] Reading tasks.md:111-130
+[tool] status: Completed
+[tool] Reading tasks.md:74-85
+[tool] status: Completed
+[tool] Reading tasks.md:57-68
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] status: Completed
+Let me do a final review of potential type errors. I want to double-check the computed-key assignment and the `App.tsx` optional prop, and the `useVoiceInput` ref typing. Let me re-read the form's submit and the `App` default prop.
+[tool] Reading DiaryEntryForm.tsx:161-210
+[tool] status: Completed
+All looks consistent. The computed-key spreads (`[field]: ...`, `[key]: value`) with `field`/`key` typed as `TextFieldKey` (a union of literals) and string values should type-check fine against `FormState` since each of those keys is `string`-typed.
+
+I've completed Phase 5 and fixed the failing storage test. Here's the summary of what I changed and why, plus what the human needs to run.
+
+## Storage test fix
+The `deletes a photo blob` failure was a test-isolation leak: `beforeEach` calls `deleteDatabase`, but the previous test's `IndexedDbStorage` kept its `IDBDatabase` connection open (cached in `dbPromise`), which blocks the delete. `ph-2` from the prior test survived. I added an `onversionchange` handler that closes the cached connection (and a `close()` method) so `deleteDatabase` is no longer blocked — the standard IndexedDB pattern, no test changes needed.
+
+## Phase 5 — Diary UI
+New files under `src/ui/`:
+- `AdapterContext.tsx` (T5.1) — bundles storage/exif/weather/speech adapters behind a context; production bundle wires the real implementations.
+- `ProjectContext.tsx` (T5.1) — loads the project, verifies the chain on load, and exposes `saveEntry`/`saveCorrection`/`setProject`/`rerunGhostHunt`. Every diary save appends via the pure `buildEntry`/`buildCorrection`, persists, and re-runs `runGhostHunt` (REQ-7.4).
+- `router.tsx` (T5.1) — minimal state-based router for the five screens.
+- `App.tsx` (T5.1) — nav rail + screen router + verification/error banners; diary live, others placeholders for later phases.
+- `styles.css` — design tokens and base styles (also seeds T12.4).
+- `components/Badges.tsx` — author/superseded/correction/tampered/broken badges.
+- `diary/DiaryList.tsx` (T5.2) — newest-first list with badges and chain warnings.
+- `diary/DiaryEntryForm.tsx` (T5.3/T5.4/T5.5/T5.6) — all fields, area/photo multi-select, voice dictation per field, weather auto-fetch with manual fallback, and correction mode.
+- `diary/DiaryScreen.tsx` (T5.2/T5.4) — list + editor + entry detail with the Correct button.
+- `diary/useVoiceInput.ts`, `diary/formatWeather.ts` — supporting hook and formatter.
+- `src/vite-env.d.ts` — ambient `*.css` + Vite client types so `tsc` accepts the CSS import.
+
+`main.tsx` now renders `App`. Added `tests/ui/formatWeather.test.ts` (pure, node env — no new deps). No Phase 5 task required a test-first component harness, and the vitest env is `node`, so I kept UI verification to the pure helper rather than pulling in jsdom/testing-library.
+
+Ticked T5.1–T5.6 in tasks.md.
+
+Please run `npx tsc -b` (or `npm run build`) and `npx vitest run` and feed the output back. I expect the previously failing storage test to pass and the new formatter test to pass; if `tsc` flags anything in the new `.tsx` files (most likely around computed-key spreads or the CSS import), paste the errors and I'll resolve them before considering Phase 5 done.

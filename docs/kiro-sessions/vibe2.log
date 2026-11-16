@@ -1,0 +1,50 @@
+I'll start by finding every reference to the old path and reading the files that need changes.
+[tool] Reading prepare-photos.mjs:1, credits.test.ts:1, project-json-matches.test.ts:1, package.json:1, CREDITS.md:1
+[tool] status: Completed
+I have no search tool, so I'll read the two source comments directly.
+[tool] Reading credits.ts:1-40, demoData.ts:1-80
+[tool] status: Completed
+Now the edits. First the script.
+[tool] Editing prepare-photos.mjs
+[tool] Editing prepare-photos.mjs
+[tool] Editing prepare-photos.mjs
+[tool] Editing package.json
+[tool] Editing credits.test.ts
+[tool] Editing credits.test.ts
+[tool] Editing project-json-matches.test.ts
+[tool] Editing credits.ts
+[tool] Editing credits.ts
+[tool] Editing demoData.ts
+[tool] Editing CREDITS.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Both fixes are in, but I haven't run `tsc` or `vitest`, and I can't check the image output. The two failing tests should pass now that they read from `demo-src/photos-src`.
+
+**Paths**
+- `scripts/prepare-photos.mjs`, `tests/demo/credits.test.ts` and `tests/demo/project-json-matches.test.ts` now point to `demo-src/photos-src` at the repo root.
+- The comments in `src/demo/credits.ts` and `src/demo/demoData.ts` are updated to match.
+- `public/demo/CREDITS.md` didn't name the folder. I replaced its "Resized to 1600 px width" line with the new location and the 1600 px long-edge rule.
+- The README text you pasted never mentions `photos-src`, so I left it alone. I can't search the repo, so a quick `grep -r photos-src .` on your side will confirm nothing else is left.
+
+**Downscaling**
+- `sharp` 0.33.5 is added to `devDependencies`.
+- `prepare-photos.mjs` now does these steps for every photo:
+  - Apply the EXIF rotation to the pixels.
+  - Shrink so the long edge is at most 1600 px (smaller images are not enlarged).
+  - Re-encode as JPEG at quality 82.
+  - Stamp the capture date with piexifjs.
+- Orientation stays correct because sharp drops the source EXIF, so no Orientation tag is left to be applied a second time.
+- The date stamp is added afterwards. If `piexif.load` throws on the now EXIF-free file, the existing fallback starts from an empty EXIF structure.
+
+**Your steps:** run `npm install`, then `npm run demo:photos`, then `tsc` and `vitest`. After that, check that a portrait photo still looks upright and that each file is well under 1 MB.
+
+If the Wikimedia originals contain GPS data, sharp has now removed it from the published copies. The demo photos only get the capture date.

@@ -1,0 +1,51 @@
+I'll start by finding the relevant files.
+[tool] Reading listing ui, layoutCss.test.ts:1
+[tool] status: Completed
+[tool] Reading App.tsx:1, PlanStage.tsx:1
+[tool] Reading styles.css:1-0
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading styles.css:1, fit.ts:1, listing ui
+[tool] status: Completed
+Now I understand all three issues. Let me check the fit.test.ts for the `zoomLabel` test and the router for the landing active state.
+[tool] Reading fit.test.ts:1, router.tsx:1
+[tool] status: Completed
+[tool] Reading navItems.ts:1, navItems.test.ts:1
+[tool] status: Completed
+Tests first.
+[tool] Editing layoutCss.test.ts
+[tool] Editing navItems.test.ts
+[tool] Editing fit.test.ts
+[tool] Editing fit.test.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing styles.css
+[tool] Editing fit.ts
+[tool] Editing PlanStage.tsx
+[tool] Editing PlanStage.tsx
+[tool] Editing PlanStage.tsx
+[tool] Editing navItems.ts
+[tool] Editing App.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+My App.tsx edit dropped the `<nav>` line, so I'm restoring it and updating the item markup and import.
+[tool] Editing App.tsx
+[tool] Editing App.tsx
+[tool] Editing App.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+All three fixes are in. I haven't run `tsc` or `vitest`, so please run them.
+
+1. **Finding title on mobile.** In the mobile block, `.finding-card__head` now uses `align-items: stretch`. `.finding-card__title` gets `align-self: stretch; width: 100%`, so the title wraps. I added `.finding-card__head .severity-badge { align-self: flex-start }` so the badge doesn't stretch to full width. The one-line summary still ends with an ellipsis. The old check in `layoutCss.test.ts` was left as is, and a new check pins the stretch, the full-width title and `align-self`.
+2. **Duplicate "Fit".** The reset button now reads "Fit width", and the zoom label stays "Fit". The text lives in a new `FIT_BUTTON_LABEL` constant in `fit.ts`. A new test in `fit.test.ts` checks that it differs from `zoomLabel(1)`. No existing test pinned the button text.
+3. **Active nav on the landing screen.** I added `activeNavScreen(screen, hasProject)` to `navItems.ts`. It returns `null` when no project is loaded, and `NavRail` uses it for both the active class and `aria-current`. I added tests for both cases in `navItems.test.ts`.
+
+After the first edit to `App.tsx`, the `<nav>` opening tag was briefly missing. I restored it in the next edit, so check the file in the `tsc` run.

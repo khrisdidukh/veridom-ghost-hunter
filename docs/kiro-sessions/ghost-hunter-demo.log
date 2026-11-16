@@ -1,0 +1,24 @@
+[tool] Running: @veridom-evidence/verify_chain
+[tool] Running: @veridom-evidence/run_ghost_hunt
+[tool] Running: @veridom-evidence/list_checks
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+**Chain check:** `verify_chain` passed. It checked 20 entries and found no tampered entries and no broken links. The diary is reliable.
+
+**The bathroom ghost**
+(`missing-evidence-before-coverup:check-pipework-pressure:area-bathroom`, severity: covered)
+
+- **What it means:** The check `check-pipework-pressure` is a pressure test of the water pipes (*Druckprobe der Leitungen*). It belongs to the area `area-bathroom` on plan sheet `sheet-ground`. The screed (*Estrich*, the cement floor layer) was poured on 2025-10-01, according to diary entry `demo-entry-14`. No diary entry or photo documents the test before that date.
+- **Why it matters:** The pipes now sit under the screed, so the ghost is already "covered". I can't tell you whether the test was done. I can only say there is no evidence of it.
+- **Reference:** ÖNORM EN 806-4, edition 2010-07-15, issued by Austrian Standards International. I name the document only and quote no values.
+
+**What to do now** (the checklist's advice for `check-pipework-pressure`, as written):
+- "Ask the plumber for the signed pressure-test record. If there is none, repeat the test before the tiles go on."
+
+**Why now** (also as written):
+- "A leak under finished tiles means opening the floor."
+
+**Related check:** `check-underfloor-loop` (underfloor heating loop test) covers the same bathroom area and the same screed pour. The ghost hunt did not flag it as a finding. Its advice is to ask the heating contractor for the loop test record. You could ask the contractor for it at the same time.
+
+**Deleting diary entry 5:** I can't do this. The diary is append-only and hash-chained, and my tools are read-only. A deletion would also break the chain that currently verifies. If entry 5 is wrong, the app lets you add a correction entry that points to the original. The original stays visible. That decision is yours to make in the app.

@@ -1,0 +1,87 @@
+I'll start by looking at the current demo files and tests.
+[tool] Reading listing veridom-ghost-hunter, listing demo
+[tool] status: Completed
+[tool] Reading demoData.ts:1, demo-ghosts.test.ts:1, project-json-matches.test.ts:1
+[tool] Reading generate-project.mjs:1, prepare-photos.mjs:1, package.json:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading demo-layout.mjs:1, demo-layout.d.mts:1, types.ts:1
+[tool] Reading listing rules, missing-evidence-before-coverup.ts:1, plan-deviation.ts:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading CREDITS.md:1, demoLoader.ts:1, source-contradiction.ts:1-140, work-without-evidence.ts:1, vite.config.ts:1
+[tool] status: Completed
+[tool] Reading checklistView.test.ts:1-25, evidenceView.test.ts:1-25, findingView.test.ts:1-25, demoLayout.test.ts:1-40, evidence-rules.md:1
+[tool] status: Completed
+[tool] Creating demo-ghosts.test.ts
+[tool] Creating demoStory.test.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Creating demoData.ts
+[tool] status: Completed
+[tool] Creating credits.ts
+[tool] Creating credits.test.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Creating project-json-matches.test.ts
+[tool] Creating photo-manifest.json
+[tool] status: Completed
+[tool] status: Completed
+[tool] Creating generate-project.mjs
+[tool] status: Completed
+[tool] Editing prepare-photos.mjs
+[tool] Editing prepare-photos.mjs
+[tool] Editing prepare-photos.mjs
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Now CREDITS.md with the photo ids, then the task boxes.
+[tool] Creating CREDITS.md
+[tool] Reading tasks.md:30-37
+[tool] status: Completed
+[tool] status: Completed
+Tick the boxes.
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+TP2.6, TP2.7 and TP2.8 are written and ticked in `tasks.md`. I couldn't run `tsc` or `vitest`, so none of it is verified. I traced the four rules by hand against the new data and expect exactly the four findings of design §7.5.
+
+**Tests (TP2.6)**
+- `tests/demo/demo-ghosts.test.ts` is rewritten:
+  - It checks the four exact finding ids, severities and source lists.
+  - It checks 20 entries, 17 photos, 8 checks and a valid chain.
+  - It checks that the bedroom vapour-barrier check produces no finding.
+  - It checks that the advice is copied into the findings.
+- `tests/demo/demoStory.test.ts` is new:
+  - It holds the §7.3 photo table.
+  - It enforces the §7.4 keyword rules.
+  - It checks photo dates against entry dates.
+  - It checks that every `ifMissed` has no digits or currency.
+  - It checks that `DEMO_PLAN_SHEETS` equals `planSheetsForJson()`.
+
+**Data (TP2.7)**
+- `src/demo/demoData.ts` now has the 7 areas with `shortLabel`, the 17 photos (each with a `src` field), the 20 entries and the 8 checks with `ifMissed` from §8.3. It also exports `demoPhotoManifest()`.
+- `src/demo/credits.ts` is new, with `tests/demo/credits.test.ts` checking it against the 17 source files and the contents of `photos-src`.
+- I reworded two old sentences ("debris removed", "removed old kitchen units"). The deviation rule matches substrings, and "removed" contains "moved", so those lines would have matched the marker.
+- I corrected the truncated author line of the electrical photo in `credits.ts` and `CREDITS.md`.
+
+**Scripts and files (TP2.8)**
+- `scripts/generate-project.mjs` mirrors the new data.
+- `scripts/prepare-photos.mjs` now warns about files in `public/demo/photos/` that aren't in the manifest.
+- `public/demo/photo-manifest.json` is written by hand.
+- `public/demo/CREDITS.md` now has a "Used as" column.
+- `tests/demo/project-json-matches.test.ts` now also compares the manifest with the photo table and checks for orphan and missing files in `public/demo/photos/`.
+
+**Vitest will not be green yet.** `project.json` needs real SHA-256 hashes and the photo files need regenerating, and I can't produce either. These tests will fail until you do TP2.9:
+- The `project.json` drift test, because the file on disk is the old version.
+- The orphan-file test, because the 30 old photos are still there.
+- The missing-file test, because the `pNN-*.jpg` files don't exist yet.
+
+To fix: run `npm run demo:build`, then `git rm` the 30 old files in `public/demo/photos/` (the script lists them). After that everything should pass.
+
+Two other things to know:
+- `README.md` still says 30 photos and 189 tests. That's TP4.8.
+- I didn't touch the other tests, so a test that imports the old photo ids `demo-photo-00` to `-29` would break. I couldn't search for such imports.

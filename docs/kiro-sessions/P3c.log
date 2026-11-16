@@ -1,0 +1,75 @@
+I'll start by reading the existing code that the report depends on.
+[tool] Reading listing veridom-ghost-hunter
+[tool] status: Completed
+[tool] Reading types.ts:1, findingView.ts:1, adviceView.ts:1, chainMarks.ts:1, shortHash.ts:1, GhostsScreen.tsx:1, SettingsScreen.tsx:1, ProjectContext.tsx:1, App.tsx:1, credits.ts:1
+[tool] status: Completed
+[tool] Reading listing photos, layoutCss.test.ts:1, cssHelpers.ts:1, formatWeather.ts:1, AdapterContext.tsx:1, router.tsx:1, demo-ghosts.test.ts:1-70, chainMarks.test.ts:1-50, verificationView.ts:1, hash....
+[tool] status: Completed
+[tool] Reading PhotoThumb.tsx:1, styles.css:1, photoMeta.ts:1, evidence-rules.md:1
+[tool] status: Completed
+[tool] Reading engine-properties.test.ts:1-140, fixtures.ts:1, vite.config.ts:1, TamperPanel.tsx:1-30, ghostCss.test.ts:1
+[tool] status: Completed
+[tool] Creating buildReport.test.ts
+[tool] status: Completed
+[tool] Creating buildReport.ts
+[tool] status: Completed
+[tool] status: Failed
+[tool] Editing layoutCss.test.ts
+[tool] status: Completed
+[tool] Reading styles.css:1086
+[tool] status: Completed
+[tool] Editing styles.css
+[tool] status: Completed
+[tool] Reading theme.test.ts:1
+[tool] status: Completed
+[tool] Creating ReportView.tsx
+[tool] status: Completed
+[tool] Creating ReportContext.tsx
+[tool] status: Completed
+[tool] status: Failed
+[tool] Editing App.tsx
+[tool] Editing App.tsx
+[tool] Editing GhostsScreen.tsx
+[tool] Editing GhostsScreen.tsx
+[tool] Editing SettingsScreen.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+The last call used the wrong parameter name. Retrying.
+[tool] Editing SettingsScreen.tsx
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] status: Completed
+TP3.6 is implemented and ticked in `tasks.md`. I couldn't run `tsc` or `vitest` (I can only read and write files), so please run both. The last result you gave me (447 tests green) predates these changes, so the new tests have never run.
+
+**Tests, written first**
+- `tests/report/buildReport.test.ts` is new. It covers the demo report:
+  - 20 diary rows and 4 findings with advice.
+  - The chain status passed in.
+  - The full hash of the last entry.
+  - 17 credits.
+  - Norm references limited to document, edition, issuer, review date and url.
+  - The "not an expert opinion" note.
+
+  It also covers a broken chain, a non-demo project, an empty project, corrections and unknown area or photo ids.
+- P17 runs 1000 times. It checks that the model is deterministic, has one row per entry and each finding id once, and that `lastHash` matches the last entry. It also injects a bogus `value` field into a norm reference and asserts that it never reaches the report.
+- `tests/ui/layoutCss.test.ts` has new checks for the print CSS: the A4 `@page` rule with a 16 mm margin, one print block, and the app shell and toolbar hidden. They also cover `break-inside: avoid`, the repeating table header, the paper styling and the screen overlay.
+
+**Code**
+- `src/report/buildReport.ts` is the pure model builder, plus `reportPhotoKeys`.
+- `src/ui/report/ReportView.tsx` renders the A4 report with photo thumbnails. A missing photo blob shows the file name and "photo file not available".
+- `src/ui/report/ReportContext.tsx` holds `ReportProvider`, `ReportOverlay` and `ReportButton`. Pressing the button:
+  1. Verifies the chain and runs the ghost hunt on the current project.
+  2. Builds the report and shows it as an overlay rendered into `document.body`, so the print CSS can hide the app root.
+  3. Waits for the thumbnails (at most 5 s), then opens the print dialog once.
+- `src/ui/styles.css` has the report styles and the print CSS.
+- The "Evidence report (PDF)" button is on the Ghosts screen and in a new section on the Settings screen. `ReportProvider` is wired into `App.tsx`.
+
+**Deviations from the design**
+- The model has extra fields: `checks` for the norm references (REQ-P10.1 AC5) and `creditsNote`.
+- The report runs `runGhostHunt` fresh instead of reading the cached `project.findings`, so it can't be stale.
+- The diary table puts deliveries and problems in one cell, to fit A4.
+
+**Still open:** TP3.7, TP3.8 and TP3.9. TP3.9 is a Human task and includes the print preview check on A4.

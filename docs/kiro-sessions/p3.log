@@ -1,0 +1,36 @@
+[tool] status: Failed
+[tool] Reading tsconfig.json:1, tsconfig.node.json:1, package.json:1, vite.config.ts:1
+[tool] status: Completed
+Let me find the test files that have the deprecated vitest usage and look at the existing Phase 2 code.
+[tool] Reading listing tests, listing src
+[tool] status: Completed
+[tool] Reading canonical.test.ts:1, entryBuilder.test.ts:1, verifyChain.test.ts:1, corrections.test.ts:1, chain-properties.test.ts:1
+[tool] status: Completed
+Now let me read the existing source files to understand the current codebase state.
+[tool] Reading types.ts:1, constants.ts:1, hash.ts:1, canonical.ts:1, entryBuilder.ts:1, verifyChain.ts:1, corrections.ts:1, evidence-rules.md:1
+[tool] status: Completed
+Let me fix the two config issues first, then implement Phase 3.
+[tool] Editing tsconfig.node.json
+[tool] status: Completed
+Now fix the deprecated vitest `it()` usage. In vitest 3.x, options like `{ timeout }` go in the second argument position, not third.
+[tool] Editing chain-properties.test.ts
+[tool] status: Completed
+[tool] Editing chain-properties.test.ts
+[tool] status: Completed
+Config fixes done. Now I'll implement Phase 3 tasks T3.1 through T3.9. Let me start with T3.1 (engine types) and T3.2 (runGhostHunt with stubs), then T3.3 (fixtures), then the four rules, then wire them up, then property tests.
+
+**T3.1 — Engine types**
+[tool] Creating types.ts
+[tool] status: Completed
+Now let me write T3.2 — runGhostHunt. I'll write the test first, then the implementation.
+[tool] Creating runGhostHunt.test.ts
+[tool] status: Completed
+[tool] Creating runGhostHunt.ts
+[tool] status: Completed
+Now I need to create the four rule stubs so that runGhostHunt can import them. I'll start with stubs that return `[]`, then implement each one fully in T3.4–T3.7.
+
+**T3.4 — plan-deviation rule**
+[tool] Creating plan-deviation.ts
+[tool] status: Completed
+
+Error: Internal error (code -32603): Encountered an error in the response stream: The request was throttled by the service (request_id: 8b067ca8-c3a0-4be4-8083-025285f3eb78)

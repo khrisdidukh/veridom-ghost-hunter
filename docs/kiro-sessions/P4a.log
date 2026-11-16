@@ -1,0 +1,83 @@
+I'll start by reading the current project files.
+[tool] Reading package.json:1, tsconfig.json:1, listing src, listing tests, tasks.md:56-67
+[tool] status: Completed
+[tool] Reading serialize.ts:1, findingView.ts:1, ghostMap.ts:1, chainMarks.ts:1, weather.ts:1, hash.ts:1, tsconfig.node.json:1, demoData.ts:1-60, runGhostHunt.ts:1
+[tool] status: Completed
+[tool] Reading vite.config.ts:1, types.ts:1, demo-ghosts.test.ts:1-50, verifyChain.ts:1, interfaces.ts:1-40
+[tool] Reading project-json-matches.test.ts:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading missing-evidence-before-coverup.ts:1, plan-deviation.ts:1-140, source-contradiction.ts:1, work-without-evidence.ts:1
+[tool] status: Completed
+Starting with TP4.1: package.json, tsconfig, then the framing test and module.
+[tool] Editing package.json
+[tool] Editing package.json
+[tool] Editing tsconfig.json
+[tool] Creating framing.test.ts
+[tool] Creating framing.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+TP4.2: schema validator, test first.
+[tool] Creating schema.test.ts
+[tool] status: Completed
+Let me tidy the wrong-type property so it generates the bad value directly.
+[tool] Editing schema.test.ts
+[tool] Creating schema.ts
+[tool] status: Completed
+[tool] status: Completed
+TP4.3: project provider, test first.
+[tool] Creating projectProvider.test.ts
+[tool] status: Completed
+[tool] status: Failed
+[tool] Creating projectProvider.ts
+[tool] status: Completed
+[tool] Reading engine-properties.test.ts:1-230
+[tool] status: Completed
+Now TP4.4. I'll write the tools test first.Now TP4.4. Tool implementation first in my head, test file first on disk.
+[tool] status: Failed
+[tool] Creating tools.test.ts
+[tool] status: Completed
+[tool] Editing tools.test.ts
+[tool] status: Completed
+[tool] status: Failed
+[tool] Creating tools.ts
+[tool] status: Completed
+Ticking the four tasks.
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+TP4.1 to TP4.4 are written and ticked in `tasks.md`. I can't run `tsc` or `vitest`, so none of it has been run. Please run both and send me the output.
+
+I added `vite-node` 3.0.5 to `devDependencies`, so you need to run `npm install`. I also added the `mcp` script to `package.json` and `mcp` to the `include` list in `tsconfig.json`.
+
+**New files**
+- **TP4.1:** `mcp/framing.ts` holds `LineSplitter`. It strips `\r`, skips empty lines, keeps a partial last line, and `flush()` returns an unterminated final line. `tests/mcp/framing.test.ts` covers P22 with 1000 runs, including cuts inside multibyte characters through `StringDecoder`.
+- **TP4.2:** `mcp/schema.ts` holds `validateArgs`, which supports the subset in design §14.5. `tests/mcp/schema.test.ts` covers P24.
+- **TP4.3:** `mcp/projectProvider.ts` holds `parseProjectFile` and `createProjectProvider`.
+  - It reads an export file or a bare project JSON, and fills in empty `findings` when a bare project has none.
+  - It re-reads when the file's mtime changes.
+  - After a failed read it clears its cache, so it never serves old data, and it recovers once the file is valid again.
+  - Errors are one line and name the file path.
+  - `tests/mcp/projectProvider.test.ts` uses temp files with pinned mtimes.
+- **TP4.4:** `mcp/tools.ts` holds the six tools, `TOOLS`, `getTool` and `callTool`.
+  - `callTool` validates arguments, runs the tool and wraps the result. It never throws. Expected failures become `isError` with their message. Unexpected ones are logged through `deps.log` and also become `isError`.
+  - `tests/mcp/tools.test.ts` runs each tool on the demo project, plus P23 on frozen random sub-projects of the demo.
+
+**Decisions to confirm**
+- A filter on an unknown `areaId` in `run_ghost_hunt` or `list_checks` returns `isError` ("no evidence"). A known area with no matches returns an empty list.
+- `get_diary_entry` fails if you give both `entryId` and `date`, because the schema uses `oneOf` as exactly one.
+- `get_weather_history` needs `latitude` and `longitude` together or neither. It also rejects impossible dates such as `2025-02-30`.
+- `callTool` takes a tool definition, not a name. The protocol handler in TP4.5 will look the tool up with `getTool`, return -32602 for an unknown name, and then call `callTool`.
+
+**Things to watch in the output**
+- The tests assume exact demo ids: `check-vapour-barrier`, `sheet-ground`, `area-living`, `demo-entry-13`, `demo-photo-06`. They come from design §7.5. The bedroom check test filters by area, so it doesn't need that check's id.
+- P23 compares the tool output against `runGhostHunt` on the unfrozen project, so a rule that mutates its input would show up as a failure.
+- The `plan-deviation` rule's last helper functions were beyond the part of the file I read.

@@ -1,0 +1,105 @@
+I'll start by reading the existing UI and ghost code that TP3.1 to TP3.3 touch.
+[tool] Reading listing ui, listing tests
+[tool] status: Completed
+[tool] Reading findingView.ts:1, GhostsScreen.tsx:1, PlanStage.tsx:1, PlanScreen.tsx:1, planGeometry.ts:1, router.tsx:1, GhostMark.tsx:1, cssHelpers.ts:1, findingView.test.ts:1-60
+[tool] status: Completed
+[tool] Reading demo-ghosts.test.ts:1-70, layoutCss.test.ts:1-60
+[tool] Reading styles.css:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading engine-properties.test.ts:1-140, constants.ts:1, fit.test.ts:1-25
+[tool] status: Completed
+[tool] Reading App.tsx:1, DiaryScreen.tsx:1-60, EvidenceScreen.tsx:1-50, PdfPage.tsx:1-40
+[tool] status: Completed
+Writing the TP3.1 test first.
+[tool] Creating ghostMap.test.ts
+[tool] status: Completed
+[tool] Creating ghostMap.ts
+[tool] status: Completed
+[tool] Editing findingView.ts
+[tool] Editing findingView.ts
+[tool] status: Completed
+[tool] status: Completed
+TP3.1 is done. Next is the TP3.2 CSS test, which comes before the CSS.
+[tool] Creating ghostCss.test.ts
+[tool] status: Completed
+[tool] Editing styles.css
+[tool] status: Completed
+[tool] Editing router.tsx
+[tool] Creating GhostMarker.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing PlanStage.tsx
+[tool] status: Completed
+[tool] Editing PlanStage.tsx
+[tool] Editing PlanStage.tsx
+[tool] Editing PlanStage.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing PlanStage.tsx
+[tool] status: Completed
+[tool] Editing PlanScreen.tsx
+[tool] Editing PlanScreen.tsx
+[tool] Editing PlanScreen.tsx
+[tool] Editing PlanScreen.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Creating pdfUrl.ts
+[tool] Editing PlanScreen.tsx
+[tool] Editing PlanScreen.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Creating GhostMap.tsx
+[tool] status: Completed
+[tool] Editing GhostsScreen.tsx
+[tool] status: Completed
+[tool] Editing GhostsScreen.tsx
+[tool] Editing GhostsScreen.tsx
+[tool] Editing GhostsScreen.tsx
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Now I'll tick the three tasks.
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+TP3.1, TP3.2 and TP3.3 are written and ticked in `tasks.md`. I can't run `tsc` or `vitest` here, so none of it has been checked. Please run both and send me the output.
+
+**TP3.1: ghost map logic**
+- `src/ui/ghosts/ghostMap.ts` holds the pure logic.
+  - It has `affectedAreaId`, `ghostsByArea`, `summarize`, `summaryLine`, `markerLabel` and `markerAnchor`.
+- `affectedAreaLabel` in `findingView.ts` now calls `affectedAreaId`, so the two cannot drift apart.
+- `tests/ui/ghostMap.test.ts` covers P13 and P14 at 1000 runs each.
+  - It also checks the area-priority examples and the demo mapping: A to living, B to sockets, C to bathroom, D to kitchen.
+  - It checks the summary line "4 ghosts: 2 already covered, 0 about to be covered, 2 to clarify."
+
+**TP3.2: markers**
+- `tests/ui/ghostCss.test.ts` covers the haunt animation, the reduced-motion rule, the 44 px marker size and the severity colours.
+- The CSS, `GhostMarker.tsx` and the router focus kinds `ghost-area` and `finding` follow design §9.
+- `PlanStage` now takes `ghosts`, `onMarker`, `pulseAreaId` and `compact`.
+- `PlanScreen` passes the ghosts in.
+  - It adds "Ghosts here" to the area panel, with links that open the finding on the Ghosts screen.
+  - It plays a one-off outline pulse when you open an area from a finding's plan source.
+
+**TP3.3: Ghosts screen**
+- `GhostMap.tsx` is new; the Ghosts screen shows it under the summary line.
+  - Its sheet tabs show ghost counts.
+- `GhostsScreen` also has:
+  - the "Showing: <area> ✕" chip;
+  - a "Not tied to an area" line with a Show button;
+  - handling for the two new focus kinds, which clears the filter, opens the finding and scrolls to it.
+
+**Choices that go beyond the design text**
+- `compact` hides the zoom controls, so the map is fit-to-width only.
+- `markerAnchor(polygon, pageWidth, pageHeight)` takes the page size, because the design signature had no way to compute percentages.
+- I added `src/ui/plan/pdfUrl.ts` so the Plan and Ghosts screens share the PDF URL logic.
+- Clicking a marker on the Ghosts screen toggles the filter. Clicking an area polygon that has ghosts does the same.
+
+Marker colours, pulse and the 44 px hit area at 390 px and 1440 px still need your eyes. They belong with the TP3.9 manual check.

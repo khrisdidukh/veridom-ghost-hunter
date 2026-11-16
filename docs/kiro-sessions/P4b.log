@@ -1,0 +1,87 @@
+I'll start by reading the existing MCP modules and tests.
+[tool] Reading listing mcp, listing mcp, listing .kiro, package.json:1, evidence-rules.md:1
+[tool] status: Completed
+[tool] Reading tools.ts:1, schema.ts:1, framing.ts:1, projectProvider.ts:1, ghost-builder.json:1, tools.test.ts:1-80
+[tool] status: Completed
+[tool] Reading vite.config.ts:1, tsconfig.json:1, weather.ts:1, tasks.md:61
+[tool] Reading schema.test.ts:1-30, listing tests
+[tool] status: Completed
+[tool] status: Completed
+Writing the protocol test first, then the implementation.
+[tool] Creating protocol.test.ts
+[tool] status: Completed
+[tool] Creating version.ts
+[tool] Creating protocol.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Creating server.ts
+[tool] status: Completed
+[tool] Creating server.ts
+[tool] status: Completed
+[tool] Reading project-json-matches.test.ts:1-25
+[tool] status: Completed
+Now the agent test, then the config files.
+[tool] Creating ghostHunter.test.ts
+[tool] Creating mcp.json
+[tool] Creating ghost-hunter.json
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Now the docs (TP4.8).
+[tool] Editing README.md
+[tool] Editing README.md
+[tool] Editing README.md
+[tool] Creating structure.md
+[tool] Editing evidence-rules.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+The README on disk may differ from the snapshot I was given, so I'll check it.
+[tool] Reading README.md:1
+[tool] status: Completed
+README is correct and not duplicated. Now I'll tick the tasks.
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+I've written TP4.5 to TP4.8 and ticked their boxes in `tasks.md`. I can't run `tsc` or `vitest`, so none of it has been type-checked or tested yet. Please run both and send me the output. I stopped here because I can't confirm the green state myself.
+
+**TP4.5, protocol**
+- `tests/mcp/protocol.test.ts` was written first. It covers:
+  - `initialize` and version negotiation, `ping`, notifications and `tools/list`;
+  - the `tools/call` result shape and each error code from REQ-P13.5;
+  - id echo and the single-line output;
+  - P20 (any input line gets `null` or one well-formed response) and P21 (id echo, and notifications get no reply), at 1000 runs each.
+- `mcp/version.ts` and `mcp/protocol.ts` implement it. `createHandler(deps)` takes a line and returns a line or `null`, and it never throws.
+- A message with a bad `jsonrpc` value, a non-string `method`, a bad `id` type (including `id: null`), or a batch array gets `-32600` with `id: null`.
+- A well-formed message with no `id` is a notification and always gets `null`. I read P21 as covering valid notifications only, since a malformed message without an id has to get `-32600`.
+
+**TP4.6, server**
+- `mcp/server.ts` is 58 lines of wiring. It does these things:
+  - It exits with code 1 and one line on stderr if the project file is missing or unreadable.
+  - It decodes stdin with `StringDecoder` and the existing `LineSplitter`.
+  - It answers requests in arrival order.
+  - It ends with code 0 when stdin closes.
+- It has no unit test, as the task says.
+
+**TP4.7, agent and registration**
+- `tests/agents/ghostHunter.test.ts` checks:
+  - the agent's `tools` and `allowedTools`, with no write, shell or network tools and `get_weather_history` not auto-allowed;
+  - that the agent's `mcpServers` equals `.kiro/settings/mcp.json`;
+  - that the server and project files exist;
+  - the prompt rules from REQ-P14.2.
+- I wrote `.kiro/settings/mcp.json` and `.kiro/agents/ghost-hunter.json` to match.
+
+**TP4.8, docs**
+- The README on disk was still the old version: 30 photos, 189 tests, no MCP section. I updated it to 17 photos and 8 checks, the new features, the MCP usage and the `ghost-hunter` agent. I left the test count as `TBD` with a human TODO comment.
+- `structure.md` now lists `mcp/`, `report/` and `scripts/`. `evidence-rules.md` now says advice is author-written, with no prices or norm values.
+
+Two things the human run needs to check:
+- `server.ts` imports `@/…` through the alias in `vite.config.ts`. I expect `vite-node` to resolve it, but only a real run (the TP4.9 pipe test) will confirm it.
+- The tests assume `Sha256` has only a `hash(data)` method. If it has more members, `tsc` will flag the throwing-hash stub in `protocol.test.ts`.
