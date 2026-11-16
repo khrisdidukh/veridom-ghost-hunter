@@ -23,7 +23,7 @@ import { SettingsScreen } from "./settings/SettingsScreen";
 import { ReportProvider } from "./report/ReportContext";
 import { ChainWarningModal } from "./components/ChainWarningModal";
 import { LandingScreen } from "./LandingScreen";
-import { NAV_ITEMS } from "./layout/navItems";
+import { NAV_ITEMS, activeNavScreen } from "./layout/navItems";
 import { Icon } from "./layout/icons";
 import { GhostMark } from "./layout/GhostMark";
 
@@ -34,6 +34,7 @@ import { GhostMark } from "./layout/GhostMark";
 function NavRail() {
   const { screen, navigate } = useRouter();
   const { project } = useProject();
+  const active = activeNavScreen(screen, !!project);
   return (
     <nav className="nav" aria-label="Main">
       <div className="nav__brand">
@@ -47,8 +48,8 @@ function NavRail() {
         <button
           key={item.screen}
           type="button"
-          className={`nav-item${screen === item.screen ? " nav-item--active" : ""}`}
-          aria-current={screen === item.screen ? "page" : undefined}
+          className={`nav-item${active === item.screen ? " nav-item--active" : ""}`}
+          aria-current={active === item.screen ? "page" : undefined}
           onClick={() => navigate(item.screen)}
         >
           <Icon name={item.icon} />

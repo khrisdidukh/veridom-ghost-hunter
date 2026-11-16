@@ -1194,7 +1194,16 @@ input[type="radio"] {
 
   .finding-card__head {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+  }
+
+  .finding-card__head .severity-badge {
+    align-self: flex-start;
+  }
+
+  .finding-card__title {
+    align-self: stretch;
+    width: 100%;
   }
 
   .modal-backdrop {

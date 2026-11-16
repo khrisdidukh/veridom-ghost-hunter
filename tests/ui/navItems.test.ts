@@ -1,5 +1,15 @@
 import { describe, it, expect } from "vitest";
-import { NAV_ITEMS } from "@/ui/layout/navItems";
+import { NAV_ITEMS, activeNavScreen } from "@/ui/layout/navItems";
+
+describe("activeNavScreen", () => {
+  it("is the current screen once a project is loaded", () => {
+    expect(activeNavScreen("plan", true)).toBe("plan");
+  });
+
+  it("is null while the landing screen is shown (no project)", () => {
+    expect(activeNavScreen("diary", false)).toBeNull();
+  });
+});
 
 describe("NAV_ITEMS (REQ-P1.1, design §3)", () => {
   it("has the six screens in order", () => {

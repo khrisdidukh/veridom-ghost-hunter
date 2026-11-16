@@ -70,6 +70,9 @@ export function zoomLabel(zoom: number): string {
   return zoom === 1 ? "Fit" : `${Math.round(zoom * 100)} %`;
 }
 
+/** Text of the reset button; differs from the "Fit" zoom label. */
+export const FIT_BUTTON_LABEL = "Fit width";
+
 /**
  * Canvas pixel density for the PDF render: displayed size times the device
  * pixel ratio (capped at 2), rounded up to a multiple of 0.25 so that small

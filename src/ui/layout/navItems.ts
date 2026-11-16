@@ -36,3 +36,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: "sliders",
   },
 ];
+
+/**
+ * The nav item to mark as active. While no project is loaded the landing
+ * screen is shown, so no item is active.
+ */
+export function activeNavScreen(
+  screen: Screen,
+  hasProject: boolean,
+): Screen | null {
+  return hasProject ? screen : null;
+}

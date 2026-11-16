@@ -17,6 +17,7 @@ import { useCallback, useRef, useState, type CSSProperties } from "react";
 import type { PlanSheet } from "@/domain/types";
 import { PdfPage } from "./PdfPage";
 import {
+  FIT_BUTTON_LABEL,
   displayWidth,
   fitScale,
   renderScale,
@@ -125,7 +126,7 @@ export function PlanStage({
             onClick={() => setZoom(1)}
             disabled={zoom === 1}
           >
-            Fit
+            {FIT_BUTTON_LABEL}
           </button>
         </span>
         )}

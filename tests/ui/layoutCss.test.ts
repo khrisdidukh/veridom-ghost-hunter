@@ -74,6 +74,15 @@ describe("mobile layout (REQ-P1.1, P1.2, design §3)", () => {
     expect(rule?.body).toMatch(/flex-direction:\s*column/);
   });
 
+  it("gives the stacked finding title the full card width so it wraps", () => {
+    const head = mobileRule(".finding-card__head");
+    expect(head?.body).toMatch(/align-items:\s*stretch/);
+    const title = mobileRule(".finding-card__title");
+    expect(title, ".finding-card__title mobile rule").toBeDefined();
+    expect(title?.body).toMatch(/width:\s*100%/);
+    expect(title?.body).toMatch(/align-self:\s*stretch/);
+  });
+
   it("uses 220px only outside the mobile block", () => {
     expect(mobile).not.toMatch(/220px/);
     expect(desktopOnly).toMatch(/220px/);

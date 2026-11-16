@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import fc from "fast-check";
 import {
+  FIT_BUTTON_LABEL,
   ZOOM_STEPS,
   displayWidth,
   fitScale,
@@ -125,6 +126,11 @@ describe("P9 — zoom (REQ-P2.2)", () => {
 
   it("zoom steps are the four of REQ-P2.2", () => {
     expect([...ZOOM_STEPS]).toEqual([1, 1.5, 2, 3]);
+  });
+
+  it("names the reset button differently from the zoom label", () => {
+    expect(FIT_BUTTON_LABEL).toBe("Fit width");
+    expect(FIT_BUTTON_LABEL).not.toBe(zoomLabel(1));
   });
 
   it("labels Fit and percentages", () => {
