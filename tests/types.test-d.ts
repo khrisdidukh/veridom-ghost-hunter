@@ -1,11 +1,29 @@
 import { describe, it, expectTypeOf } from "vitest";
 import type {
+  Advice,
+  Check,
   Correction,
   DiaryEntry,
   Finding,
   SourceRef,
   Severity,
 } from "@/domain/types";
+
+describe("advice types (proof-and-polish §2)", () => {
+  it("Advice has plain-text now and later parts", () => {
+    expectTypeOf<Advice>().toEqualTypeOf<{ now: string; later: string }>();
+  });
+
+  it("Check.ifMissed and Finding.advice are optional Advice", () => {
+    expectTypeOf<Check["ifMissed"]>().toEqualTypeOf<Advice | undefined>();
+    expectTypeOf<Finding["advice"]>().toEqualTypeOf<Advice | undefined>();
+  });
+
+  it("generic whatToDoNow / whyCheaperNow stay required strings (D3)", () => {
+    expectTypeOf<Finding["whatToDoNow"]>().toEqualTypeOf<string>();
+    expectTypeOf<Finding["whyCheaperNow"]>().toEqualTypeOf<string>();
+  });
+});
 
 describe("type-level assertions", () => {
   it("Correction is assignable to DiaryEntry", () => {

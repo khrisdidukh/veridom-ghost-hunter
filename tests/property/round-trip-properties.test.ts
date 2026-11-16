@@ -441,3 +441,81 @@ describe("import flow on a broken chain (REQ-9.2 AC2)", () => {
     expect(await storage.loadProject()).not.toBeNull();
   });
 });
+
+
+describe("ifMissed and advice survive export/import (REQ-P6.1 AC4)", () => {
+  const ifMissed = {
+    now: "Ask the plumber for the signed pressure-test record.",
+    later: "A leak under finished tiles means opening the floor.",
+  };
+
+  async function projectWithAdvice(): Promise<Project> {
+    const base = await buildProject(
+      [
+        {
+          date: "2025-09-01",
+          author: "owner",
+          personnel: "",
+          workPerformed: "Screed poured",
+          deliveries: "",
+          problems: "",
+          note: "",
+          areaIds: ["area-0"],
+          photoIds: [],
+        },
+      ],
+      [],
+      [
+        {
+          checkId: "placeholder",
+          description: "Pressure test",
+          planAreaId: "area-0",
+          coveringWork: "Screed pour",
+          ifMissed,
+        },
+      ],
+    );
+    return {
+      ...base,
+      findings: [
+        {
+          findingId: "missing-evidence-before-coverup:check-0:area-0",
+          ruleId: "missing-evidence-before-coverup",
+          type: "missing-evidence-before-coverup",
+          severity: "covered",
+          title: "t",
+          description: "d",
+          sources: [{ kind: "check", checkId: "check-0" }],
+          whatToDoNow: "generic now",
+          whyCheaperNow: "generic why",
+          advice: { ...ifMissed },
+        },
+      ],
+    };
+  }
+
+  it("keeps Check.ifMissed and Finding.advice through JSON export/import", async () => {
+    const project = await projectWithAdvice();
+    const back = parseImport(serializeForExport(project, "2025-06-01T00:00:00.000Z"));
+    expect(back.checks[0]!.ifMissed).toEqual(ifMissed);
+    expect(back.findings[0]!.advice).toEqual(ifMissed);
+    expect(back).toEqual(project);
+  });
+
+  it("keeps them through the ZIP export/import flow", async () => {
+    const project = await projectWithAdvice();
+    const result = await exportProject(
+      project,
+      { getPhotoBlob: () => Promise.resolve(null) },
+      fakeSha256,
+      "2025-06-01T00:00:00.000Z",
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const storage = new InMemoryStorage();
+    await importProject(result.json, result.photosZip, storage, { hashFn: fakeSha256 });
+    const loaded = await storage.loadProject();
+    expect(loaded!.checks[0]!.ifMissed).toEqual(ifMissed);
+    expect(loaded!.findings[0]!.advice).toEqual(ifMissed);
+  });
+});

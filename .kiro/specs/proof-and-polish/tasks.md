@@ -19,11 +19,11 @@ Ordered plan for the `ghost-builder` agent (read and write files only; the human
 
 ## Phase P2 — Demo data and advice
 
-- [ ] **TP2.1** Types: `Advice`, `Check.ifMissed`, `Finding.advice` in `types.ts`; extend `tests/types.test-d.ts`. *(REQ-P6.1, §2)*
-- [ ] **TP2.2** Test first (decision D1): update `tests/engine/work-without-evidence.test.ts` (area without photo → no finding; no area → finding) and the rule's doc comment, then change `work-without-evidence.ts`. Update `evidence-rules.md` wording if needed. *(REQ-P5.3, D1)*
-- [ ] **TP2.3** Test first: `tests/engine/advice.test.ts` and property P12 in `tests/property/engine-properties.test.ts` (extend `fcProject()` with optional `ifMissed`). Then set `finding.advice` in `missing-evidence-before-coverup.ts`. *(REQ-P6.1, P6.3, §8.1, P12)*
-- [ ] **TP2.4** Test first: round-trip test for `ifMissed` and `advice` in `tests/property/round-trip-properties.test.ts`; fix `serialize.ts` only if it drops fields. *(REQ-P6.1 AC4)*
-- [ ] **TP2.5** Test first: `tests/ui/adviceView.test.ts`. Then `src/ui/ghosts/adviceView.ts` and the two labelled blocks in `GhostsScreen.tsx`. *(REQ-P6.2, P6.3, §8.2)*
+- [x] **TP2.1** Types: `Advice`, `Check.ifMissed`, `Finding.advice` in `types.ts`; extend `tests/types.test-d.ts`. *(REQ-P6.1, §2)*
+- [x] **TP2.2** Test first (decision D1): update `tests/engine/work-without-evidence.test.ts` (area without photo → no finding; no area → finding) and the rule's doc comment, then change `work-without-evidence.ts`. Update `evidence-rules.md` wording if needed. *(REQ-P5.3, D1)*
+- [x] **TP2.3** Test first: `tests/engine/advice.test.ts` and property P12 in `tests/property/engine-properties.test.ts` (extend `fcProject()` with optional `ifMissed`). Then set `finding.advice` in `missing-evidence-before-coverup.ts`. *(REQ-P6.1, P6.3, §8.1, P12)*
+- [x] **TP2.4** Test first: round-trip test for `ifMissed` and `advice` in `tests/property/round-trip-properties.test.ts`; fix `serialize.ts` only if it drops fields. *(REQ-P6.1 AC4)*
+- [x] **TP2.5** Test first: `tests/ui/adviceView.test.ts`. Then `src/ui/ghosts/adviceView.ts` and the two labelled blocks in `GhostsScreen.tsx`. *(REQ-P6.2, P6.3, §8.2)*
 - [ ] **TP2.6** Test first: rewrite `tests/demo/demo-ghosts.test.ts` (exactly the four findings and ids of §7.5, 20 entries, 17 photos, 8 checks, valid chain, bedroom check satisfied) and add `tests/demo/demoStory.test.ts` (keyword hygiene §7.4, each source file once, photo dates vs entry dates, every photo has an area, advice has no digit or currency, every check has `ifMissed`). *(REQ-P5.1–P5.4, P6.4, P6.5, §7)*
 - [ ] **TP2.7** Rewrite `src/demo/demoData.ts` (areas, `shortLabel`, 17 photos, 20 entries, 8 checks with `ifMissed` from §8.3) until TP2.6 passes. Add `src/demo/credits.ts` and a test that it covers all 17 source files. *(REQ-P5.1–P5.5, P6.4, P10.4 AC2)*
 - [ ] **TP2.8** Mirror in `scripts/generate-project.mjs` and `scripts/prepare-photos.mjs` (manifest from the §7.3 table, output names `pNN-*.jpg`); update `public/demo/CREDITS.md`. Test first: extend `project-json-matches.test.ts` to compare the manifest with the table and add the orphan-file test for `public/demo/photos/`. *(REQ-P5.5, §7.6)*

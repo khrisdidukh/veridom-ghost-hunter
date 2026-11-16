@@ -68,7 +68,17 @@ const fcCheck = fc.record({
       url: fc.option(fc.string({ maxLength: 50 })).map((u) => u ?? undefined),
     }),
   ),
-}).map((c) => ({ ...c, reference: c.reference ?? undefined }));
+  ifMissed: fc.option(
+    fc.record({
+      now: fc.string({ maxLength: 60 }),
+      later: fc.string({ maxLength: 60 }),
+    }),
+  ),
+}).map((c) => ({
+  ...c,
+  reference: c.reference ?? undefined,
+  ifMissed: c.ifMissed ?? undefined,
+}));
 
 const fcEntry = fc.record({
   entryId: fc.string({ minLength: 1, maxLength: 10 }),
@@ -315,3 +325,51 @@ function sourceSortKey(finding: Finding): string {
   }
   return "";
 }
+
+
+describe("P12 — advice does not change findings", () => {
+  it("ifMissed leaves ids, severities, sources and order unchanged; advice mirrors the check", { timeout: 60000 }, () => {
+    fc.assert(
+      fc.property(fcValidProject, (project) => {
+        const stripped: Project = {
+          ...project,
+          checks: project.checks.map(({ ifMissed: _i, ...rest }) => rest),
+        };
+        const withAdvice = runGhostHunt(project);
+        const without = runGhostHunt(stripped);
+
+        const core = (f: Finding) => ({
+          findingId: f.findingId,
+          severity: f.severity,
+          sources: f.sources,
+        });
+        if (
+          JSON.stringify(withAdvice.map(core)) !==
+          JSON.stringify(without.map(core))
+        ) {
+          return false;
+        }
+
+        const checkById = new Map(project.checks.map((c) => [c.checkId, c]));
+        for (let i = 0; i < withAdvice.length; i++) {
+          const f = withAdvice[i]!;
+          const checkSource = f.sources.find((s) => s.kind === "check");
+          const check =
+            checkSource && checkSource.kind === "check"
+              ? checkById.get(checkSource.checkId)
+              : undefined;
+          if (check?.ifMissed) {
+            if (JSON.stringify(f.advice) !== JSON.stringify(check.ifMissed)) {
+              return false;
+            }
+          } else if (f.advice !== undefined) {
+            return false;
+          }
+          if (without[i]!.advice !== undefined) return false;
+        }
+        return true;
+      }),
+      { numRuns: 1000 },
+    );
+  });
+});

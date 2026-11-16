@@ -80,6 +80,12 @@ export interface DiaryEntry {
 // `Correction` exists only as a documentation alias:
 export type Correction = DiaryEntry & { correctionOf: string };
 
+// ── Advice (written by a person, never generated) ────────
+export interface Advice {
+  now: string; // what to do now
+  later: string; // what it takes later if nothing is done
+}
+
 // ── Cover-up checklist ───────────────────────────────────
 export interface Check {
   checkId: string;
@@ -87,6 +93,7 @@ export interface Check {
   planAreaId: string; // target plan area
   coveringWork: string; // what work will hide it, e.g. "Screed pour"
   reference?: NormReference; // undefined ⇒ owner-defined check
+  ifMissed?: Advice; // author-written advice if the evidence is missing
 }
 
 // ── Findings ─────────────────────────────────────────────
@@ -108,6 +115,7 @@ export interface Finding {
   sources: SourceRef[]; // ≥ 1 item, every item exists in project
   whatToDoNow: string; // one sentence
   whyCheaperNow: string; // one sentence
+  advice?: Advice; // copy of Check.ifMissed; additive, generic texts stay filled
 }
 
 // ── Chain verification result ────────────────────────────

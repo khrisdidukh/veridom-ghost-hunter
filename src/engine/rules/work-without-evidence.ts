@@ -7,16 +7,16 @@ import type { GhostRule } from "../types";
  * Detects a diary entry that records work but has no photos and/or no linked
  * plan area.
  *
- * Algorithm:
+ * Algorithm (narrowed by decision D1 of proof-and-polish: a plan area locates
+ * the work, so a missing photo alone is no longer a finding):
  * 1. For each entry where workPerformed is non-empty:
  *    a. hasPhoto = photoIds.length > 0
  *    b. hasArea = areaIds.length > 0
- *    c. If !hasPhoto && !hasArea → finding: "work recorded with no photo and no plan area"
- *    d. If hasArea && !hasPhoto → finding: "work recorded with no photo"
- *    e. If !hasArea && hasPhoto → finding: "work recorded with no plan area"
- *    f. If hasPhoto && hasArea → no finding
- * 2. Skip entries that are corrections of another entry only if the correction
- *    itself has evidence. The original is superseded.
+ *    c. If hasArea → no finding
+ *    d. If !hasPhoto && !hasArea → finding: "work recorded with no photo and no plan area"
+ *    e. If hasPhoto && !hasArea → finding: "work recorded with no plan area"
+ * 2. Superseded entries (those corrected by a later entry) are skipped; the
+ *    correction is evaluated on its own merits.
  *
  * Edge cases:
  * - Entry with empty workPerformed → skip.
@@ -47,19 +47,17 @@ export const workWithoutEvidenceRule: GhostRule = {
       const hasPhoto = entry.photoIds.length > 0;
       const hasArea = entry.areaIds.length > 0;
 
-      if (hasPhoto && hasArea) continue;
+      // D1: an entry with a plan area is located; a missing photo alone is
+      // not a finding.
+      if (hasArea) continue;
 
       let title: string;
       let description: string;
 
-      if (!hasPhoto && !hasArea) {
+      if (!hasPhoto) {
         title = "Work recorded with no photo and no plan area";
         description = `Diary entry "${entry.entryId}" (dated ${entry.date}) records work — "${entry.workPerformed}" — but has neither a linked photo nor a plan area. There is no visual or spatial evidence for this work.`;
-      } else if (hasArea && !hasPhoto) {
-        title = "Work recorded with no photo";
-        description = `Diary entry "${entry.entryId}" (dated ${entry.date}) records work — "${entry.workPerformed}" — and links to a plan area but has no photo. Without a photo, the work cannot be visually verified.`;
       } else {
-        // !hasArea && hasPhoto
         title = "Work recorded with no plan area";
         description = `Diary entry "${entry.entryId}" (dated ${entry.date}) records work — "${entry.workPerformed}" — and has a photo but is not linked to any plan area. The work cannot be located on the plan.`;
       }

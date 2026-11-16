@@ -19,7 +19,7 @@ describe("work-without-evidence rule", () => {
     expect(f.sources).toContainEqual({ kind: "diary", entryId: entry.entryId });
   });
 
-  it("produces a finding when work has area but no photo", () => {
+  it("produces no finding when work has an area but no photo (D1)", () => {
     const entry = makeEntry({
       workPerformed: "Plumbing work",
       areaIds: ["area-1"],
@@ -27,9 +27,7 @@ describe("work-without-evidence rule", () => {
     });
     const project = makeProject({ entries: [entry] });
 
-    const findings = workWithoutEvidenceRule.run(project);
-    expect(findings).toHaveLength(1);
-    expect(findings[0]!.severity).toBe("info");
+    expect(workWithoutEvidenceRule.run(project)).toHaveLength(0);
   });
 
   it("produces a finding when work has photo but no area", () => {
@@ -91,7 +89,7 @@ describe("work-without-evidence rule", () => {
     expect(findings).toHaveLength(0);
   });
 
-  it("finds a finding for a correction that still lacks evidence", () => {
+  it("finds a finding for a correction that still lacks a plan area", () => {
     const original = makeEntry({
       entryId: "e1",
       workPerformed: "Plumbing work",
@@ -102,18 +100,30 @@ describe("work-without-evidence rule", () => {
       entryId: "e2",
       correctionOf: "e1",
       workPerformed: "Plumbing work (corrected)",
-      areaIds: ["area-1"],
+      areaIds: [],
       photoIds: [],
     });
     const project = makeProject({ entries: [original, correction] });
 
     const findings = workWithoutEvidenceRule.run(project);
-    // Correction still lacks photo → finding for correction.
-    // Original is superseded → no finding for original.
+    // Correction has no area and no photo → finding for the correction.
+    // Original is superseded → no finding for the original.
     expect(findings).toHaveLength(1);
     expect(findings[0]!.sources).toContainEqual({
       kind: "diary",
       entryId: "e2",
     });
+  });
+
+  it("reports the no-photo-and-no-area and photo-but-no-area wording", () => {
+    const both = makeEntry({ entryId: "e1", areaIds: [], photoIds: [] });
+    const photoOnly = makeEntry({ entryId: "e2", areaIds: [], photoIds: ["p1"] });
+    const findings = workWithoutEvidenceRule.run(
+      makeProject({ entries: [both, photoOnly] }),
+    );
+    expect(findings.map((f) => f.title)).toEqual([
+      "Work recorded with no photo and no plan area",
+      "Work recorded with no plan area",
+    ]);
   });
 });

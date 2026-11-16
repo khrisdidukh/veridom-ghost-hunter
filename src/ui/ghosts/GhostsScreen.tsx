@@ -29,6 +29,7 @@ import {
   severityLabel,
 } from "./findingView";
 import type { SourceDescriptor } from "./findingView";
+import { adviceBlocks } from "./adviceView";
 
 export function GhostsScreen() {
   const { project, rerunGhostHunt, findingsStale, markFindingsFresh } =
@@ -155,12 +156,11 @@ function FindingRow({
           )}
 
           <div className="finding-advice">
-            <p>
-              <strong>What to do now:</strong> {finding.whatToDoNow}
-            </p>
-            <p>
-              <strong>Why it is cheaper now:</strong> {finding.whyCheaperNow}
-            </p>
+            {adviceBlocks(finding).map((b) => (
+              <p key={b.heading}>
+                <strong>{b.heading}:</strong> {b.text}
+              </p>
+            ))}
           </div>
         </div>
       )}

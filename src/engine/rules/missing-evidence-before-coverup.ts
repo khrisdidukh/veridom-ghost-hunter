@@ -130,7 +130,7 @@ export const missingEvidenceBeforeCoverupRule: GhostRule = {
         ? ` (Norm: ${check.reference.document}, ${check.reference.edition})`
         : " (owner-defined check — no norm reference)";
 
-      findings.push({
+      const finding: Finding = {
         findingId: `missing-evidence-before-coverup:${check.checkId}:${check.planAreaId}`,
         ruleId: "missing-evidence-before-coverup",
         type: "missing-evidence-before-coverup",
@@ -151,7 +151,12 @@ export const missingEvidenceBeforeCoverupRule: GhostRule = {
           severity === "covered"
             ? "Fixing a hidden defect after cover-up requires demolition of the covering work, which is far more expensive."
             : "Documenting the check now is a quick inspection; after the cover-up it requires demolition to verify.",
-      });
+      };
+      // Author-written advice is additive (D3): the generic texts stay filled.
+      if (check.ifMissed) {
+        finding.advice = { now: check.ifMissed.now, later: check.ifMissed.later };
+      }
+      findings.push(finding);
     }
 
     return findings;
