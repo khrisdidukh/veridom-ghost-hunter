@@ -21,6 +21,7 @@ import type {
   Severity,
   SourceRef,
 } from "@/domain/types";
+import { affectedAreaId } from "./ghostMap";
 
 /** Human-readable label for a severity badge. */
 export function severityLabel(severity: Severity): string {
@@ -61,32 +62,9 @@ export function affectedAreaLabel(
   project: Project,
   finding: Finding,
 ): string | null {
-  for (const s of finding.sources) {
-    if (s.kind === "plan") {
-      const hit = findArea(project, s.areaId);
-      if (hit) return hit.area.label;
-    }
-  }
-  for (const s of finding.sources) {
-    if (s.kind === "check") {
-      const check = project.checks.find((c) => c.checkId === s.checkId);
-      if (check) {
-        const hit = findArea(project, check.planAreaId);
-        if (hit) return hit.area.label;
-      }
-    }
-  }
-  for (const s of finding.sources) {
-    if (s.kind === "diary") {
-      const entry = project.entries.find((e) => e.entryId === s.entryId);
-      const areaId = entry?.areaIds[0];
-      if (areaId) {
-        const hit = findArea(project, areaId);
-        if (hit) return hit.area.label;
-      }
-    }
-  }
-  return null;
+  const areaId = affectedAreaId(project, finding);
+  if (areaId === null) return null;
+  return findArea(project, areaId)?.area.label ?? null;
 }
 
 /** Where a clickable source descriptor points when activated. */

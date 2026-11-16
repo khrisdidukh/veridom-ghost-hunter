@@ -1,6 +1,10 @@
 /**
- * GhostsScreen (T8.1, T8.2, T8.3).
+ * GhostsScreen (T8.1, T8.2, T8.3, TP3.3).
  *
+ * - Starts with the summary line and the ghost map: the plan with one marker
+ *   per area that has findings. A marker filters the list to its area; a chip
+ *   clears the filter. Findings with no derivable area are listed under "Not
+ *   tied to an area" (REQ-P8).
  * - Lists findings in the deterministic order produced by `runGhostHunt`
  *   (severity, then rule, then source key — REQ-7.1 AC1). The engine already
  *   returns them sorted, so the UI renders `project.findings` as-is.
@@ -16,8 +20,8 @@
  *   screen was last viewed; a manual "Re-run ghost hunt" button is always
  *   available (REQ-7.4 AC2).
  */
-import { useEffect, useState } from "react";
-import type { Finding, SourceRef } from "@/domain/types";
+import { useEffect, useMemo, useState } from "react";
+import type { Finding, Project, SourceRef } from "@/domain/types";
 import { useProject } from "../ProjectContext";
 import { useRouter } from "../router";
 import type { Focus } from "../router";
@@ -25,16 +29,23 @@ import { PhotoThumb } from "../photos/PhotoThumb";
 import {
   affectedAreaLabel,
   describeSources,
+  findArea,
   severityClass,
   severityLabel,
 } from "./findingView";
 import type { SourceDescriptor } from "./findingView";
 import { adviceBlocks } from "./adviceView";
+import { GhostMap } from "./GhostMap";
+import { ghostsByArea, summarize, summaryLine } from "./ghostMap";
+import type { AreaGhosts } from "./ghostMap";
 
 export function GhostsScreen() {
   const { project, rerunGhostHunt, findingsStale, markFindingsFresh } =
     useProject();
+  const { focus, clearFocus } = useRouter();
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>(null);
+  const [scrollToId, setScrollToId] = useState<string | null>(null);
   const [photoModal, setPhotoModal] = useState<{
     photoId: string;
     fileName: string;
@@ -46,11 +57,53 @@ export function GhostsScreen() {
     if (findingsStale) markFindingsFresh();
   }, [findingsStale, markFindingsFresh]);
 
+  // Deep links: "ghost-area" filters to one area; "finding" opens one finding
+  // (REQ-P8.2). The focus is consumed once.
+  useEffect(() => {
+    if (focus?.kind === "ghost-area") {
+      setFilter({ kind: "area", areaId: focus.areaId });
+      clearFocus();
+    } else if (focus?.kind === "finding") {
+      setFilter(null);
+      setExpanded(focus.findingId);
+      setScrollToId(focus.findingId);
+      clearFocus();
+    }
+  }, [focus, clearFocus]);
+
+  // Bring a deep-linked finding into view once it is rendered.
+  useEffect(() => {
+    if (!scrollToId) return;
+    document
+      .getElementById(findingDomId(scrollToId))
+      ?.scrollIntoView?.({ block: "nearest" });
+    setScrollToId(null);
+  }, [scrollToId, filter, expanded]);
+
+  const findings = project?.findings ?? [];
+  const grouped = useMemo(
+    () =>
+      project
+        ? ghostsByArea(project, findings)
+        : { byArea: [], unassigned: [] as Finding[] },
+    [project, findings],
+  );
+
   if (!project) {
     return <p className="muted">No project loaded.</p>;
   }
 
-  const findings = project.findings;
+  const summary = summarize(findings);
+  const visible = visibleFindings(findings, grouped, filter);
+  const filterLabel = filterText(project, filter);
+  const selectedAreaId = filter?.kind === "area" ? filter.areaId : null;
+
+  const toggleArea = (areaId: string) =>
+    setFilter((cur) =>
+      cur?.kind === "area" && cur.areaId === areaId
+        ? null
+        : { kind: "area", areaId },
+    );
 
   return (
     <div>
@@ -74,14 +127,51 @@ export function GhostsScreen() {
         </div>
       )}
 
-      {findings.length === 0 ? (
-        <p className="muted">
-          No ghosts found. Every check with covering work has evidence, and no
-          plan deviations or contradictions were detected.
+      <p className="ghost-summary" role="status">
+        {summaryLine(summary)}
+      </p>
+
+      {findings.length > 0 && project.planSheets.length > 0 && (
+        <GhostMap
+          project={project}
+          ghosts={grouped.byArea}
+          selectedAreaId={selectedAreaId}
+          onMarker={toggleArea}
+        />
+      )}
+
+      {grouped.unassigned.length > 0 && (
+        <p className="row">
+          <span className="muted">
+            Not tied to an area: {grouped.unassigned.length}{" "}
+            {grouped.unassigned.length === 1 ? "ghost" : "ghosts"}.
+          </span>
+          <button
+            type="button"
+            className="chip btn btn--ghost"
+            onClick={() => setFilter({ kind: "unassigned" })}
+          >
+            Show
+          </button>
         </p>
-      ) : (
+      )}
+
+      {filterLabel && (
+        <div className="ghost-filter">
+          <button
+            type="button"
+            className="chip filter-chip"
+            onClick={() => setFilter(null)}
+            aria-label={`Showing: ${filterLabel}. Clear filter`}
+          >
+            Showing: {filterLabel} <span aria-hidden="true">✕</span>
+          </button>
+        </div>
+      )}
+
+      {visible.length > 0 && (
         <ul className="findings-list">
-          {findings.map((f) => (
+          {visible.map((f) => (
             <FindingRow
               key={f.findingId}
               finding={f}
@@ -108,6 +198,32 @@ export function GhostsScreen() {
   );
 }
 
+/** What the findings list is narrowed to. `null`: everything. */
+type Filter = { kind: "area"; areaId: string } | { kind: "unassigned" } | null;
+
+const findingDomId = (findingId: string) => `finding-${findingId}`;
+
+function visibleFindings(
+  findings: Finding[],
+  grouped: { byArea: AreaGhosts[]; unassigned: Finding[] },
+  filter: Filter,
+): Finding[] {
+  if (filter === null) return findings;
+  if (filter.kind === "unassigned") {
+    const ids = new Set(grouped.unassigned.map((f) => f.findingId));
+    return findings.filter((f) => ids.has(f.findingId));
+  }
+  const group = grouped.byArea.find((g) => g.areaId === filter.areaId);
+  const ids = new Set(group?.findingIds ?? []);
+  return findings.filter((f) => ids.has(f.findingId));
+}
+
+function filterText(project: Project, filter: Filter): string | null {
+  if (filter === null) return null;
+  if (filter.kind === "unassigned") return "Not tied to an area";
+  return findArea(project, filter.areaId)?.area.label ?? filter.areaId;
+}
+
 function FindingRow({
   finding,
   expanded,
@@ -123,7 +239,7 @@ function FindingRow({
   const area = project ? affectedAreaLabel(project, finding) : null;
 
   return (
-    <li className="finding-card">
+    <li className="finding-card" id={findingDomId(finding.findingId)}>
       <button
         type="button"
         className="finding-card__head"

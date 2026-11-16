@@ -15,27 +15,38 @@ import type { Area, PlanSheet } from "@/domain/types";
 import { useProject } from "../ProjectContext";
 import { useRouter } from "../router";
 import { PlanStage } from "./PlanStage";
+import { planPdfUrl } from "./pdfUrl";
 import { PhotoThumb } from "../photos/PhotoThumb";
 import { formatCaptureDate } from "../photos/photoMeta";
 import { linkedToArea } from "./planGeometry";
+import { ghostsByArea } from "../ghosts/ghostMap";
+import { severityClass, severityLabel } from "../ghosts/findingView";
 
 export function PlanScreen() {
   const { project } = useProject();
   const { focus, clearFocus } = useRouter();
   const [sheetIndex, setSheetIndex] = useState(0);
   const [selectedAreaId, setSelectedAreaId] = useState<string | null>(null);
+  const [pulseAreaId, setPulseAreaId] = useState<string | null>(null);
 
   const sheets: PlanSheet[] = project?.planSheets ?? [];
   const sheet = sheets[sheetIndex];
 
+  const ghosts = useMemo(
+    () => (project ? ghostsByArea(project, project.findings).byArea : []),
+    [project],
+  );
+
   // When a finding source deep-links to a plan area (T8.2), switch to the sheet
-  // that holds it and highlight the area, then consume the focus.
+  // that holds it, highlight the area and pulse its outline once, then consume
+  // the focus.
   useEffect(() => {
     if (focus?.kind !== "plan") return;
     const idx = sheets.findIndex((s) => s.sheetId === focus.sheetId);
     if (idx >= 0) {
       setSheetIndex(idx);
       setSelectedAreaId(focus.areaId);
+      setPulseAreaId(focus.areaId);
     }
     clearFocus();
   }, [focus, sheets, clearFocus]);
@@ -43,6 +54,12 @@ export function PlanScreen() {
   const selectSheet = useCallback((index: number) => {
     setSheetIndex(index);
     setSelectedAreaId(null);
+    setPulseAreaId(null);
+  }, []);
+
+  const selectArea = useCallback((areaId: string | null) => {
+    setSelectedAreaId(areaId);
+    setPulseAreaId(null);
   }, []);
 
   if (!project) return <p className="muted">No project loaded.</p>;
@@ -56,9 +73,7 @@ export function PlanScreen() {
   }
 
   // The PDF URL: demo sheets are served from /demo; otherwise the stored name.
-  const pdfUrl = project.meta.isDemo
-    ? `${import.meta.env.BASE_URL}${sheet.pdfFileName.replace(/^\/?(demo\/)?/, "demo/")}`
-    : sheet.pdfFileName;
+  const pdfUrl = planPdfUrl(project, sheet);
 
   return (
     <div>
@@ -86,7 +101,10 @@ export function PlanScreen() {
             sheet={sheet}
             pdfUrl={pdfUrl}
             selectedAreaId={selectedAreaId}
-            onSelectArea={setSelectedAreaId}
+            onSelectArea={selectArea}
+            ghosts={ghosts}
+            onMarker={selectArea}
+            pulseAreaId={pulseAreaId}
           />
           {sheet.areas.length === 0 && (
             <p className="muted">
@@ -99,7 +117,7 @@ export function PlanScreen() {
         {selectedAreaId && (
           <AreaPanel
             area={sheet.areas.find((a) => a.areaId === selectedAreaId) ?? null}
-            onClose={() => setSelectedAreaId(null)}
+            onClose={() => selectArea(null)}
           />
         )}
       </div>
@@ -115,6 +133,7 @@ function AreaPanel({
   onClose(): void;
 }) {
   const { project } = useProject();
+  const { navigate } = useRouter();
   const links = useMemo(
     () =>
       area && project
@@ -122,6 +141,14 @@ function AreaPanel({
         : { entries: [], photos: [] },
     [area, project],
   );
+  const areaFindings = useMemo(() => {
+    if (!area || !project) return [];
+    const group = ghostsByArea(project, project.findings).byArea.find(
+      (g) => g.areaId === area.areaId,
+    );
+    const ids = new Set(group?.findingIds ?? []);
+    return project.findings.filter((f) => ids.has(f.findingId));
+  }, [area, project]);
 
   if (!area) return null;
 
@@ -135,6 +162,30 @@ function AreaPanel({
       </div>
       {area.plannedWork && (
         <p className="muted">Planned: {area.plannedWork}</p>
+      )}
+
+      <h3>Ghosts here</h3>
+      {areaFindings.length === 0 ? (
+        <p className="muted">No ghosts found in this area.</p>
+      ) : (
+        <ul className="ghosts-here">
+          {areaFindings.map((f) => (
+            <li key={f.findingId}>
+              <span className={`badge severity-badge ${severityClass(f.severity)}`}>
+                {severityLabel(f.severity)}
+              </span>
+              <button
+                type="button"
+                className="source-link"
+                onClick={() =>
+                  navigate("ghosts", { kind: "finding", findingId: f.findingId })
+                }
+              >
+                {f.title}
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
 
       <h3>Diary entries</h3>

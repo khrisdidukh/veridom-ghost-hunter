@@ -26,7 +26,11 @@ export type Screen =
 export type Focus =
   | { kind: "diary"; entryId: string }
   | { kind: "plan"; sheetId: string; areaId: string }
-  | { kind: "photo"; photoId: string };
+  | { kind: "photo"; photoId: string }
+  /** Ghosts screen, filtered to the findings of one area. */
+  | { kind: "ghost-area"; areaId: string }
+  /** Ghosts screen, with one finding opened. */
+  | { kind: "finding"; findingId: string };
 
 export interface RouterValue {
   screen: Screen;

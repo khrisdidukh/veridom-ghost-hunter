@@ -561,6 +561,176 @@ input[type="radio"] {
   color: var(--c-text-dim);
 }
 
+/* ── Ghost map (REQ-P8) ─────────────────────────────────── */
+
+/* Plays once when a finding's plan source opens the plan (design §9). */
+.plan-area--pulse {
+  animation: area-pulse 1.2s ease-out 1;
+}
+
+@keyframes area-pulse {
+  0% {
+    stroke-width: 2px;
+  }
+  40% {
+    stroke: var(--c-ghost);
+    stroke-width: 6px;
+  }
+  100% {
+    stroke-width: 2px;
+  }
+}
+
+/* The button is the 44 px hit area; the disc is what is drawn. */
+.ghost-marker {
+  --marker: var(--c-info);
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--marker);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.ghost-marker--cover-up-soon {
+  --marker: var(--c-soon);
+}
+
+.ghost-marker--covered {
+  --marker: var(--c-covered);
+}
+
+.ghost-marker--info {
+  --marker: var(--c-info);
+}
+
+/* Dark disc so the marker reads on the white plan paper. */
+.ghost-marker__disc {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--c-bg);
+  border: 2px solid var(--marker);
+  animation: haunt 4.5s ease-in-out infinite;
+}
+
+.ghost-marker .ghost-mark {
+  color: var(--marker);
+}
+
+.ghost-marker__count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 var(--sp-1);
+  border-radius: 999px;
+  background: var(--marker);
+  color: var(--c-bg);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.ghost-marker--selected .ghost-marker__disc {
+  box-shadow: 0 0 0 3px var(--c-ghost-soft);
+}
+
+@keyframes haunt {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 4px 0 var(--marker);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 0 14px 2px var(--marker);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost-marker,
+  .ghost-marker *,
+  .plan-area--pulse {
+    animation: none;
+  }
+}
+
+/* Ghosts screen: summary line, map, area filter. */
+.ghost-summary {
+  font-size: var(--fs-2);
+  margin: 0 0 var(--sp-4);
+}
+
+.ghost-map {
+  margin-bottom: var(--sp-5);
+}
+
+.ghost-map__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+
+.ghost-filter {
+  margin-bottom: var(--sp-3);
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  background: var(--c-ghost-soft);
+  border: 1px solid var(--c-ghost);
+  border-radius: 999px;
+  color: var(--c-text);
+  font: inherit;
+  padding: 0 var(--sp-3);
+  cursor: pointer;
+}
+
+.plan-stage-wrap--compact .plan-viewport {
+  padding: var(--sp-2);
+}
+
+.ghost-list-title {
+  margin: var(--sp-5) 0 var(--sp-3);
+}
+
+.finding-card--target {
+  border-color: var(--c-ghost);
+}
+
+.ghosts-here {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.ghosts-here li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
 /* ── Photos / evidence ───────────────────────────────────── */
 .evidence-section {
   margin-bottom: var(--sp-6);

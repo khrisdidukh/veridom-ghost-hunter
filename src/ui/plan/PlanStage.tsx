@@ -7,7 +7,7 @@
  *     div.plan-stage  (width = fitted width x zoom, height from the page ratio)
  *       canvas        (PDF; CSS width 100%)
  *       svg.plan-overlay (viewBox in page units; areas and one label per area)
- *       div.plan-markers (ghost markers are added here in a later task)
+ *       div.plan-markers (ghost markers: HTML buttons positioned in %)
  *
  * The overlay is sized from the same numbers as the canvas, so it never waits
  * for the PDF to render. An unusable container width (0, for example in a
@@ -25,12 +25,23 @@ import {
 } from "./fit";
 import { areaLabelText, bboxOf, labelAnchor, labelFontSize, polygonToSvgPoints } from "./planGeometry";
 import { useElementWidth } from "./useElementWidth";
+import { GhostMarker } from "../ghosts/GhostMarker";
+import { markerAnchor } from "../ghosts/ghostMap";
+import type { AreaGhosts } from "../ghosts/ghostMap";
 
 export interface PlanStageProps {
   sheet: PlanSheet;
   pdfUrl: string;
   selectedAreaId: string | null;
   onSelectArea(areaId: string): void;
+  /** Findings per area; one marker is drawn for each area of this sheet. */
+  ghosts?: AreaGhosts[];
+  /** Called when a ghost marker is activated. */
+  onMarker?(areaId: string): void;
+  /** Plays the one-off outline pulse on this area (not under reduced motion). */
+  pulseAreaId?: string | null;
+  /** Fit only: no zoom controls. Used by the map on the Ghosts screen. */
+  compact?: boolean;
 }
 
 interface PageSize {
@@ -43,6 +54,10 @@ export function PlanStage({
   pdfUrl,
   selectedAreaId,
   onSelectArea,
+  ghosts = [],
+  onMarker,
+  pulseAreaId = null,
+  compact = false,
 }: PlanStageProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const measured = useElementWidth(viewportRef);
@@ -76,11 +91,12 @@ export function PlanStage({
   ) as unknown as CSSProperties;
 
   return (
-    <div className="plan-stage-wrap">
+    <div className={`plan-stage-wrap${compact ? " plan-stage-wrap--compact" : ""}`}>
       <div className="plan-toolbar row">
         <strong>
           {sheet.sheetNumber} — {sheet.title}
         </strong>
+        {!compact && (
         <span className="row">
           <button
             type="button"
@@ -112,6 +128,7 @@ export function PlanStage({
             Fit
           </button>
         </span>
+        )}
       </div>
 
       <div className="plan-viewport" ref={viewportRef}>
@@ -143,7 +160,9 @@ export function PlanStage({
                       <polygon
                         points={polygonToSvgPoints(area.polygon)}
                         fill={area.fillColour}
-                        className={`plan-area${selected ? " plan-area--selected" : ""}`}
+                        className={`plan-area${selected ? " plan-area--selected" : ""}${
+                          area.areaId === pulseAreaId ? " plan-area--pulse" : ""
+                        }`}
                         onClick={() => onSelectArea(area.areaId)}
                       />
                       <text
@@ -165,7 +184,32 @@ export function PlanStage({
                 })}
               </svg>
             )}
-            <div className="plan-markers" />
+            <div className="plan-markers">
+              {pageSize &&
+                ghosts
+                  .filter((g) => g.sheetId === sheet.sheetId)
+                  .map((g) => {
+                    const area = sheet.areas.find((a) => a.areaId === g.areaId);
+                    if (!area) return null;
+                    const { xPct, yPct } = markerAnchor(
+                      area.polygon,
+                      pageSize.width,
+                      pageSize.height,
+                    );
+                    return (
+                      <GhostMarker
+                        key={g.areaId}
+                        areaLabel={area.shortLabel?.trim() || area.label}
+                        count={g.count}
+                        worst={g.worst}
+                        xPct={xPct}
+                        yPct={yPct}
+                        selected={g.areaId === selectedAreaId}
+                        onActivate={() => onMarker?.(g.areaId)}
+                      />
+                    );
+                  })}
+            </div>
           </div>
         )}
       </div>
