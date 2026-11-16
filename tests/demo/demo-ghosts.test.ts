@@ -3,25 +3,25 @@ import { buildDemoProject } from "@/demo/demoData";
 import { runGhostHunt } from "@/engine/runGhostHunt";
 import { verifyChain } from "@/diary/verifyChain";
 import { webCryptoSha256 } from "@/diary/hash";
-import type { Finding, Project } from "@/domain/types";
+import type { Finding, Project, SourceRef } from "@/domain/types";
 
 /**
- * T11.4 — the bundled demo project must yield EXACTLY the four planted ghosts
- * (design §9.4, §9.6, REQ-10.1 AC3), with no accidental noise, and its hash
- * chain must verify.
+ * Demo ghosts (REQ-P5.4, design §7.5; first spec T11.4, REQ-10.1 AC3).
  *
- * The project is built in-memory from the authoritative data in
- * `src/demo/demoData.ts` (the same data the static `public/demo/project.json`
- * mirrors), so this test does not depend on the demo-asset scripts having run.
+ * The bundled demo project must yield EXACTLY four findings, with the ids,
+ * severities and sources of design §7.5, and its hash chain must verify.
  *
- * Ghosts:
- *   A — missing vapour-barrier evidence before drywall (missing-evidence, living)
- *   B — socket moved vs plan                            (plan-deviation, sockets)
- *   C — screed poured with no pressure-test evidence    (missing-evidence, bath)
- *   D — kitchen window photo date contradicts the diary (source-contradiction)
+ * The project is built in-memory from `src/demo/demoData.ts` (the same data
+ * `public/demo/project.json` mirrors), so this test does not depend on the demo
+ * asset scripts having run.
  *
- * If this test fails, adjust the demo data in src/demo/demoData.ts (and mirror
- * the change in scripts/generate-project.mjs) until exactly these four appear.
+ *   A — missing vapour-barrier evidence before drywall (living room, covered)
+ *   B — socket moved vs plan                            (sockets, info)
+ *   C — screed poured with no pressure-test evidence    (bathroom, covered)
+ *   D — kitchen window photo date contradicts the diary (info)
+ *
+ * If this fails, fix the demo data (and mirror it in scripts/generate-project.mjs),
+ * not the expectations.
  */
 
 let project: Project;
@@ -32,7 +32,9 @@ beforeAll(async () => {
   findings = runGhostHunt(project);
 });
 
-describe("Demo project — exactly four planted ghosts", () => {
+const byId = (id: string) => findings.find((f) => f.findingId === id);
+
+describe("Demo project facts", () => {
   it("has a valid hash chain", async () => {
     const v = await verifyChain(project.entries, webCryptoSha256);
     expect(v.tamperedEntries).toEqual([]);
@@ -40,22 +42,44 @@ describe("Demo project — exactly four planted ghosts", () => {
     expect(v.ok).toBe(true);
   });
 
-  it("is flagged as demo data with ~20 diary days", () => {
+  it("is demo data with 20 diary days, 17 photos and 8 checks", () => {
     expect(project.meta.isDemo).toBe(true);
-    expect(project.entries.length).toBeGreaterThanOrEqual(19);
-    expect(project.entries.length).toBeLessThanOrEqual(21);
+    expect(project.entries).toHaveLength(20);
+    expect(project.photos).toHaveLength(17);
+    expect(project.checks).toHaveLength(8);
   });
 
-  it("has a checklist of ≥6 checks with ≥2 norm refs and ≥1 owner-defined", () => {
-    expect(project.checks.length).toBeGreaterThanOrEqual(6);
-    const withRef = project.checks.filter((c) => c.reference);
-    const ownerDefined = project.checks.filter((c) => !c.reference);
-    expect(withRef.length).toBeGreaterThanOrEqual(2);
-    expect(ownerDefined.length).toBeGreaterThanOrEqual(1);
+  it("has seven areas on two sheets, including a bedroom", () => {
+    expect(project.planSheets.map((s) => s.sheetNumber)).toEqual(["A.01", "A.02"]);
+    const areaIds = project.planSheets.flatMap((s) => s.areas.map((a) => a.areaId));
+    expect(areaIds).toHaveLength(7);
+    expect(areaIds).toContain("area-bedroom");
   });
 
-  it("produces exactly four findings", () => {
-    expect(findings).toHaveLength(4);
+  it("has ≥2 checks with norm refs, ≥1 owner-defined, and every check has ifMissed", () => {
+    expect(project.checks.filter((c) => c.reference).length).toBeGreaterThanOrEqual(2);
+    expect(project.checks.filter((c) => !c.reference).length).toBeGreaterThanOrEqual(1);
+    for (const c of project.checks) {
+      expect(c.ifMissed?.now.trim().length ?? 0).toBeGreaterThan(0);
+      expect(c.ifMissed?.later.trim().length ?? 0).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("Demo project — exactly four planted ghosts", () => {
+  it("produces exactly the four findings of design §7.5", () => {
+    expect(findings.map((f) => f.findingId).sort()).toEqual(
+      [
+        "missing-evidence-before-coverup:check-pipework-pressure:area-bathroom",
+        "missing-evidence-before-coverup:check-vapour-barrier:area-living",
+        "plan-deviation:area-living-sockets:demo-entry-06",
+        "source-contradiction:date:demo-entry-11:demo-photo-06",
+      ].sort(),
+    );
+  });
+
+  it("orders them covered, covered, info, info", () => {
+    expect(findings.map((f) => f.severity)).toEqual(["covered", "covered", "info", "info"]);
   });
 
   it("every finding cites at least one existing source", () => {
@@ -90,59 +114,75 @@ describe("Demo project — exactly four planted ghosts", () => {
     }
   });
 
-  it("Ghost A — missing vapour-barrier evidence before drywall (living room)", () => {
-    const a = findings.find(
-      (f) =>
-        f.ruleId === "missing-evidence-before-coverup" &&
-        f.sources.some(
-          (s) => s.kind === "check" && s.checkId === "check-vapour-barrier",
-        ),
+  it("Ghost A — vapour barrier missing before drywall in the living room (covered)", () => {
+    const a = byId("missing-evidence-before-coverup:check-vapour-barrier:area-living");
+    expect(a?.severity).toBe("covered");
+    expect(a?.sources).toEqual<SourceRef[]>([
+      { kind: "check", checkId: "check-vapour-barrier" },
+      { kind: "plan", sheetId: "sheet-ground", areaId: "area-living" },
+      { kind: "diary", entryId: "demo-entry-13" },
+    ]);
+  });
+
+  it("Ghost B — socket moved vs plan (info)", () => {
+    const b = byId("plan-deviation:area-living-sockets:demo-entry-06");
+    expect(b?.severity).toBe("info");
+    expect(b?.sources).toEqual<SourceRef[]>([
+      { kind: "plan", sheetId: "sheet-electrical", areaId: "area-living-sockets" },
+      { kind: "diary", entryId: "demo-entry-06" },
+    ]);
+  });
+
+  it("Ghost C — screed over pipes with no pressure-test evidence (covered)", () => {
+    const c = byId("missing-evidence-before-coverup:check-pipework-pressure:area-bathroom");
+    expect(c?.severity).toBe("covered");
+    expect(c?.sources).toEqual<SourceRef[]>([
+      { kind: "check", checkId: "check-pipework-pressure" },
+      { kind: "plan", sheetId: "sheet-ground", areaId: "area-bathroom" },
+      { kind: "diary", entryId: "demo-entry-14" },
+    ]);
+  });
+
+  it("Ghost D — kitchen window photo dated three days before the entry (info)", () => {
+    const d = byId("source-contradiction:date:demo-entry-11:demo-photo-06");
+    expect(d?.severity).toBe("info");
+    expect(d?.sources).toEqual<SourceRef[]>([
+      { kind: "diary", entryId: "demo-entry-11" },
+      { kind: "photo", photoId: "demo-photo-06" },
+    ]);
+  });
+
+  it("ghosts A and C carry the author-written advice of their checks", () => {
+    const a = byId("missing-evidence-before-coverup:check-vapour-barrier:area-living");
+    const c = byId("missing-evidence-before-coverup:check-pipework-pressure:area-bathroom");
+    const adviceOf = (id: string) => project.checks.find((k) => k.checkId === id)?.ifMissed;
+    expect(a?.advice).toEqual(adviceOf("check-vapour-barrier"));
+    expect(c?.advice).toEqual(adviceOf("check-pipework-pressure"));
+    expect(c?.advice?.now).toMatch(/signed pressure-test record/);
+  });
+
+  it("has no work-without-evidence noise", () => {
+    expect(findings.filter((f) => f.ruleId === "work-without-evidence")).toHaveLength(0);
+  });
+});
+
+describe("Demo project — bedroom is the satisfied contrast (REQ-P5.2)", () => {
+  it("has a bedroom vapour-barrier check that produces no finding", () => {
+    const check = project.checks.find((c) => c.checkId === "check-vapour-barrier-bedroom");
+    expect(check?.planAreaId).toBe("area-bedroom");
+    expect(findings.some((f) => f.sources.some((s) => s.kind === "check" && s.checkId === check?.checkId))).toBe(false);
+  });
+
+  it("records the vapour barrier with two photos before the bedroom drywall", () => {
+    const barrier = project.entries.find(
+      (e) => e.areaIds.includes("area-bedroom") && /vapour/i.test(e.workPerformed),
     );
-    expect(a).toBeDefined();
-    expect(
-      a!.sources.some((s) => s.kind === "plan" && s.areaId === "area-living"),
-    ).toBe(true);
-  });
-
-  it("Ghost B — socket moved vs plan (living room sockets)", () => {
-    const b = findings.find((f) => f.ruleId === "plan-deviation");
-    expect(b).toBeDefined();
-    expect(
-      b!.sources.some(
-        (s) => s.kind === "plan" && s.areaId === "area-living-sockets",
-      ),
-    ).toBe(true);
-    expect(b!.sources.some((s) => s.kind === "diary")).toBe(true);
-  });
-
-  it("Ghost C — screed poured with no pressure-test evidence (bathroom)", () => {
-    const c = findings.find(
-      (f) =>
-        f.ruleId === "missing-evidence-before-coverup" &&
-        f.sources.some(
-          (s) => s.kind === "check" && s.checkId === "check-pipework-pressure",
-        ),
+    const drywall = project.entries.find(
+      (e) => e.areaIds.includes("area-bedroom") && /drywall/i.test(e.workPerformed),
     );
-    expect(c).toBeDefined();
-    expect(
-      c!.sources.some((s) => s.kind === "plan" && s.areaId === "area-bathroom"),
-    ).toBe(true);
-  });
-
-  it("Ghost D — kitchen window photo date contradicts the diary", () => {
-    const d = findings.find((f) => f.ruleId === "source-contradiction");
-    expect(d).toBeDefined();
-    expect(d!.type).toBe("source-contradiction");
-    expect(d!.sources.some((s) => s.kind === "photo")).toBe(true);
-    expect(d!.sources.some((s) => s.kind === "diary")).toBe(true);
-  });
-
-  it("produces no work-without-evidence noise and exactly the intended counts", () => {
-    const count = (ruleId: string) =>
-      findings.filter((f) => f.ruleId === ruleId).length;
-    expect(count("work-without-evidence")).toBe(0);
-    expect(count("missing-evidence-before-coverup")).toBe(2);
-    expect(count("plan-deviation")).toBe(1);
-    expect(count("source-contradiction")).toBe(1);
+    expect(barrier).toBeDefined();
+    expect(drywall).toBeDefined();
+    expect(barrier!.photoIds).toHaveLength(2);
+    expect(barrier!.date < drywall!.date).toBe(true);
   });
 });

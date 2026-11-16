@@ -10,7 +10,9 @@
  * DateTimeDigitized) to `capturedAt` using piexifjs 1.0.6, and writes the result
  * to public/demo/photos/<fileName>.
  *
- * Run `npm run demo:project` first so the manifest exists. The EXIF dates must
+ * The manifest has 17 rows (design §7.3): each Creative-Commons source file in
+ * photos-src is used once and written as `pNN-<subject>.jpg`. Run
+ * `npm run demo:project` first so the manifest exists. The EXIF dates must
  * match project.json's `capturedAt` so the demo's source-contradiction ghost
  * (and only that ghost) behaves as designed.
  *
@@ -18,7 +20,7 @@
  * demo we instead trust project.json's photo metadata directly. Stamping EXIF
  * here keeps the JPEGs self-consistent for anyone who re-imports them manually.
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import piexif from "piexifjs";
@@ -99,6 +101,17 @@ async function main() {
   console.log(
     `prepared ${manifest.length} demo photos in ${OUT_DIR} (${stamped} EXIF-stamped)`,
   );
+
+  // Files of an older demo (the 30-photo version) are not removed here. Report
+  // them; tests/demo/project-json-matches.test.ts fails while they exist.
+  const expected = new Set(manifest.map((m) => m.fileName));
+  const stale = (await readdir(OUT_DIR)).filter((f) => !f.startsWith(".") && !expected.has(f));
+  if (stale.length > 0) {
+    console.warn(
+      `${stale.length} file(s) in ${OUT_DIR} are not in the manifest. Remove them (git rm):\n  ` +
+        stale.join("\n  "),
+    );
+  }
 }
 
 main().catch((err) => {
