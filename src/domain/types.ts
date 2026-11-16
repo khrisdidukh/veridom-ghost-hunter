@@ -22,6 +22,7 @@ export interface Area {
   polygon: Point[]; // vertices in PDF page coordinates
   fillColour: string; // CSS colour, e.g. "#3b82f640"
   plannedWork?: string; // optional free-text description of planned work (design §4.1)
+  shortLabel?: string; // text drawn on the plan overlay, e.g. "Bathroom" (proof-and-polish §5)
 }
 
 export interface PlanSheet {

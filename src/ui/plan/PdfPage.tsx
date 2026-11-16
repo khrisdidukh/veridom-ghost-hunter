@@ -1,9 +1,14 @@
 /**
- * PdfPage (T6.1).
+ * PdfPage (T6.1, TP1.7).
  *
- * Renders a single page of a PDF to a canvas using `pdfjs-dist` at a given
- * zoom scale. Reports the rendered page's intrinsic (scale-1) dimensions via
- * `onViewport` so the SVG area overlay can be sized to match.
+ * Renders one page of a PDF into a canvas with `pdfjs-dist`. The canvas pixel
+ * density comes from `renderScale`; its CSS width is 100% of the parent, so
+ * the displayed size is set by the plan stage, not here. The page's intrinsic
+ * (scale 1) size is reported through `onViewport` as soon as the page is
+ * loaded, before the first render, so the overlay never waits for the canvas.
+ *
+ * The document loads when `url` changes. The page re-renders only when
+ * `renderScale` changes.
  *
  * pdfjs is imported lazily so the heavy library (and its worker) only loads on
  * the plan screen, not in the test/node environment.
@@ -15,93 +20,105 @@ export interface PdfPageProps {
   url: string;
   /** 1-based page number to render. */
   pageNumber?: number;
-  /** Zoom scale (1 = native size). */
-  scale: number;
+  /** Canvas pixels per PDF point (see `renderScale` in fit.ts). */
+  renderScale: number;
   /** Called with the page's intrinsic width/height at scale 1. */
   onViewport?(size: { width: number; height: number }): void;
-  /** Called when rendering fails, with a human-readable reason. */
+  /** Called when loading or rendering fails, with a human-readable reason. */
   onError?(reason: string): void;
+}
+
+/** The part of a pdfjs page this component uses. */
+interface LoadedPage {
+  getViewport(params: { scale: number }): { width: number; height: number };
+  render(params: {
+    canvasContext: CanvasRenderingContext2D;
+    viewport: { width: number; height: number };
+  }): { promise: Promise<unknown>; cancel(): void };
+}
+
+function reasonOf(err: unknown): string {
+  return String(err instanceof Error ? err.message : err);
 }
 
 export function PdfPage({
   url,
   pageNumber = 1,
-  scale,
+  renderScale,
   onViewport,
   onError,
 }: PdfPageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [failed, setFailed] = useState<string | null>(null);
+  const [page, setPage] = useState<LoadedPage | null>(null);
 
+  // Callbacks go through refs so a new function identity never re-renders.
+  const onViewportRef = useRef(onViewport);
+  const onErrorRef = useRef(onError);
+  onViewportRef.current = onViewport;
+  onErrorRef.current = onError;
+
+  // Load the document and page when the URL changes.
   useEffect(() => {
     let cancelled = false;
-    let cleanup: (() => void) | undefined;
+    let destroy: (() => void) | undefined;
+    setPage(null);
 
     (async () => {
       try {
         const pdfjs = await import("pdfjs-dist");
         // Wire the worker from the bundled module so Vite serves it.
-        const worker = await import(
-          "pdfjs-dist/build/pdf.worker.min.mjs?url"
-        );
+        const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
         pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
 
-        const loadingTask = pdfjs.getDocument(url);
-        const doc = await loadingTask.promise;
+        const doc = await pdfjs.getDocument(url).promise;
+        destroy = () => void doc.destroy();
         if (cancelled) {
-          void doc.destroy();
+          destroy();
           return;
         }
-        const page = await doc.getPage(pageNumber);
-        if (cancelled) {
-          void doc.destroy();
-          return;
-        }
-
-        const base = page.getViewport({ scale: 1 });
-        onViewport?.({ width: base.width, height: base.height });
-
-        const viewport = page.getViewport({ scale });
-        const canvas = canvasRef.current;
-        if (!canvas) {
-          void doc.destroy();
-          return;
-        }
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          void doc.destroy();
-          throw new Error("2D canvas context unavailable");
-        }
-        canvas.width = Math.ceil(viewport.width);
-        canvas.height = Math.ceil(viewport.height);
-
-        const task = page.render({ canvasContext: ctx, viewport });
-        await task.promise;
-        setFailed(null);
-        cleanup = () => {
-          task.cancel();
-          void doc.destroy();
-        };
-      } catch (err) {
+        const loaded = await doc.getPage(pageNumber);
         if (cancelled) return;
-        const reason = String(err instanceof Error ? err.message : err);
-        setFailed(reason);
-        onError?.(reason);
+
+        const base = loaded.getViewport({ scale: 1 });
+        onViewportRef.current?.({ width: base.width, height: base.height });
+        setPage(loaded as unknown as LoadedPage);
+      } catch (err) {
+        if (!cancelled) onErrorRef.current?.(reasonOf(err));
       }
     })();
 
     return () => {
       cancelled = true;
-      cleanup?.();
+      destroy?.();
     };
-  }, [url, pageNumber, scale, onViewport, onError]);
+  }, [url, pageNumber]);
 
-  if (failed) {
-    return (
-      <div className="plan-error-card">
-        Could not render this sheet: {failed}
-      </div>
-    );
-  }
+  // Draw the page whenever the loaded page or the render scale changes.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!page || !canvas) return;
+    let cancelled = false;
+    let task: { promise: Promise<unknown>; cancel(): void } | undefined;
+
+    (async () => {
+      try {
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("2D canvas context unavailable");
+        const viewport = page.getViewport({ scale: renderScale });
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        task = page.render({ canvasContext: ctx, viewport });
+        await task.promise;
+      } catch (err) {
+        if (!cancelled) onErrorRef.current?.(reasonOf(err));
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      task?.cancel();
+    };
+  }, [page, renderScale]);
+
   return <canvas ref={canvasRef} className="plan-canvas" />;
 }

@@ -14,27 +14,16 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Area, PlanSheet } from "@/domain/types";
 import { useProject } from "../ProjectContext";
 import { useRouter } from "../router";
-import { PdfPage } from "./PdfPage";
+import { PlanStage } from "./PlanStage";
 import { PhotoThumb } from "../photos/PhotoThumb";
 import { formatCaptureDate } from "../photos/photoMeta";
-import {
-  linkedToArea,
-  polygonCentroid,
-  polygonToSvgPoints,
-} from "./planGeometry";
-
-const MIN_SCALE = 0.5;
-const MAX_SCALE = 3;
-const SCALE_STEP = 0.25;
+import { linkedToArea } from "./planGeometry";
 
 export function PlanScreen() {
   const { project } = useProject();
   const { focus, clearFocus } = useRouter();
   const [sheetIndex, setSheetIndex] = useState(0);
-  const [scale, setScale] = useState(1);
   const [selectedAreaId, setSelectedAreaId] = useState<string | null>(null);
-  const [viewport, setViewport] = useState<{ width: number; height: number } | null>(null);
-  const [renderError, setRenderError] = useState<string | null>(null);
 
   const sheets: PlanSheet[] = project?.planSheets ?? [];
   const sheet = sheets[sheetIndex];
@@ -47,22 +36,13 @@ export function PlanScreen() {
     if (idx >= 0) {
       setSheetIndex(idx);
       setSelectedAreaId(focus.areaId);
-      setRenderError(null);
     }
     clearFocus();
   }, [focus, sheets, clearFocus]);
 
-  const onViewport = useCallback(
-    (size: { width: number; height: number }) => setViewport(size),
-    [],
-  );
-  const onError = useCallback((reason: string) => setRenderError(reason), []);
-
   const selectSheet = useCallback((index: number) => {
     setSheetIndex(index);
     setSelectedAreaId(null);
-    setViewport(null);
-    setRenderError(null);
   }, []);
 
   if (!project) return <p className="muted">No project loaded.</p>;
@@ -97,57 +77,17 @@ export function PlanScreen() {
         ))}
       </div>
 
-      <div className="plan-toolbar row">
-        <strong>
-          {sheet.sheetNumber} — {sheet.title}
-        </strong>
-        <span className="row">
-          <button
-            type="button"
-            className="btn btn--ghost"
-            onClick={() => setScale((s) => Math.max(MIN_SCALE, s - SCALE_STEP))}
-            disabled={scale <= MIN_SCALE}
-          >
-            −
-          </button>
-          <span className="muted">{Math.round(scale * 100)}%</span>
-          <button
-            type="button"
-            className="btn btn--ghost"
-            onClick={() => setScale((s) => Math.min(MAX_SCALE, s + SCALE_STEP))}
-            disabled={scale >= MAX_SCALE}
-          >
-            +
-          </button>
-        </span>
-      </div>
-
-      <div className="plan-layout">
-        <div className="plan-viewport">
-          {renderError ? (
-            <div className="plan-error-card">
-              Could not render sheet {sheet.sheetNumber}: {renderError}
-            </div>
-          ) : (
-            <div className="plan-stage">
-              <PdfPage
-                key={sheet.sheetId}
-                url={pdfUrl}
-                scale={scale}
-                onViewport={onViewport}
-                onError={onError}
-              />
-              {viewport && (
-                <AreaOverlay
-                  areas={sheet.areas}
-                  viewport={viewport}
-                  scale={scale}
-                  selectedAreaId={selectedAreaId}
-                  onSelect={setSelectedAreaId}
-                />
-              )}
-            </div>
-          )}
+      <div
+        className={`plan-layout${selectedAreaId ? " plan-layout--with-panel" : ""}`}
+      >
+        <div className="plan-main">
+          <PlanStage
+            key={sheet.sheetId}
+            sheet={sheet}
+            pdfUrl={pdfUrl}
+            selectedAreaId={selectedAreaId}
+            onSelectArea={setSelectedAreaId}
+          />
           {sheet.areas.length === 0 && (
             <p className="muted">
               No areas are defined for this sheet. Areas can be defined in the
@@ -164,55 +104,6 @@ export function PlanScreen() {
         )}
       </div>
     </div>
-  );
-}
-
-function AreaOverlay({
-  areas,
-  viewport,
-  scale,
-  selectedAreaId,
-  onSelect,
-}: {
-  areas: Area[];
-  viewport: { width: number; height: number };
-  scale: number;
-  selectedAreaId: string | null;
-  onSelect(areaId: string): void;
-}) {
-  return (
-    <svg
-      className="plan-overlay"
-      width={viewport.width * scale}
-      height={viewport.height * scale}
-      viewBox={`0 0 ${viewport.width} ${viewport.height}`}
-      preserveAspectRatio="none"
-    >
-      {areas.map((area) => {
-        const centroid = polygonCentroid(area.polygon);
-        const selected = area.areaId === selectedAreaId;
-        return (
-          <g key={area.areaId}>
-            <polygon
-              points={polygonToSvgPoints(area.polygon)}
-              fill={area.fillColour}
-              stroke={selected ? "#e6edf3" : "#7c9cbf"}
-              strokeWidth={selected ? 2 : 1}
-              className="plan-area"
-              onClick={() => onSelect(area.areaId)}
-            />
-            <text
-              x={centroid.x}
-              y={centroid.y}
-              className="plan-area-label"
-              textAnchor="middle"
-            >
-              {area.label}
-            </text>
-          </g>
-        );
-      })}
-    </svg>
   );
 }
 
