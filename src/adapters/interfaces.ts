@@ -65,3 +65,9 @@ export interface SpeechAdapter {
   /** Stop recognition. */
   stop(): void;
 }
+
+/** Copies text to the system clipboard (REQ-P9.4). */
+export interface Clipboard {
+  /** Resolves `true` if the text was copied, `false` if copying is unavailable or failed. */
+  copy(text: string): Promise<boolean>;
+}

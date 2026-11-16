@@ -8,6 +8,7 @@
 import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
 import type {
+  Clipboard,
   ExifAdapter,
   SpeechAdapter,
   Storage,
@@ -17,6 +18,7 @@ import { IndexedDbStorage } from "@/adapters/storage";
 import { exifAdapter } from "@/adapters/exif";
 import { weatherAdapter } from "@/adapters/weather";
 import { speechAdapter } from "@/adapters/speech";
+import { clipboardAdapter } from "@/adapters/clipboard";
 
 /** The full set of adapters the UI depends on. */
 export interface Adapters {
@@ -24,6 +26,7 @@ export interface Adapters {
   exif: ExifAdapter;
   weather: WeatherAdapter;
   speech: SpeechAdapter;
+  clipboard: Clipboard;
 }
 
 /** The production adapter bundle wired to real browser APIs. */
@@ -32,6 +35,7 @@ export const productionAdapters: Adapters = {
   exif: exifAdapter,
   weather: weatherAdapter,
   speech: speechAdapter,
+  clipboard: clipboardAdapter,
 };
 
 const AdapterContext = createContext<Adapters | null>(null);

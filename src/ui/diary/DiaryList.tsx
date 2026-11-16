@@ -8,9 +8,11 @@
  */
 import { useMemo } from "react";
 import type { ChainVerification, DiaryEntry } from "@/domain/types";
+import { chainMarks } from "@/diary/chainMarks";
 import {
   AuthorBadge,
   BrokenBadge,
+  ChainMarkBadge,
   CorrectionBadge,
   SupersededBadge,
   TamperedBadge,
@@ -47,6 +49,11 @@ export function DiaryList({
     [verification],
   );
 
+  const marks = useMemo(
+    () => (verification ? chainMarks(entries, verification) : null),
+    [entries, verification],
+  );
+
   // Newest first. Entries are stored createdAt-ascending; reverse a copy.
   const ordered = useMemo(() => [...entries].reverse(), [entries]);
 
@@ -78,6 +85,9 @@ export function DiaryList({
                   <CorrectionBadge originalId={entry.correctionOf} />
                 )}
                 {supersededIds.has(entry.entryId) && <SupersededBadge />}
+                {marks?.get(entry.entryId) && (
+                  <ChainMarkBadge mark={marks.get(entry.entryId)!} />
+                )}
                 {tamperedIds.has(entry.entryId) && <TamperedBadge />}
                 {brokenIds.has(entry.entryId) && <BrokenBadge />}
               </span>

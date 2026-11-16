@@ -12,6 +12,7 @@ import { useProject } from "../ProjectContext";
 import { useRouter } from "../router";
 import { DiaryList } from "./DiaryList";
 import { DiaryEntryForm } from "./DiaryEntryForm";
+import { HashRow } from "./HashRow";
 import { formatWeather } from "./formatWeather";
 import { PhotoThumb } from "../photos/PhotoThumb";
 import { formatCaptureDate } from "../photos/photoMeta";
@@ -150,6 +151,8 @@ function EntryDetail({
       {entry.weather && (
         <p className="weather-line">{formatWeather(entry.weather)}</p>
       )}
+      <HashRow label="Entry hash" hash={entry.hash} />
+      <HashRow label="Previous hash" hash={entry.previousHash} />
       {linkedPhotos.length > 0 && (
         <div className="field">
           <label>Photos</label>

@@ -31,6 +31,7 @@ import {
   affectedEntryIds,
   chainStatusLabel,
 } from "../components/verificationView";
+import { TamperPanel } from "./TamperPanel";
 
 /** Trigger a browser download of `data` (string or bytes) as `fileName`. */
 function download(data: string | Uint8Array, fileName: string, mime: string) {
@@ -203,6 +204,8 @@ export function SettingsScreen() {
           {busy === "verify" ? "Verifying…" : "Verify now"}
         </button>
       </section>
+
+      <TamperPanel />
 
       <section className="evidence-section">
         <h2>Export project</h2>

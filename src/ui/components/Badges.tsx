@@ -26,3 +26,19 @@ export function TamperedBadge() {
 export function BrokenBadge() {
   return <span className="badge badge--broken">broken link</span>;
 }
+
+/** Chain mark (REQ-P9.3): a text label, not only a colour. */
+export function ChainMarkBadge({ mark }: { mark: "sealed" | "broken" }) {
+  return mark === "sealed" ? (
+    <span className="badge badge--sealed" title="Hash and link verify">
+      Sealed
+    </span>
+  ) : (
+    <span
+      className="badge badge--chain-broken"
+      title="Hash or link does not verify"
+    >
+      Broken
+    </span>
+  );
+}

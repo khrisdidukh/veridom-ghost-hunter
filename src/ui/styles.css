@@ -1215,3 +1215,40 @@ input[type="radio"] {
     display: none;
   }
 }
+
+/* Chain marks, hashes and tamper test (REQ-P9) */
+.badge--sealed {
+  color: var(--c-ghost);
+  border-color: var(--c-ghost);
+}
+
+.badge--chain-broken {
+  color: var(--c-soon);
+  border-color: var(--c-soon);
+}
+
+.hash-row__value,
+.hash-row__selectable {
+  overflow-wrap: anywhere;
+}
+
+.hash-row__selectable {
+  user-select: all;
+}
+
+.hash-row__full {
+  display: block;
+  margin-top: var(--sp-2);
+}
+
+.tamper-findings {
+  display: grid;
+  gap: var(--sp-2);
+  padding-left: var(--sp-5);
+}
+
+.tamper-result {
+  display: grid;
+  gap: var(--sp-3);
+  overflow-wrap: anywhere;
+}
