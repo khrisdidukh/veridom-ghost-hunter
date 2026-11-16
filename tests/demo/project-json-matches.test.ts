@@ -24,7 +24,7 @@ const DEMO_DIR = resolve(__dirname, "../../public/demo");
 const PROJECT_JSON = resolve(DEMO_DIR, "project.json");
 const MANIFEST_JSON = resolve(DEMO_DIR, "photo-manifest.json");
 const PHOTOS_DIR = resolve(DEMO_DIR, "photos");
-const SRC_DIR = resolve(DEMO_DIR, "photos-src");
+const SRC_DIR = resolve(__dirname, "../../demo-src/photos-src");
 
 async function readJson<T>(path: string): Promise<T | null> {
   try {

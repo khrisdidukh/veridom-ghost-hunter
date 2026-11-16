@@ -1,6 +1,6 @@
 # Demo photo credits
 
-All demo photos are real photos from Wikimedia Commons, used under their Creative Commons licences. They are sample data for the demo project, not photos of a real Veridom customer's site. Resized to 1600 px width.
+All demo photos are real photos from Wikimedia Commons, used under their Creative Commons licences. They are sample data for the demo project, not photos of a real Veridom customer's site. The originals live in `demo-src/photos-src/` (not deployed). The published copies are scaled so the long edge is at most 1600 px (JPEG quality 82).
 
 The demo uses 17 photos, one per source file. "Used as" gives the demo photo id and the output file in `public/demo/photos/` (see `photo-manifest.json`). `src/demo/credits.ts` carries the same list for the evidence report.
 

@@ -73,7 +73,7 @@ export const DEMO_PLAN_SHEETS: PlanSheet[] = [
 ];
 
 // ── Photos (design §7.3) ────────────────────────────────────────────────────
-// Seventeen photos, one per Creative Commons source file in public/demo/photos-src,
+// Seventeen photos, one per Creative Commons source file in demo-src/photos-src,
 // each used once. `src` is the source file; `fileName` the output name written by
 // scripts/prepare-photos.mjs. Capture time is always T10:30:00.000Z.
 //

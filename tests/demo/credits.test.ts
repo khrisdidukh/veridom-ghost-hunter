@@ -6,7 +6,7 @@ import { DEMO_CREDITS, DEMO_CREDITS_NOTE } from "@/demo/credits";
 import { DEMO_PHOTO_SPECS } from "@/demo/demoData";
 
 /** REQ-P10.4 AC2: the credits cover every photo of the demo. */
-const SRC_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../../public/demo/photos-src");
+const SRC_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../../demo-src/photos-src");
 
 describe("Demo credits", () => {
   it("has 17 rows with author, licence and a Commons link", () => {
@@ -24,7 +24,7 @@ describe("Demo credits", () => {
     expect([...credited].sort()).toEqual(DEMO_PHOTO_SPECS.map((s) => s.src).sort());
   });
 
-  it("covers every file in public/demo/photos-src", () => {
+  it("covers every file in demo-src/photos-src", () => {
     const onDisk = readdirSync(SRC_DIR).filter((f) => f.toLowerCase().endsWith(".jpg")).sort();
     expect(DEMO_CREDITS.map((c) => c.fileName).sort()).toEqual(onDisk);
   });

@@ -6,12 +6,17 @@
  *
  * Reads scripts/../public/demo/photo-manifest.json (written by
  * generate-project.mjs): a list of { src, fileName, capturedAt }. For each
- * entry it loads public/demo/photos-src/<src>, sets EXIF DateTimeOriginal (and
- * DateTimeDigitized) to `capturedAt` using piexifjs 1.0.6, and writes the result
- * to public/demo/photos/<fileName>.
+ * entry it loads demo-src/photos-src/<src> (repo root, outside public/ so the
+ * originals are not deployed), applies the EXIF orientation, downscales so the
+ * long edge is at most 1600 px (JPEG quality 82, sharp 0.33.5), sets EXIF
+ * DateTimeOriginal (and DateTimeDigitized) to `capturedAt` using piexifjs 1.0.6,
+ * and writes the result to public/demo/photos/<fileName>.
+ *
+ * sharp drops the source EXIF, so the rotation is baked into the pixels and no
+ * Orientation tag is left to be applied twice.
  *
  * The manifest has 17 rows (design §7.3): each Creative-Commons source file in
- * photos-src is used once and written as `pNN-<subject>.jpg`. Run
+ * demo-src/photos-src is used once and written as `pNN-<subject>.jpg`. Run
  * `npm run demo:project` first so the manifest exists. The EXIF dates must
  * match project.json's `capturedAt` so the demo's source-contradiction ghost
  * (and only that ghost) behaves as designed.
@@ -24,10 +29,14 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import piexif from "piexifjs";
+import sharp from "sharp";
+
+const MAX_EDGE = 1600;
+const JPEG_QUALITY = 82;
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DEMO = resolve(__dirname, "../public/demo");
-const SRC_DIR = resolve(PUBLIC_DEMO, "photos-src");
+const SRC_DIR = resolve(__dirname, "../demo-src/photos-src");
 const OUT_DIR = resolve(PUBLIC_DEMO, "photos");
 const MANIFEST = resolve(PUBLIC_DEMO, "photo-manifest.json");
 
@@ -84,7 +93,14 @@ async function main() {
   for (const { src, fileName, capturedAt } of manifest) {
     const srcPath = resolve(SRC_DIR, src);
     const outPath = resolve(OUT_DIR, fileName);
-    const buf = await readFile(srcPath);
+    const original = await readFile(srcPath);
+
+    // rotate() with no argument applies the EXIF orientation to the pixels.
+    const buf = await sharp(original)
+      .rotate()
+      .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: "inside", withoutEnlargement: true })
+      .jpeg({ quality: JPEG_QUALITY })
+      .toBuffer();
 
     let out = buf;
     if (capturedAt) {

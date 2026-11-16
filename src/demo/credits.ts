@@ -1,12 +1,12 @@
 /**
  * Credits of the demo photos (REQ-P10.4).
  *
- * One row per Creative Commons source file in `public/demo/photos-src`, mirrored
+ * One row per Creative Commons source file in `demo-src/photos-src`, mirrored
  * from `public/demo/CREDITS.md`. The evidence report prints this list for the
  * demo project. The photos are sample data, not photos of a real site.
  */
 export interface PhotoCredit {
-  /** File name in public/demo/photos-src. */
+  /** File name in demo-src/photos-src. */
   fileName: string;
   author: string;
   licence: string;
