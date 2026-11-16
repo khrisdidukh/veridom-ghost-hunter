@@ -13,7 +13,7 @@ Built for **Kiroween 2026** (Frankenstein category) with **Kiro**, as a new modu
 ## What it does
 
 - **Bautagebuch.** Daily entries: who was on site, what was done, deliveries, problems, photos, weather (Open-Meteo archive). You can dictate entries (Web Speech, `de-AT`). Each entry is hash-chained to the previous one (SHA-256 over a canonical serialisation). Entries are never edited: a correction is a new entry that points to the old one, so the history stays visible.
-- **Plan.** The PDF plan sheets, with plan areas drawn on top.
+- **Plan.** The PDF plan sheets, fitted to the screen width, with plan areas drawn on top (one label per area) and zoom steps on top of the fit. On a phone the navigation is a bottom tab bar and every screen is one column.
 - **Photos.** EXIF date and GPS are read in the browser, and each photo is linked to plan areas.
 - **Ghost hunt.** Four deterministic rules:
   - *plan deviation*: the diary records work that differs from the plan;
@@ -21,10 +21,15 @@ Built for **Kiroween 2026** (Frankenstein category) with **Kiro**, as a new modu
   - *source contradiction*: the photo date does not match the diary date;
   - *work without evidence*: no photo and no plan area.
 
-  Findings are sorted by severity (already covered, cover-up soon, info). Every source in a finding opens the plan, the diary entry or the photo.
+  Findings are sorted by severity (already covered, cover-up soon, info). Every source in a finding opens the plan, the diary entry or the photo. "Work without evidence" is reported when an entry has no photo and no plan area, or a photo but no plan area. An entry with a plan area and no photo is not a finding.
+- **Ghost map.** One ghost marker per area that has findings, with a count and the worst severity, on the Plan screen and above the findings list. The Ghosts screen starts with a one-line summary.
+- **Advice per check.** A check can carry author-written `ifMissed` advice ("What to do now", "What it takes later"). The app shows it as written and never generates advice, prices or norm values. Checks without it fall back to the generic texts.
 - **Checklist.** Checks per plan area. Where a building norm applies, the app names the document, edition, issuer and the date it was reviewed. It never quotes values from paywalled norms.
+- **Tamper test.** Settings → "Try to rewrite history" changes one word of an old entry in an in-memory copy, verifies the copy and shows which entry fails and why. The stored project is never touched. Every diary entry carries a Sealed or Broken mark and its shortened hashes.
+- **Evidence report.** "Evidence report (PDF)" builds an A4 document with the chain status, the findings with sources and advice, and the diary table with photo thumbnails. Save it as PDF from the browser print dialog.
 - **Export / import.** JSON plus a ZIP of photos. The chain is verified before export and again on import.
-- **Demo project.** A fictional flat renovation in Klosterneuburg with 2 plan sheets, 20 diary days, 30 photos and exactly four planted ghosts.
+- **Demo project.** A fictional flat renovation in Klosterneuburg with 2 plan sheets, 20 diary days, 17 photos, 8 checks and exactly four planted ghosts.
+- **Agent access (MCP).** A read-only MCP server and a `ghost-hunter` Kiro agent let an AI agent read the evidence and explain it, with ids. See [Ask the evidence](#ask-the-evidence-mcp-server-and-ghost-hunter-agent).
 
 Everything runs in the browser and data stays in IndexedDB. There is no backend and no account.
 
@@ -50,17 +55,57 @@ The whole app was built spec-first in Kiro. See [`.kiro/`](.kiro/).
   - corrections never alter the original;
   - export → import round-trips the data intact.
 
-Result: 189 tests in 28 files, all green; `tsc --strict` clean; static production build.
+- **Second spec** ([`.kiro/specs/proof-and-polish`](.kiro/specs/proof-and-polish)): a Playwright audit of the first build found layout bugs, a demo whose photos did not match its story and generic advice. The spec fixes those, makes the proof visible (ghost map, tamper test, evidence report, landing screen) and adds the read-only MCP server and the `ghost-hunter` agent. Property tests P8–P24 extend the first list.
+
+Result: <!-- TODO(human): fill in from the final `npx vitest run` --> TBD tests, all green; `tsc --strict` clean; static production build.
 
 ## Run it
 
 ```bash
 npm install
 npm run dev          # http://localhost:5173 → "Load demo project"
-npx vitest run       # 189 tests
+npx vitest run       # all tests
 npm run build        # static dist/
 npm run demo:build   # regenerate demo plans, project.json and EXIF-stamped photos
+npm run mcp          # MCP server over stdio on the demo project
 ```
+
+## Ask the evidence: MCP server and ghost-hunter agent
+
+`mcp/server.ts` is a read-only [MCP](https://modelcontextprotocol.io) server named `veridom-evidence`. It speaks JSON-RPC 2.0 over stdio (one message per line), uses no SDK, and reuses the same pure modules as the app. It writes no file and changes nothing. Only `get_weather_history` uses the network (Open-Meteo).
+
+| Tool | Returns |
+|------|---------|
+| `project_summary` | counts, diary date range, chain status, last hash |
+| `verify_chain` | the result of the hash-chain verification |
+| `run_ghost_hunt` | findings with labelled source ids and advice; filters `severity`, `areaId` |
+| `get_diary_entry` | one entry by `entryId`, or the entries of one `date` |
+| `list_checks` | the checklist with norm references (never values) and `ifMissed` advice |
+| `get_weather_history` | Open-Meteo archive for a date (asks for approval: it uses the network) |
+
+**In Kiro.** The workspace registers the server in [`.kiro/settings/mcp.json`](.kiro/settings/mcp.json), so Kiro (IDE and CLI) lists the six tools from the workspace root. The custom agent [`ghost-hunter`](.kiro/agents/ghost-hunter.json) can use only `fs_read` and these tools. It has no write or shell tool, and its prompt requires it to start with `verify_chain`, cite ids, say "no evidence" instead of guessing, and never state a norm value or a price.
+
+```bash
+kiro-cli chat --agent ghost-hunter   # then: "explain the ghost in the bathroom"
+```
+
+**Your own project.** The server reads `public/demo/project.json` by default. To read your project, export it from Settings and replace the last argument in `.kiro/settings/mcp.json` (and in the agent's `mcpServers`) with the path of the exported JSON file. A bare project JSON works too. The server re-reads the file when it changes, so a new export is picked up without a restart.
+
+```bash
+npx vite-node mcp/server.ts path/to/exported-project.json
+```
+
+A quick manual check:
+
+```bash
+printf '%s\n' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \
+  '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+  | npx vite-node mcp/server.ts public/demo/project.json
+```
+
+Needs Node 20 or newer (WebCrypto and `fetch` as globals).
 
 ## Sources and credits
 

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "veridom-evidence": {
+      "command": "npx",
+      "args": ["vite-node", "mcp/server.ts", "public/demo/project.json"],
+      "env": {},
+      "timeout": 30000,
+      "disabled": false
+    }
+  }
+}
