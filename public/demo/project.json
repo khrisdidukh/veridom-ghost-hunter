@@ -20,45 +20,71 @@
         {
           "areaId": "area-living",
           "label": "Ground floor — Living room",
+          "shortLabel": "Living room",
           "polygon": [
             {
-              "x": 70,
-              "y": 90
+              "x": 66,
+              "y": 76
             },
             {
-              "x": 390,
-              "y": 90
+              "x": 334,
+              "y": 76
             },
             {
-              "x": 390,
-              "y": 330
+              "x": 334,
+              "y": 432
             },
             {
-              "x": 70,
-              "y": 330
+              "x": 66,
+              "y": 432
             }
           ],
           "fillColour": "#3b82f640"
         },
         {
-          "areaId": "area-bathroom",
-          "label": "Ground floor — Bathroom",
+          "areaId": "area-bedroom",
+          "label": "Ground floor — Bedroom",
+          "shortLabel": "Bedroom",
           "polygon": [
             {
-              "x": 410,
-              "y": 90
+              "x": 346,
+              "y": 76
             },
             {
-              "x": 590,
-              "y": 90
+              "x": 524,
+              "y": 76
             },
             {
-              "x": 590,
-              "y": 240
+              "x": 524,
+              "y": 274
             },
             {
-              "x": 410,
-              "y": 240
+              "x": 346,
+              "y": 274
+            }
+          ],
+          "fillColour": "#8b5cf640"
+        },
+        {
+          "areaId": "area-bathroom",
+          "label": "Ground floor — Bathroom",
+          "shortLabel": "Bathroom",
+          "polygon": [
+            {
+              "x": 536,
+              "y": 76
+            },
+            {
+              "x": 644,
+              "y": 76
+            },
+            {
+              "x": 644,
+              "y": 274
+            },
+            {
+              "x": 536,
+              "y": 274
             }
           ],
           "fillColour": "#22c55e40"
@@ -66,22 +92,23 @@
         {
           "areaId": "area-kitchen",
           "label": "Ground floor — Kitchen",
+          "shortLabel": "Kitchen",
           "polygon": [
             {
-              "x": 610,
-              "y": 90
+              "x": 656,
+              "y": 76
             },
             {
-              "x": 790,
-              "y": 90
+              "x": 774,
+              "y": 76
             },
             {
-              "x": 790,
-              "y": 240
+              "x": 774,
+              "y": 274
             },
             {
-              "x": 610,
-              "y": 240
+              "x": 656,
+              "y": 274
             }
           ],
           "fillColour": "#f59e0b40"
@@ -89,22 +116,23 @@
         {
           "areaId": "area-hallway",
           "label": "Ground floor — Hallway",
+          "shortLabel": "Hallway",
           "polygon": [
             {
-              "x": 410,
-              "y": 260
+              "x": 346,
+              "y": 286
             },
             {
-              "x": 790,
-              "y": 260
+              "x": 774,
+              "y": 286
             },
             {
-              "x": 790,
-              "y": 330
+              "x": 774,
+              "y": 432
             },
             {
-              "x": 410,
-              "y": 330
+              "x": 346,
+              "y": 432
             }
           ],
           "fillColour": "#a855f740"
@@ -120,22 +148,23 @@
         {
           "areaId": "area-living-sockets",
           "label": "Living room — sockets",
+          "shortLabel": "Sockets",
           "polygon": [
             {
-              "x": 70,
-              "y": 90
+              "x": 66,
+              "y": 76
             },
             {
-              "x": 390,
-              "y": 90
+              "x": 334,
+              "y": 76
             },
             {
-              "x": 390,
-              "y": 330
+              "x": 334,
+              "y": 432
             },
             {
-              "x": 70,
-              "y": 330
+              "x": 66,
+              "y": 432
             }
           ],
           "fillColour": "#ef444440",
@@ -144,22 +173,23 @@
         {
           "areaId": "area-bathroom-outlets",
           "label": "Bathroom — outlets",
+          "shortLabel": "Outlets",
           "polygon": [
             {
-              "x": 410,
-              "y": 90
+              "x": 536,
+              "y": 76
             },
             {
-              "x": 590,
-              "y": 90
+              "x": 644,
+              "y": 76
             },
             {
-              "x": 590,
-              "y": 240
+              "x": 644,
+              "y": 274
             },
             {
-              "x": 410,
-              "y": 240
+              "x": 536,
+              "y": 274
             }
           ],
           "fillColour": "#06b6d440",
@@ -175,16 +205,14 @@
       "createdAt": "2025-09-01T17:00:00.000Z",
       "author": "owner",
       "personnel": "Max Huber (owner), demolition crew",
-      "workPerformed": "Demolition of old partition walls and removal of debris in the living room.",
+      "workPerformed": "Demolition of old partition walls, debris cleared.",
       "deliveries": "Skip container delivered.",
       "problems": "",
       "note": "Dusty but dry day.",
       "areaIds": [
         "area-living"
       ],
-      "photoIds": [
-        "demo-photo-00"
-      ],
+      "photoIds": [],
       "previousHash": "genesis",
       "weather": {
         "temperatureMin": 11,
@@ -194,15 +222,15 @@
         "windSpeed": 12,
         "source": "open-meteo"
       },
-      "hash": "7abc2dd24704488b1e5eebb3fbd9f1746763f3d39e157692b5de5b805cd8dc1d"
+      "hash": "e01d6b5b338356a7c14c3eb6bc76e9b5366e9f23fcaf87b02cb0dc1d964fc1c9"
     },
     {
       "entryId": "demo-entry-01",
       "date": "2025-09-03",
       "createdAt": "2025-09-03T17:00:00.000Z",
-      "author": "owner",
+      "author": "contractor",
       "personnel": "Demolition crew",
-      "workPerformed": "Stripped bathroom tiles and removed old kitchen units.",
+      "workPerformed": "Stripped bathroom tiles, took out old kitchen units.",
       "deliveries": "",
       "problems": "",
       "note": "",
@@ -210,10 +238,8 @@
         "area-bathroom",
         "area-kitchen"
       ],
-      "photoIds": [
-        "demo-photo-01"
-      ],
-      "previousHash": "7abc2dd24704488b1e5eebb3fbd9f1746763f3d39e157692b5de5b805cd8dc1d",
+      "photoIds": [],
+      "previousHash": "e01d6b5b338356a7c14c3eb6bc76e9b5366e9f23fcaf87b02cb0dc1d964fc1c9",
       "weather": {
         "temperatureMin": 10,
         "temperatureMax": 18,
@@ -222,14 +248,14 @@
         "windSpeed": 15,
         "source": "open-meteo"
       },
-      "hash": "2502e0aaf83bb722dd0687273bad3d60eeea61c37de3f7d1b2d0df47badaea23"
+      "hash": "7bff95748a1439cfd73008632b450eff448723c88e3d6228cb1e591a69d04205"
     },
     {
       "entryId": "demo-entry-02",
       "date": "2025-09-05",
       "createdAt": "2025-09-05T17:00:00.000Z",
-      "author": "owner",
-      "personnel": "Owner",
+      "author": "contractor",
+      "personnel": "Site manager (contractor)",
       "workPerformed": "",
       "deliveries": "Underfloor heating pipes and manifold delivered.",
       "problems": "",
@@ -238,7 +264,7 @@
         "area-hallway"
       ],
       "photoIds": [],
-      "previousHash": "2502e0aaf83bb722dd0687273bad3d60eeea61c37de3f7d1b2d0df47badaea23",
+      "previousHash": "7bff95748a1439cfd73008632b450eff448723c88e3d6228cb1e591a69d04205",
       "weather": {
         "temperatureMin": 9,
         "temperatureMax": 17,
@@ -247,7 +273,7 @@
         "windSpeed": 20,
         "source": "open-meteo"
       },
-      "hash": "374d6dbb9f696ede2ddb9fed4b63deb7b15a72a70985e05018f84876f6c4a35c"
+      "hash": "a508d0fc9d1b84b059a81f94cdf320460a821910fed766bcab533248f7cc685d"
     },
     {
       "entryId": "demo-entry-03",
@@ -255,17 +281,15 @@
       "createdAt": "2025-09-08T17:00:00.000Z",
       "author": "contractor",
       "personnel": "Plumber (contractor)",
-      "workPerformed": "Laid water supply and waste pipework in the bathroom floor.",
+      "workPerformed": "Water supply and waste pipework laid in the bathroom floor.",
       "deliveries": "",
       "problems": "",
       "note": "Pipework routed to manifold position.",
       "areaIds": [
         "area-bathroom"
       ],
-      "photoIds": [
-        "demo-photo-02"
-      ],
-      "previousHash": "374d6dbb9f696ede2ddb9fed4b63deb7b15a72a70985e05018f84876f6c4a35c",
+      "photoIds": [],
+      "previousHash": "a508d0fc9d1b84b059a81f94cdf320460a821910fed766bcab533248f7cc685d",
       "weather": {
         "temperatureMin": 8,
         "temperatureMax": 16,
@@ -274,7 +298,7 @@
         "windSpeed": 10,
         "source": "open-meteo"
       },
-      "hash": "c4632ef9890b46b0ce771fb2cca8da9ba4ebe7d6e7167b692dc57357a30aef18"
+      "hash": "0a39dfcb035d54489312a6107a206a129b2023be5ca5f75b753946619e31ff2d"
     },
     {
       "entryId": "demo-entry-04",
@@ -290,9 +314,9 @@
         "area-living-sockets"
       ],
       "photoIds": [
-        "demo-photo-03"
+        "demo-photo-01"
       ],
-      "previousHash": "c4632ef9890b46b0ce771fb2cca8da9ba4ebe7d6e7167b692dc57357a30aef18",
+      "previousHash": "0a39dfcb035d54489312a6107a206a129b2023be5ca5f75b753946619e31ff2d",
       "weather": {
         "temperatureMin": 9,
         "temperatureMax": 18,
@@ -301,7 +325,7 @@
         "windSpeed": 8,
         "source": "open-meteo"
       },
-      "hash": "49e09e4945a114bbafa78b7b07c8be9ff80e1518da856fbbbaf6c6849ac77faf"
+      "hash": "3f3e67a045d7428306bb7c7ac8e17a322f8782a94a9cd7325ac6a48c770ab292"
     },
     {
       "entryId": "demo-entry-05",
@@ -316,10 +340,8 @@
       "areaIds": [
         "area-bathroom"
       ],
-      "photoIds": [
-        "demo-photo-04"
-      ],
-      "previousHash": "49e09e4945a114bbafa78b7b07c8be9ff80e1518da856fbbbaf6c6849ac77faf",
+      "photoIds": [],
+      "previousHash": "3f3e67a045d7428306bb7c7ac8e17a322f8782a94a9cd7325ac6a48c770ab292",
       "weather": {
         "temperatureMin": 10,
         "temperatureMax": 17,
@@ -328,7 +350,7 @@
         "windSpeed": 11,
         "source": "open-meteo"
       },
-      "hash": "742b27514c6d81497690864733aa512c2144d605dbacb0bbf258a2ecb5be98fa"
+      "hash": "63c7d7f392363a32a77395c56eb7e4ab8232f197c33e8068149bacc1543b6264"
     },
     {
       "entryId": "demo-entry-06",
@@ -343,10 +365,8 @@
       "areaIds": [
         "area-living-sockets"
       ],
-      "photoIds": [
-        "demo-photo-05"
-      ],
-      "previousHash": "742b27514c6d81497690864733aa512c2144d605dbacb0bbf258a2ecb5be98fa",
+      "photoIds": [],
+      "previousHash": "63c7d7f392363a32a77395c56eb7e4ab8232f197c33e8068149bacc1543b6264",
       "weather": {
         "temperatureMin": 11,
         "temperatureMax": 20,
@@ -355,7 +375,7 @@
         "windSpeed": 9,
         "source": "open-meteo"
       },
-      "hash": "e15d774f3ce8860ffac5730068bca6d9f1dcc9cba49f4296f6d1ccc0f59b46e5"
+      "hash": "4effd3f366a1b515ce286fd31cbf0614f649b9a749bb6cce4a4a39a21010b27b"
     },
     {
       "entryId": "demo-entry-07",
@@ -370,10 +390,8 @@
       "areaIds": [
         "area-bathroom-outlets"
       ],
-      "photoIds": [
-        "demo-photo-06"
-      ],
-      "previousHash": "e15d774f3ce8860ffac5730068bca6d9f1dcc9cba49f4296f6d1ccc0f59b46e5",
+      "photoIds": [],
+      "previousHash": "4effd3f366a1b515ce286fd31cbf0614f649b9a749bb6cce4a4a39a21010b27b",
       "weather": {
         "temperatureMin": 8,
         "temperatureMax": 15,
@@ -382,25 +400,28 @@
         "windSpeed": 16,
         "source": "open-meteo"
       },
-      "hash": "e08535574ec46e526691b888843963fb4c82fae5d743b11225bd512532a0b8b8"
+      "hash": "fb10e98859af2bef7ef5850d43e753ab2da1ba7349795453fca4686f682ed819"
     },
     {
       "entryId": "demo-entry-08",
       "date": "2025-09-19",
       "createdAt": "2025-09-19T17:00:00.000Z",
-      "author": "owner",
-      "personnel": "Owner, dry-lining crew",
-      "workPerformed": "Insulation batts installed between studs in the living room.",
+      "author": "contractor",
+      "personnel": "Heating contractor",
+      "workPerformed": "Underfloor heating pipes laid in the kitchen.",
       "deliveries": "",
       "problems": "",
-      "note": "Insulation inspected before boarding.",
+      "note": "",
       "areaIds": [
-        "area-living"
+        "area-kitchen"
       ],
       "photoIds": [
-        "demo-photo-07"
+        "demo-photo-02",
+        "demo-photo-03",
+        "demo-photo-04",
+        "demo-photo-05"
       ],
-      "previousHash": "e08535574ec46e526691b888843963fb4c82fae5d743b11225bd512532a0b8b8",
+      "previousHash": "fb10e98859af2bef7ef5850d43e753ab2da1ba7349795453fca4686f682ed819",
       "weather": {
         "temperatureMin": 7,
         "temperatureMax": 14,
@@ -409,23 +430,28 @@
         "windSpeed": 22,
         "source": "open-meteo"
       },
-      "hash": "4471e609c925bb98de01f8c156a84f9fe23a06056735df5b5a2d43790094055d"
+      "hash": "0ab77ef8896a4671fee9819dfb37563e7055806e7f83fc63c44880208e661055"
     },
     {
       "entryId": "demo-entry-09",
       "date": "2025-09-22",
       "createdAt": "2025-09-22T17:00:00.000Z",
-      "author": "owner",
-      "personnel": "Owner",
-      "workPerformed": "",
-      "deliveries": "New windows delivered for the kitchen.",
+      "author": "contractor",
+      "personnel": "Heating contractor",
+      "workPerformed": "Underfloor heating pipes laid in the hallway.",
+      "deliveries": "",
       "problems": "",
-      "note": "Stored in the hallway, protected.",
+      "note": "",
       "areaIds": [
         "area-hallway"
       ],
-      "photoIds": [],
-      "previousHash": "4471e609c925bb98de01f8c156a84f9fe23a06056735df5b5a2d43790094055d",
+      "photoIds": [
+        "demo-photo-07",
+        "demo-photo-08",
+        "demo-photo-09",
+        "demo-photo-10"
+      ],
+      "previousHash": "0ab77ef8896a4671fee9819dfb37563e7055806e7f83fc63c44880208e661055",
       "weather": {
         "temperatureMin": 9,
         "temperatureMax": 16,
@@ -434,15 +460,40 @@
         "windSpeed": 13,
         "source": "open-meteo"
       },
-      "hash": "1b2e4b75ceb7d287e04cbecd83d23080e8e5c7fb310bab566c966462161fc9a1"
+      "hash": "a9ff85a9b17363a5ffe211821664cd45b15ad2c94c387ed8f652d513b81d4303"
     },
     {
       "entryId": "demo-entry-10",
+      "date": "2025-09-23",
+      "createdAt": "2025-09-23T17:00:00.000Z",
+      "author": "contractor",
+      "personnel": "Dry-lining crew",
+      "workPerformed": "Insulation batts fitted between the studs, inspected before boarding.",
+      "deliveries": "",
+      "problems": "",
+      "note": "",
+      "areaIds": [
+        "area-living"
+      ],
+      "photoIds": [],
+      "previousHash": "a9ff85a9b17363a5ffe211821664cd45b15ad2c94c387ed8f652d513b81d4303",
+      "weather": {
+        "temperatureMin": 8,
+        "temperatureMax": 15,
+        "temperatureAvg": 11,
+        "precipitation": 1,
+        "windSpeed": 12,
+        "source": "open-meteo"
+      },
+      "hash": "79d95e378ded45c146942256d258169d97a36c55ba992df04ef0e2cb16911b63"
+    },
+    {
+      "entryId": "demo-entry-11",
       "date": "2025-09-24",
       "createdAt": "2025-09-24T17:00:00.000Z",
       "author": "contractor",
       "personnel": "Window fitter (contractor)",
-      "workPerformed": "Kitchen window installed and fixed into the opening.",
+      "workPerformed": "Kitchen window installed and fixed in the opening.",
       "deliveries": "",
       "problems": "",
       "note": "Frame levelled and packed; sealing to follow.",
@@ -450,9 +501,9 @@
         "area-kitchen"
       ],
       "photoIds": [
-        "demo-photo-08"
+        "demo-photo-06"
       ],
-      "previousHash": "1b2e4b75ceb7d287e04cbecd83d23080e8e5c7fb310bab566c966462161fc9a1",
+      "previousHash": "79d95e378ded45c146942256d258169d97a36c55ba992df04ef0e2cb16911b63",
       "weather": {
         "temperatureMin": 10,
         "temperatureMax": 18,
@@ -461,25 +512,52 @@
         "windSpeed": 7,
         "source": "open-meteo"
       },
-      "hash": "7918cb5f7de841e6759581eb210fae07999cc4d74b78afc890d607a00016d8cb"
+      "hash": "e253b03a3d612e95801f4ab599b96a359c8155d86581b238eaa4e14f6bea6fda"
     },
     {
-      "entryId": "demo-entry-11",
+      "entryId": "demo-entry-12",
+      "date": "2025-09-25",
+      "createdAt": "2025-09-25T17:00:00.000Z",
+      "author": "contractor",
+      "personnel": "Dry-lining crew",
+      "workPerformed": "Vapour barrier (Dampfbremse) laid and taped at the joints, photographed before boarding.",
+      "deliveries": "",
+      "problems": "",
+      "note": "",
+      "areaIds": [
+        "area-bedroom"
+      ],
+      "photoIds": [
+        "demo-photo-11",
+        "demo-photo-12"
+      ],
+      "previousHash": "e253b03a3d612e95801f4ab599b96a359c8155d86581b238eaa4e14f6bea6fda",
+      "weather": {
+        "temperatureMin": 9,
+        "temperatureMax": 16,
+        "temperatureAvg": 12,
+        "precipitation": 0,
+        "windSpeed": 10,
+        "source": "open-meteo"
+      },
+      "hash": "c9c829718bc3dadc38d9ca7c9b0d0bb983591ab69c1ee395487375e6b5efb65c"
+    },
+    {
+      "entryId": "demo-entry-13",
       "date": "2025-09-26",
       "createdAt": "2025-09-26T17:00:00.000Z",
       "author": "contractor",
       "personnel": "Dry-lining crew",
-      "workPerformed": "Drywall (Gipskarton) boarded over the living-room stud wall.",
+      "workPerformed": "Drywall (Gipskarton) boarded in the living room and the bedroom.",
       "deliveries": "",
       "problems": "",
       "note": "Boards fixed and ready for jointing.",
       "areaIds": [
+        "area-bedroom",
         "area-living"
       ],
-      "photoIds": [
-        "demo-photo-09"
-      ],
-      "previousHash": "7918cb5f7de841e6759581eb210fae07999cc4d74b78afc890d607a00016d8cb",
+      "photoIds": [],
+      "previousHash": "c9c829718bc3dadc38d9ca7c9b0d0bb983591ab69c1ee395487375e6b5efb65c",
       "weather": {
         "temperatureMin": 8,
         "temperatureMax": 15,
@@ -488,52 +566,23 @@
         "windSpeed": 14,
         "source": "open-meteo"
       },
-      "hash": "7ff319b5932e02cc922026a1ca9b7fdf5d5bbe109f9f98c2a8a3ba5edfb8b856"
+      "hash": "8fa7c7fb56e1d00ecfaee2a4a9c790a03b9aebe0784ddc8fa4190f2c94a87ae7"
     },
     {
-      "entryId": "demo-entry-12",
-      "date": "2025-09-29",
-      "createdAt": "2025-09-29T17:00:00.000Z",
-      "author": "contractor",
-      "personnel": "Screed contractor",
-      "workPerformed": "Edge insulation strip fitted around the bathroom perimeter ready for the pour.",
-      "deliveries": "",
-      "problems": "",
-      "note": "",
-      "areaIds": [
-        "area-bathroom"
-      ],
-      "photoIds": [
-        "demo-photo-10"
-      ],
-      "previousHash": "7ff319b5932e02cc922026a1ca9b7fdf5d5bbe109f9f98c2a8a3ba5edfb8b856",
-      "weather": {
-        "temperatureMin": 7,
-        "temperatureMax": 13,
-        "temperatureAvg": 10,
-        "precipitation": 4,
-        "windSpeed": 18,
-        "source": "open-meteo"
-      },
-      "hash": "28dafaaef6a60fbadbd5a0f181b01eb680f2452848c110a6b06778940c335307"
-    },
-    {
-      "entryId": "demo-entry-13",
+      "entryId": "demo-entry-14",
       "date": "2025-10-01",
       "createdAt": "2025-10-01T17:00:00.000Z",
       "author": "contractor",
       "personnel": "Screed contractor",
-      "workPerformed": "Screed (Estrich) poured over the bathroom underfloor heating.",
+      "workPerformed": "Screed (Estrich) poured over the heating pipes.",
       "deliveries": "",
       "problems": "",
       "note": "Liquid screed poured and levelled.",
       "areaIds": [
         "area-bathroom"
       ],
-      "photoIds": [
-        "demo-photo-11"
-      ],
-      "previousHash": "28dafaaef6a60fbadbd5a0f181b01eb680f2452848c110a6b06778940c335307",
+      "photoIds": [],
+      "previousHash": "8fa7c7fb56e1d00ecfaee2a4a9c790a03b9aebe0784ddc8fa4190f2c94a87ae7",
       "weather": {
         "temperatureMin": 6,
         "temperatureMax": 12,
@@ -542,25 +591,29 @@
         "windSpeed": 10,
         "source": "open-meteo"
       },
-      "hash": "6a39c7c46e6af10bfa96f48aad13c1b95c3f56f47d50f8fe3d66031a09d6c942"
+      "hash": "dff4e1c1586c1736dd4700044a314fe1f6fab4864509afef7776fe03e4e35420"
     },
     {
-      "entryId": "demo-entry-14",
+      "entryId": "demo-entry-15",
       "date": "2025-10-03",
       "createdAt": "2025-10-03T17:00:00.000Z",
-      "author": "owner",
-      "personnel": "Owner",
-      "workPerformed": "Checked screed curing in the bathroom; kept the room ventilated.",
+      "author": "contractor",
+      "personnel": "Screed contractor",
+      "workPerformed": "Screed laid in the kitchen and the hallway.",
       "deliveries": "",
       "problems": "",
       "note": "",
       "areaIds": [
-        "area-bathroom"
+        "area-hallway",
+        "area-kitchen"
       ],
       "photoIds": [
-        "demo-photo-12"
+        "demo-photo-13",
+        "demo-photo-14",
+        "demo-photo-15",
+        "demo-photo-16"
       ],
-      "previousHash": "6a39c7c46e6af10bfa96f48aad13c1b95c3f56f47d50f8fe3d66031a09d6c942",
+      "previousHash": "dff4e1c1586c1736dd4700044a314fe1f6fab4864509afef7776fe03e4e35420",
       "weather": {
         "temperatureMin": 5,
         "temperatureMax": 11,
@@ -569,25 +622,25 @@
         "windSpeed": 12,
         "source": "open-meteo"
       },
-      "hash": "2130eef728db89986801c6c7e83294ffd3cd1a45efa14092a5a9cf7b918b8d81"
+      "hash": "767262117bbb1dec6da173eb04b5aa5b0f6ffd5e31df78e8a92f266b68b7de7f"
     },
     {
-      "entryId": "demo-entry-15",
+      "entryId": "demo-entry-16",
       "date": "2025-10-06",
       "createdAt": "2025-10-06T17:00:00.000Z",
       "author": "contractor",
-      "personnel": "Dry-lining crew",
-      "workPerformed": "Drywall jointing and filling in the living room.",
+      "personnel": "Screed contractor",
+      "workPerformed": "Checked the bathroom floor while it cured, room kept ventilated.",
       "deliveries": "",
       "problems": "",
-      "note": "Two coats of filler applied.",
+      "note": "",
       "areaIds": [
-        "area-living"
+        "area-bathroom"
       ],
       "photoIds": [
-        "demo-photo-13"
+        "demo-photo-17"
       ],
-      "previousHash": "2130eef728db89986801c6c7e83294ffd3cd1a45efa14092a5a9cf7b918b8d81",
+      "previousHash": "767262117bbb1dec6da173eb04b5aa5b0f6ffd5e31df78e8a92f266b68b7de7f",
       "weather": {
         "temperatureMin": 6,
         "temperatureMax": 13,
@@ -596,25 +649,23 @@
         "windSpeed": 9,
         "source": "open-meteo"
       },
-      "hash": "c7c4bfc8a6c86c2ce5fb0488cc892c7800cc5a4e8952630f285537e1dc4fac92"
+      "hash": "669f097473f2b5f999e291664b241baf3812103eb0d00dbbd6913ccc096216f4"
     },
     {
-      "entryId": "demo-entry-16",
+      "entryId": "demo-entry-17",
       "date": "2025-10-09",
       "createdAt": "2025-10-09T17:00:00.000Z",
-      "author": "owner",
-      "personnel": "Owner",
-      "workPerformed": "Levelled the hallway subfloor ready for flooring.",
+      "author": "contractor",
+      "personnel": "Dry-lining crew",
+      "workPerformed": "Drywall jointing and filling.",
       "deliveries": "",
       "problems": "",
-      "note": "",
+      "note": "Two coats of filler applied.",
       "areaIds": [
-        "area-hallway"
+        "area-living"
       ],
-      "photoIds": [
-        "demo-photo-14"
-      ],
-      "previousHash": "c7c4bfc8a6c86c2ce5fb0488cc892c7800cc5a4e8952630f285537e1dc4fac92",
+      "photoIds": [],
+      "previousHash": "669f097473f2b5f999e291664b241baf3812103eb0d00dbbd6913ccc096216f4",
       "weather": {
         "temperatureMin": 5,
         "temperatureMax": 12,
@@ -623,14 +674,14 @@
         "windSpeed": 11,
         "source": "open-meteo"
       },
-      "hash": "1321cca716de01f88777d35d5f5a1290b44eeea37be709765555bea86bd6f287"
+      "hash": "85b313995d55663c568b33a2755efa7d4ae1b098a66f6fd20f17429fdf35e5d3"
     },
     {
-      "entryId": "demo-entry-17",
+      "entryId": "demo-entry-18",
       "date": "2025-10-13",
       "createdAt": "2025-10-13T17:00:00.000Z",
-      "author": "owner",
-      "personnel": "Owner, joiner",
+      "author": "contractor",
+      "personnel": "Joiner (contractor)",
       "workPerformed": "Kitchen base units fitted and levelled.",
       "deliveries": "",
       "problems": "",
@@ -638,10 +689,8 @@
       "areaIds": [
         "area-kitchen"
       ],
-      "photoIds": [
-        "demo-photo-15"
-      ],
-      "previousHash": "1321cca716de01f88777d35d5f5a1290b44eeea37be709765555bea86bd6f287",
+      "photoIds": [],
+      "previousHash": "85b313995d55663c568b33a2755efa7d4ae1b098a66f6fd20f17429fdf35e5d3",
       "weather": {
         "temperatureMin": 4,
         "temperatureMax": 11,
@@ -650,25 +699,23 @@
         "windSpeed": 8,
         "source": "open-meteo"
       },
-      "hash": "c06e24d61a9eb80d06bd019582927040716ef6e30699b226027a7e073db6e938"
+      "hash": "b9fb6baf336bdba7abc5f01d1af54e13acba1aae82b6147806145129527836a4"
     },
     {
-      "entryId": "demo-entry-18",
+      "entryId": "demo-entry-19",
       "date": "2025-10-20",
       "createdAt": "2025-10-20T17:00:00.000Z",
       "author": "contractor",
       "personnel": "Tiler (contractor)",
-      "workPerformed": "Wall tiling started in the bathroom.",
+      "workPerformed": "Wall tiling started.",
       "deliveries": "",
       "problems": "",
       "note": "",
       "areaIds": [
         "area-bathroom"
       ],
-      "photoIds": [
-        "demo-photo-16"
-      ],
-      "previousHash": "c06e24d61a9eb80d06bd019582927040716ef6e30699b226027a7e073db6e938",
+      "photoIds": [],
+      "previousHash": "b9fb6baf336bdba7abc5f01d1af54e13acba1aae82b6147806145129527836a4",
       "weather": {
         "temperatureMin": 3,
         "temperatureMax": 10,
@@ -677,486 +724,281 @@
         "windSpeed": 13,
         "source": "open-meteo"
       },
-      "hash": "6d5cf79463cd4eb88fedd765b919b7eb9a1fcd2753f61b3c627cade4ef62890b"
-    },
-    {
-      "entryId": "demo-entry-19",
-      "date": "2025-11-03",
-      "createdAt": "2025-11-03T17:00:00.000Z",
-      "author": "owner",
-      "personnel": "Owner",
-      "workPerformed": "Snagging walk-through of the living room; noted minor filler touch-ups.",
-      "deliveries": "",
-      "problems": "",
-      "note": "General progress review.",
-      "areaIds": [
-        "area-living"
-      ],
-      "photoIds": [
-        "demo-photo-17"
-      ],
-      "previousHash": "6d5cf79463cd4eb88fedd765b919b7eb9a1fcd2753f61b3c627cade4ef62890b",
-      "weather": {
-        "temperatureMin": 2,
-        "temperatureMax": 9,
-        "temperatureAvg": 5,
-        "precipitation": 4,
-        "windSpeed": 20,
-        "source": "open-meteo"
-      },
-      "hash": "dd92546dc7b36359afd0c2df06321edf20518bda439c4ce88f5a811665255c66"
+      "hash": "c7620b96e6fca1eb1e8f1e4950475aa500da3a566526c6aa96cfb68cf938d51c"
     }
   ],
   "photos": [
     {
-      "photoId": "demo-photo-00",
-      "fileName": "day01-demolition.jpg",
+      "photoId": "demo-photo-01",
+      "fileName": "p01-electrical-rough-in.jpg",
+      "capturedAt": "2025-09-10T10:30:00.000Z",
       "capturedAtSource": "exif",
-      "areaIds": [],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-01T18:00:00.000Z",
-      "capturedAt": "2025-09-01T10:30:00.000Z",
       "gps": {
         "lat": 48.3052,
         "lng": 16.3431
-      }
-    },
-    {
-      "photoId": "demo-photo-01",
-      "fileName": "day02-bathroom-strip.jpg",
-      "capturedAtSource": "exif",
-      "areaIds": [],
+      },
+      "areaIds": [
+        "area-living-sockets"
+      ],
       "width": 1600,
       "height": 1067,
-      "importedAt": "2025-09-03T18:00:00.000Z",
-      "capturedAt": "2025-09-03T10:30:00.000Z"
+      "importedAt": "2025-09-10T18:00:00.000Z"
     },
     {
       "photoId": "demo-photo-02",
-      "fileName": "day04-plumbing.jpg",
+      "fileName": "p02-underfloor-kitchen-1.jpg",
+      "capturedAt": "2025-09-19T10:30:00.000Z",
       "capturedAtSource": "exif",
-      "areaIds": [],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-08T18:00:00.000Z",
-      "capturedAt": "2025-09-08T10:30:00.000Z",
       "gps": {
         "lat": 48.3052,
         "lng": 16.3431
-      }
+      },
+      "areaIds": [
+        "area-kitchen"
+      ],
+      "width": 1600,
+      "height": 1067,
+      "importedAt": "2025-09-19T18:00:00.000Z"
     },
     {
       "photoId": "demo-photo-03",
-      "fileName": "day05-electrical-roughin.jpg",
+      "fileName": "p03-underfloor-kitchen-2.jpg",
+      "capturedAt": "2025-09-19T10:30:00.000Z",
       "capturedAtSource": "exif",
-      "areaIds": [
-        "area-living-sockets"
-      ],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-10T18:00:00.000Z",
-      "capturedAt": "2025-09-10T10:30:00.000Z",
       "gps": {
         "lat": 48.3052,
         "lng": 16.3431
-      }
+      },
+      "areaIds": [
+        "area-kitchen"
+      ],
+      "width": 1600,
+      "height": 1067,
+      "importedAt": "2025-09-19T18:00:00.000Z"
     },
     {
       "photoId": "demo-photo-04",
-      "fileName": "day06-underfloor.jpg",
+      "fileName": "p04-underfloor-kitchen-3.jpg",
+      "capturedAt": "2025-09-19T10:30:00.000Z",
       "capturedAtSource": "exif",
-      "areaIds": [],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-12T18:00:00.000Z",
-      "capturedAt": "2025-09-12T10:30:00.000Z",
       "gps": {
         "lat": 48.3052,
         "lng": 16.3431
-      }
+      },
+      "areaIds": [
+        "area-kitchen"
+      ],
+      "width": 1600,
+      "height": 1067,
+      "importedAt": "2025-09-19T18:00:00.000Z"
     },
     {
       "photoId": "demo-photo-05",
-      "fileName": "day07-socket-moved.jpg",
+      "fileName": "p05-underfloor-kitchen-4.jpg",
+      "capturedAt": "2025-09-19T10:30:00.000Z",
       "capturedAtSource": "exif",
-      "areaIds": [
-        "area-living-sockets"
-      ],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-15T18:00:00.000Z",
-      "capturedAt": "2025-09-15T10:30:00.000Z",
       "gps": {
         "lat": 48.3052,
         "lng": 16.3431
-      }
+      },
+      "areaIds": [
+        "area-kitchen"
+      ],
+      "width": 1600,
+      "height": 1067,
+      "importedAt": "2025-09-19T18:00:00.000Z"
     },
     {
       "photoId": "demo-photo-06",
-      "fileName": "day08-bathroom-outlets.jpg",
+      "fileName": "p06-window-membrane.jpg",
+      "capturedAt": "2025-09-21T10:30:00.000Z",
       "capturedAtSource": "exif",
-      "areaIds": [
-        "area-bathroom-outlets"
-      ],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-17T18:00:00.000Z",
-      "capturedAt": "2025-09-17T10:30:00.000Z",
       "gps": {
         "lat": 48.3052,
         "lng": 16.3431
-      }
+      },
+      "areaIds": [
+        "area-kitchen"
+      ],
+      "width": 1600,
+      "height": 1067,
+      "importedAt": "2025-09-21T18:00:00.000Z"
     },
     {
       "photoId": "demo-photo-07",
-      "fileName": "day09-insulation.jpg",
+      "fileName": "p07-underfloor-hallway-1.jpg",
+      "capturedAt": "2025-09-22T10:30:00.000Z",
       "capturedAtSource": "exif",
-      "areaIds": [],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-19T18:00:00.000Z",
-      "capturedAt": "2025-09-19T10:30:00.000Z",
       "gps": {
         "lat": 48.3052,
         "lng": 16.3431
-      }
+      },
+      "areaIds": [
+        "area-hallway"
+      ],
+      "width": 1600,
+      "height": 1067,
+      "importedAt": "2025-09-22T18:00:00.000Z"
     },
     {
       "photoId": "demo-photo-08",
-      "fileName": "day11-window.jpg",
+      "fileName": "p08-underfloor-hallway-2.jpg",
+      "capturedAt": "2025-09-22T10:30:00.000Z",
       "capturedAtSource": "exif",
-      "areaIds": [
-        "area-kitchen"
-      ],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-21T18:00:00.000Z",
-      "capturedAt": "2025-09-21T10:30:00.000Z",
       "gps": {
         "lat": 48.3052,
         "lng": 16.3431
-      }
+      },
+      "areaIds": [
+        "area-hallway"
+      ],
+      "width": 1600,
+      "height": 1067,
+      "importedAt": "2025-09-22T18:00:00.000Z"
     },
     {
       "photoId": "demo-photo-09",
-      "fileName": "day12-drywall.jpg",
+      "fileName": "p09-underfloor-hallway-3.jpg",
+      "capturedAt": "2025-09-22T10:30:00.000Z",
       "capturedAtSource": "exif",
-      "areaIds": [],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-26T18:00:00.000Z",
-      "capturedAt": "2025-09-26T10:30:00.000Z",
       "gps": {
         "lat": 48.3052,
         "lng": 16.3431
-      }
+      },
+      "areaIds": [
+        "area-hallway"
+      ],
+      "width": 1600,
+      "height": 1067,
+      "importedAt": "2025-09-22T18:00:00.000Z"
     },
     {
       "photoId": "demo-photo-10",
-      "fileName": "day13-screed-prep.jpg",
+      "fileName": "p10-underfloor-hallway-4.jpg",
+      "capturedAt": "2025-09-22T10:30:00.000Z",
       "capturedAtSource": "exif",
-      "areaIds": [],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-29T18:00:00.000Z",
-      "capturedAt": "2025-09-29T10:30:00.000Z",
       "gps": {
         "lat": 48.3052,
         "lng": 16.3431
-      }
+      },
+      "areaIds": [
+        "area-hallway"
+      ],
+      "width": 1600,
+      "height": 1067,
+      "importedAt": "2025-09-22T18:00:00.000Z"
     },
     {
       "photoId": "demo-photo-11",
-      "fileName": "day14-screed.jpg",
+      "fileName": "p11-vapour-barrier.jpg",
+      "capturedAt": "2025-09-25T10:30:00.000Z",
       "capturedAtSource": "exif",
-      "areaIds": [],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-10-01T18:00:00.000Z",
-      "capturedAt": "2025-10-01T10:30:00.000Z",
       "gps": {
         "lat": 48.3052,
         "lng": 16.3431
-      }
+      },
+      "areaIds": [
+        "area-bedroom"
+      ],
+      "width": 1600,
+      "height": 1067,
+      "importedAt": "2025-09-25T18:00:00.000Z"
     },
     {
       "photoId": "demo-photo-12",
-      "fileName": "day15-curing.jpg",
+      "fileName": "p12-vapour-barrier-taped.jpg",
+      "capturedAt": "2025-09-25T10:30:00.000Z",
       "capturedAtSource": "exif",
-      "areaIds": [
-        "area-bathroom"
-      ],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-10-03T18:00:00.000Z",
-      "capturedAt": "2025-10-03T10:30:00.000Z",
       "gps": {
         "lat": 48.3052,
         "lng": 16.3431
-      }
+      },
+      "areaIds": [
+        "area-bedroom"
+      ],
+      "width": 1600,
+      "height": 1067,
+      "importedAt": "2025-09-25T18:00:00.000Z"
     },
     {
       "photoId": "demo-photo-13",
-      "fileName": "day16-jointing.jpg",
+      "fileName": "p13-screed-kitchen-1.jpg",
+      "capturedAt": "2025-10-03T10:30:00.000Z",
       "capturedAtSource": "exif",
-      "areaIds": [
-        "area-living"
-      ],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-10-06T18:00:00.000Z",
-      "capturedAt": "2025-10-06T10:30:00.000Z",
       "gps": {
         "lat": 48.3052,
         "lng": 16.3431
-      }
-    },
-    {
-      "photoId": "demo-photo-14",
-      "fileName": "day17-hallway.jpg",
-      "capturedAtSource": "exif",
-      "areaIds": [
-        "area-hallway"
-      ],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-10-09T18:00:00.000Z",
-      "capturedAt": "2025-10-09T10:30:00.000Z",
-      "gps": {
-        "lat": 48.3052,
-        "lng": 16.3431
-      }
-    },
-    {
-      "photoId": "demo-photo-15",
-      "fileName": "day18-kitchen-units.jpg",
-      "capturedAtSource": "exif",
+      },
       "areaIds": [
         "area-kitchen"
       ],
       "width": 1600,
       "height": 1067,
-      "importedAt": "2025-10-13T18:00:00.000Z",
-      "capturedAt": "2025-10-13T10:30:00.000Z",
+      "importedAt": "2025-10-03T18:00:00.000Z"
+    },
+    {
+      "photoId": "demo-photo-14",
+      "fileName": "p14-screed-kitchen-2.jpg",
+      "capturedAt": "2025-10-03T10:30:00.000Z",
+      "capturedAtSource": "exif",
       "gps": {
         "lat": 48.3052,
         "lng": 16.3431
-      }
+      },
+      "areaIds": [
+        "area-kitchen"
+      ],
+      "width": 1600,
+      "height": 1067,
+      "importedAt": "2025-10-03T18:00:00.000Z"
+    },
+    {
+      "photoId": "demo-photo-15",
+      "fileName": "p15-screed-hallway-1.jpg",
+      "capturedAt": "2025-10-03T10:30:00.000Z",
+      "capturedAtSource": "exif",
+      "gps": {
+        "lat": 48.3052,
+        "lng": 16.3431
+      },
+      "areaIds": [
+        "area-hallway"
+      ],
+      "width": 1600,
+      "height": 1067,
+      "importedAt": "2025-10-03T18:00:00.000Z"
     },
     {
       "photoId": "demo-photo-16",
-      "fileName": "day19-tiling.jpg",
+      "fileName": "p16-screed-hallway-2.jpg",
+      "capturedAt": "2025-10-03T10:30:00.000Z",
       "capturedAtSource": "exif",
+      "gps": {
+        "lat": 48.3052,
+        "lng": 16.3431
+      },
+      "areaIds": [
+        "area-hallway"
+      ],
+      "width": 1600,
+      "height": 1067,
+      "importedAt": "2025-10-03T18:00:00.000Z"
+    },
+    {
+      "photoId": "demo-photo-17",
+      "fileName": "p17-screed-bathroom.jpg",
+      "capturedAt": "2025-10-06T10:30:00.000Z",
+      "capturedAtSource": "exif",
+      "gps": {
+        "lat": 48.3052,
+        "lng": 16.3431
+      },
       "areaIds": [
         "area-bathroom"
       ],
       "width": 1600,
       "height": 1067,
-      "importedAt": "2025-10-20T18:00:00.000Z",
-      "capturedAt": "2025-10-20T10:30:00.000Z",
-      "gps": {
-        "lat": 48.3052,
-        "lng": 16.3431
-      }
-    },
-    {
-      "photoId": "demo-photo-17",
-      "fileName": "day20-snagging.jpg",
-      "capturedAtSource": "exif",
-      "areaIds": [
-        "area-living"
-      ],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-11-03T18:00:00.000Z",
-      "capturedAt": "2025-11-03T10:30:00.000Z",
-      "gps": {
-        "lat": 48.3052,
-        "lng": 16.3431
-      }
-    },
-    {
-      "photoId": "demo-photo-18",
-      "fileName": "gallery-electrical-02.jpg",
-      "capturedAtSource": "exif",
-      "areaIds": [
-        "area-living-sockets"
-      ],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-10T18:00:00.000Z",
-      "capturedAt": "2025-09-10T10:30:00.000Z",
-      "gps": {
-        "lat": 48.3052,
-        "lng": 16.3431
-      }
-    },
-    {
-      "photoId": "demo-photo-19",
-      "fileName": "gallery-outlets-02.jpg",
-      "capturedAtSource": "exif",
-      "areaIds": [
-        "area-bathroom-outlets"
-      ],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-17T18:00:00.000Z",
-      "capturedAt": "2025-09-17T10:30:00.000Z",
-      "gps": {
-        "lat": 48.3052,
-        "lng": 16.3431
-      }
-    },
-    {
-      "photoId": "demo-photo-20",
-      "fileName": "gallery-window-02.jpg",
-      "capturedAtSource": "exif",
-      "areaIds": [
-        "area-kitchen"
-      ],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-24T18:00:00.000Z",
-      "capturedAt": "2025-09-24T10:30:00.000Z",
-      "gps": {
-        "lat": 48.3052,
-        "lng": 16.3431
-      }
-    },
-    {
-      "photoId": "demo-photo-21",
-      "fileName": "gallery-kitchen-02.jpg",
-      "capturedAtSource": "exif",
-      "areaIds": [
-        "area-kitchen"
-      ],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-10-13T18:00:00.000Z",
-      "capturedAt": "2025-10-13T10:30:00.000Z",
-      "gps": {
-        "lat": 48.3052,
-        "lng": 16.3431
-      }
-    },
-    {
-      "photoId": "demo-photo-22",
-      "fileName": "gallery-hallway-02.jpg",
-      "capturedAtSource": "exif",
-      "areaIds": [
-        "area-hallway"
-      ],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-10-09T18:00:00.000Z",
-      "capturedAt": "2025-10-09T10:30:00.000Z",
-      "gps": {
-        "lat": 48.3052,
-        "lng": 16.3431
-      }
-    },
-    {
-      "photoId": "demo-photo-23",
-      "fileName": "gallery-underfloor-02.jpg",
-      "capturedAtSource": "exif",
-      "areaIds": [],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-12T18:00:00.000Z",
-      "capturedAt": "2025-09-12T10:30:00.000Z",
-      "gps": {
-        "lat": 48.3052,
-        "lng": 16.3431
-      }
-    },
-    {
-      "photoId": "demo-photo-24",
-      "fileName": "gallery-underfloor-04.jpg",
-      "capturedAtSource": "exif",
-      "areaIds": [],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-12T18:00:00.000Z",
-      "capturedAt": "2025-09-12T10:30:00.000Z",
-      "gps": {
-        "lat": 48.3052,
-        "lng": 16.3431
-      }
-    },
-    {
-      "photoId": "demo-photo-25",
-      "fileName": "gallery-underfloor-06.jpg",
-      "capturedAtSource": "exif",
-      "areaIds": [],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-12T18:00:00.000Z",
-      "capturedAt": "2025-09-12T10:30:00.000Z",
-      "gps": {
-        "lat": 48.3052,
-        "lng": 16.3431
-      }
-    },
-    {
-      "photoId": "demo-photo-26",
-      "fileName": "gallery-underfloor-08.jpg",
-      "capturedAtSource": "exif",
-      "areaIds": [],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-12T18:00:00.000Z",
-      "capturedAt": "2025-09-12T10:30:00.000Z",
-      "gps": {
-        "lat": 48.3052,
-        "lng": 16.3431
-      }
-    },
-    {
-      "photoId": "demo-photo-27",
-      "fileName": "gallery-screed-03.jpg",
-      "capturedAtSource": "exif",
-      "areaIds": [],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-10-01T18:00:00.000Z",
-      "capturedAt": "2025-10-01T10:30:00.000Z",
-      "gps": {
-        "lat": 48.3052,
-        "lng": 16.3431
-      }
-    },
-    {
-      "photoId": "demo-photo-28",
-      "fileName": "gallery-sockets-03.jpg",
-      "capturedAtSource": "exif",
-      "areaIds": [
-        "area-living-sockets"
-      ],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-15T18:00:00.000Z",
-      "capturedAt": "2025-09-15T10:30:00.000Z",
-      "gps": {
-        "lat": 48.3052,
-        "lng": 16.3431
-      }
-    },
-    {
-      "photoId": "demo-photo-29",
-      "fileName": "gallery-hallway-03.jpg",
-      "capturedAtSource": "exif",
-      "areaIds": [
-        "area-hallway"
-      ],
-      "width": 1600,
-      "height": 1067,
-      "importedAt": "2025-09-22T18:00:00.000Z",
-      "capturedAt": "2025-09-22T10:30:00.000Z",
-      "gps": {
-        "lat": 48.3052,
-        "lng": 16.3431
-      }
+      "importedAt": "2025-10-06T18:00:00.000Z"
     }
   ],
   "checks": [
@@ -1171,6 +1013,10 @@
         "issuer": "Austrian Standards International",
         "reviewedAt": "2026-11-07",
         "url": "https://austrian-standards.at/en/shop/onorm-en-806-4-2010-07-15~p1817037"
+      },
+      "ifMissed": {
+        "now": "Ask the plumber for the signed pressure-test record. If there is none, repeat the test before the tiles go on.",
+        "later": "A leak under finished tiles means opening the floor."
       }
     },
     {
@@ -1184,19 +1030,31 @@
         "issuer": "Deutsches Institut für Normung",
         "reviewedAt": "2026-11-07",
         "url": "https://www.dinmedia.de/de/norm/din-4108-3/373925063"
+      },
+      "ifMissed": {
+        "now": "Ask the drywall crew whether a vapour barrier (Dampfbremse) sits behind the boards and ask for delivery notes or photos. If you can, open one small inspection hole in a corner and photograph it.",
+        "later": "Moisture that condenses inside a closed wall shows up as damp and mould after a winter, and the fix means taking the boards off again."
       }
     },
     {
       "checkId": "check-insulation",
       "description": "Insulation check",
       "planAreaId": "area-living",
-      "coveringWork": "Drywall (Gipskarton)"
+      "coveringWork": "Drywall (Gipskarton)",
+      "ifMissed": {
+        "now": "Ask for the delivery note of the insulation and photograph any section that is still open.",
+        "later": "Gaps and squashed insulation are found later only with a thermal camera or by opening the wall."
+      }
     },
     {
       "checkId": "check-sealing-tape-living",
       "description": "Sealing tape at windows",
       "planAreaId": "area-living",
-      "coveringWork": "Window frame cover"
+      "coveringWork": "Window frame cover",
+      "ifMissed": {
+        "now": "Photograph the sealing tape around the window frame on all sides before anything covers it.",
+        "later": "Missing tape shows up as draughts and damp reveals and can only be added after removing the finish at the frame."
+      }
     },
     {
       "checkId": "check-junction-boxes",
@@ -1209,6 +1067,10 @@
         "issuer": "Österreichischer Verband für Elektrotechnik",
         "reviewedAt": "2026-11-07",
         "url": "https://www.ove.at/fileadmin/userdaten/docs/standardization/OVE-E8101_2025_Anwendungsbereich.pdf"
+      },
+      "ifMissed": {
+        "now": "Photograph every junction box before the boards or plaster cover it and mark its place on the plan.",
+        "later": "A hidden box that nobody can reach is a safety problem, and finding it means opening the wall."
       }
     },
     {
@@ -1222,13 +1084,38 @@
         "issuer": "Austrian Standards International",
         "reviewedAt": "2026-11-07",
         "url": "https://austrian-standards.at/en/shop/onorm-en-806-4-2010-07-15~p1817037"
+      },
+      "ifMissed": {
+        "now": "Ask the heating contractor for the loop test record before the screed is poured.",
+        "later": "A damaged loop under the screed means breaking up the floor."
       }
     },
     {
       "checkId": "check-window-sealing-kitchen",
       "description": "Window sealing tape",
       "planAreaId": "area-kitchen",
-      "coveringWork": "Plaster / reveal"
+      "coveringWork": "Plaster / reveal",
+      "ifMissed": {
+        "now": "Ask the window fitter for a dated photo of the sealing tape on all sides of the frame.",
+        "later": "Without tape the reveal has to be opened to add it, once it is plastered."
+      }
+    },
+    {
+      "checkId": "check-vapour-barrier-bedroom",
+      "description": "Vapour barrier inspection",
+      "planAreaId": "area-bedroom",
+      "coveringWork": "Drywall (Gipskarton)",
+      "reference": {
+        "document": "DIN 4108-3",
+        "edition": "2024-03",
+        "issuer": "Deutsches Institut für Normung",
+        "reviewedAt": "2026-11-07",
+        "url": "https://www.dinmedia.de/de/norm/din-4108-3/373925063"
+      },
+      "ifMissed": {
+        "now": "Keep the two photos of the taped membrane with the diary entry.",
+        "later": "If the photos are lost the membrane can only be checked by opening the wall."
+      }
     }
   ],
   "findings": [],
