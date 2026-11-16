@@ -60,7 +60,7 @@ function canonicalContent(entry) {
 }
 
 // ── Photos (design §7.3) ──────────────────────────────────────────────────
-// One photo per source file in public/demo/photos-src, each used once. `src` is
+// One photo per source file in demo-src/photos-src, each used once. `src` is
 // the source, `fileName` the output written by prepare-photos.mjs.
 //
 // The missing-evidence rule counts ANY photo on the check's area dated on or

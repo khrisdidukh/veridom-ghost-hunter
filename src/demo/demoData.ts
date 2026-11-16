@@ -82,7 +82,7 @@ export const DEMO_PLAN_SHEETS: PlanSheet[] = [
 // and the only bathroom photo is dated after the screed day (ghost C).
 export interface PhotoSpec {
   id: string;
-  /** File in public/demo/photos-src. */
+  /** File in demo-src/photos-src. */
   src: string;
   /** Output file in public/demo/photos. */
   fileName: string;
