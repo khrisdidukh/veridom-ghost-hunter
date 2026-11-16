@@ -60,7 +60,7 @@ The whole app was built spec-first in Kiro. See [`.kiro/`](.kiro/).
 - **Vibe coding for the small things.** After the spec work, a Playwright check of the live build and a real Kiro CLI session with the `ghost-hunter` agent found four problems. Each was fixed with one plain-language prompt to the same agent, without a spec: the model API rejected a top-level `oneOf` in one MCP tool schema; the photo originals were being deployed (16 MB) and the photos were too heavy for a phone; finding titles were cut off at 390 px; the report's diary table was squeezed on A4. The prompts and answers are in [`docs/kiro-sessions`](docs/kiro-sessions) (`vibe1`–`vibe4`).
 - **Session logs.** [`docs/kiro-sessions`](docs/kiro-sessions) holds the cleaned output of every Kiro CLI run: the requirements and design sessions, the 8 build steps of spec 1, the 11 steps of spec 2, the vibe fixes and a `ghost-hunter` session over MCP (`ghost-hunter-demo.log`) in which the agent calls `verify_chain`, `run_ghost_hunt` and `list_checks`, explains the bathroom ghost with ids, and refuses to delete a diary entry.
 
-Result: **632 tests in 54 files, all green** (33 files use fast-check property tests); `tsc --strict` clean; static production build. Spec 1: 60 of 60 tasks done; spec 2: 37 of 37 tasks done.
+Result: **632 tests in 54 files, all green** (17 test files use fast-check property tests); `tsc --strict` clean; static production build. Spec 1: 60 of 60 tasks done; spec 2: 37 of 37 tasks done.
 
 ## Architecture
 
