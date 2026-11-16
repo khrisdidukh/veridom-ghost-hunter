@@ -44,7 +44,7 @@ The whole app was built spec-first in Kiro. See [`.kiro/`](.kiro/).
 - **Steering** ([`.kiro/steering`](.kiro/steering)): `product.md`, `tech.md`, `structure.md` and `evidence-rules.md`. The last one sets the project's core rule: no claim without a source, and norms are named, never quoted.
 - **Spec** ([`.kiro/specs/ghost-hunter`](.kiro/specs/ghost-hunter)): `requirements.md` in EARS notation (437 lines), `design.md` (832 lines) and `tasks.md`, a 60-task plan in 13 phases. Every task links back to its requirement.
 - **Custom agent** ([`.kiro/agents/ghost-builder.json`](.kiro/agents/ghost-builder.json)): it implements `tasks.md` one task at a time, test-first, with a restricted toolset (read and write files only). Agent hooks keep it honest:
-  - `postToolUse` on every file write runs the type-checker;
+  - `postToolUse` on every file write runs the type-checker (serialised with `flock`, so parallel writes do not start parallel type-checks);
   - `stop` runs the test suite;
   - `agentSpawn` shows `git status`.
 - **Driven from the Kiro CLI**, phase by phase (`kiro-cli chat --agent ghost-builder`). The commit history shows one commit per phase.
@@ -57,7 +57,42 @@ The whole app was built spec-first in Kiro. See [`.kiro/`](.kiro/).
 
 - **Second spec** ([`.kiro/specs/proof-and-polish`](.kiro/specs/proof-and-polish)): a Playwright audit of the first build found layout bugs, a demo whose photos did not match its story and generic advice. The spec fixes those, makes the proof visible (ghost map, tamper test, evidence report, landing screen) and adds the read-only MCP server and the `ghost-hunter` agent. Property tests P8–P24 extend the first list.
 
-Result: <!-- TODO(human): fill in from the final `npx vitest run` --> TBD tests, all green; `tsc --strict` clean; static production build.
+- **Vibe coding for the small things.** After the spec work, a Playwright check of the live build and a real Kiro CLI session with the `ghost-hunter` agent found four problems. Each was fixed with one plain-language prompt to the same agent, without a spec: the model API rejected a top-level `oneOf` in one MCP tool schema; the photo originals were being deployed (16 MB) and the photos were too heavy for a phone; finding titles were cut off at 390 px; the report's diary table was squeezed on A4. The prompts and answers are in [`docs/kiro-sessions`](docs/kiro-sessions) (`vibe1`–`vibe4`).
+- **Session logs.** [`docs/kiro-sessions`](docs/kiro-sessions) holds the cleaned output of every Kiro CLI run: the requirements and design sessions, the 8 build steps of spec 1, the 11 steps of spec 2, the vibe fixes and a `ghost-hunter` session over MCP (`ghost-hunter-demo.log`) in which the agent calls `verify_chain`, `run_ghost_hunt` and `list_checks`, explains the bathroom ghost with ids, and refuses to delete a diary entry.
+
+Result: **632 tests in 54 files, all green** (33 files use fast-check property tests); `tsc --strict` clean; static production build. Spec 1: 60 of 60 tasks done; spec 2: 37 of 37 tasks done.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser["Browser (no backend, no account)"]
+    UI["React UI<br/>Diary · Plan · Ghosts · Evidence · Checklist · Settings"]
+    Diary["Hash-chained diary<br/>SHA-256, append-only"]
+    Engine["Ghost engine<br/>4 deterministic rules"]
+    Report["Evidence report<br/>A4 print / PDF"]
+    IDB[("IndexedDB")]
+    UI --> Diary --> IDB
+    UI --> Engine
+    Engine --> Report
+  end
+  Plans["Plan PDFs<br/>(pdf.js)"] --> UI
+  Photos["Photos + EXIF<br/>(exifr)"] --> UI
+  Checks["Checklist<br/>norm names, never values"] --> Engine
+  Weather["Open-Meteo archive"] --> UI
+  Export["Exported project JSON"] --> MCP["veridom-evidence<br/>MCP server (stdio, read-only)"]
+  MCP --> Agent["Kiro agent ghost-hunter<br/>fs_read + MCP tools only"]
+  Engine -. same pure modules .- MCP
+```
+
+## Limitations
+
+- The demo is fictional sample data with Creative Commons photos; no real customer site is shown.
+- The rules are deterministic and simple. "Missing evidence" counts any photo linked to the area as evidence; it does not look at what the photo shows.
+- Data lives in one browser (IndexedDB). There is no sync between devices; export and import are the way to move a project.
+- Dictation uses the browser's Web Speech API and works only in browsers that offer it (e.g. Chrome).
+- The empty-project form asks for the site location once; there is no editor for it later.
+- The UI is in English with German construction terms. A German UI is planned for the Veridom module.
 
 ## Run it
 
