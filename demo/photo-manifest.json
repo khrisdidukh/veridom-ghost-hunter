@@ -1,152 +1,87 @@
 [
   {
     "src": "Electrical-wiring-rough-in.jpg",
-    "fileName": "day01-demolition.jpg",
-    "capturedAt": "2025-09-01T10:30:00.000Z"
-  },
-  {
-    "src": "Estrichverlegung_2.jpg",
-    "fileName": "day02-bathroom-strip.jpg",
-    "capturedAt": "2025-09-03T10:30:00.000Z"
-  },
-  {
-    "src": "Dornbirn-Ebnit-underfloor_heating-system-01ASD.jpg",
-    "fileName": "day04-plumbing.jpg",
-    "capturedAt": "2025-09-08T10:30:00.000Z"
-  },
-  {
-    "src": "Electrical-wiring-rough-in.jpg",
-    "fileName": "day05-electrical-roughin.jpg",
+    "fileName": "p01-electrical-rough-in.jpg",
     "capturedAt": "2025-09-10T10:30:00.000Z"
   },
   {
+    "src": "Dornbirn-Ebnit-underfloor_heating-system-01ASD.jpg",
+    "fileName": "p02-underfloor-kitchen-1.jpg",
+    "capturedAt": "2025-09-19T10:30:00.000Z"
+  },
+  {
+    "src": "Dornbirn-Ebnit-underfloor_heating-system-02ASD.jpg",
+    "fileName": "p03-underfloor-kitchen-2.jpg",
+    "capturedAt": "2025-09-19T10:30:00.000Z"
+  },
+  {
     "src": "Dornbirn-Ebnit-underfloor_heating-system-03ASD.jpg",
-    "fileName": "day06-underfloor.jpg",
-    "capturedAt": "2025-09-12T10:30:00.000Z"
+    "fileName": "p04-underfloor-kitchen-3.jpg",
+    "capturedAt": "2025-09-19T10:30:00.000Z"
   },
   {
-    "src": "Electrical-wiring-rough-in.jpg",
-    "fileName": "day07-socket-moved.jpg",
-    "capturedAt": "2025-09-15T10:30:00.000Z"
-  },
-  {
-    "src": "Electrical-wiring-rough-in.jpg",
-    "fileName": "day08-bathroom-outlets.jpg",
-    "capturedAt": "2025-09-17T10:30:00.000Z"
-  },
-  {
-    "src": "Dampfbremse.jpg",
-    "fileName": "day09-insulation.jpg",
+    "src": "Dornbirn-Ebnit-underfloor_heating-system-04ASD.jpg",
+    "fileName": "p05-underfloor-kitchen-4.jpg",
     "capturedAt": "2025-09-19T10:30:00.000Z"
   },
   {
     "src": "Mansard-window-installation-vapor-barrier-before-finishing.jpg",
-    "fileName": "day11-window.jpg",
+    "fileName": "p06-window-membrane.jpg",
     "capturedAt": "2025-09-21T10:30:00.000Z"
   },
   {
-    "src": "Dampfbremse_mit_Klebestreifen_Modellaufbau.jpg",
-    "fileName": "day12-drywall.jpg",
-    "capturedAt": "2025-09-26T10:30:00.000Z"
-  },
-  {
     "src": "Dornbirn-Ebnit-underfloor_heating-system-05ASD.jpg",
-    "fileName": "day13-screed-prep.jpg",
-    "capturedAt": "2025-09-29T10:30:00.000Z"
-  },
-  {
-    "src": "Dornbirn-liquid_screed-01ASD.jpg",
-    "fileName": "day14-screed.jpg",
-    "capturedAt": "2025-10-01T10:30:00.000Z"
-  },
-  {
-    "src": "Dornbirn-liquid_screed-02ASD.jpg",
-    "fileName": "day15-curing.jpg",
-    "capturedAt": "2025-10-03T10:30:00.000Z"
-  },
-  {
-    "src": "Dampfbremse_mit_Klebestreifen_Modellaufbau.jpg",
-    "fileName": "day16-jointing.jpg",
-    "capturedAt": "2025-10-06T10:30:00.000Z"
-  },
-  {
-    "src": "Einbau_Anhydritestrich.jpg",
-    "fileName": "day17-hallway.jpg",
-    "capturedAt": "2025-10-09T10:30:00.000Z"
-  },
-  {
-    "src": "Estrichverlegung_2.jpg",
-    "fileName": "day18-kitchen-units.jpg",
-    "capturedAt": "2025-10-13T10:30:00.000Z"
-  },
-  {
-    "src": "Dornbirn-Ebnit-underfloor_heating-system-07ASD.jpg",
-    "fileName": "day19-tiling.jpg",
-    "capturedAt": "2025-10-20T10:30:00.000Z"
-  },
-  {
-    "src": "Dampfbremse.jpg",
-    "fileName": "day20-snagging.jpg",
-    "capturedAt": "2025-11-03T10:30:00.000Z"
-  },
-  {
-    "src": "Electrical-wiring-rough-in.jpg",
-    "fileName": "gallery-electrical-02.jpg",
-    "capturedAt": "2025-09-10T10:30:00.000Z"
-  },
-  {
-    "src": "Electrical-wiring-rough-in.jpg",
-    "fileName": "gallery-outlets-02.jpg",
-    "capturedAt": "2025-09-17T10:30:00.000Z"
-  },
-  {
-    "src": "Mansard-window-installation-vapor-barrier-before-finishing.jpg",
-    "fileName": "gallery-window-02.jpg",
-    "capturedAt": "2025-09-24T10:30:00.000Z"
-  },
-  {
-    "src": "Estrichverlegung_2.jpg",
-    "fileName": "gallery-kitchen-02.jpg",
-    "capturedAt": "2025-10-13T10:30:00.000Z"
-  },
-  {
-    "src": "Einbau_Anhydritestrich.jpg",
-    "fileName": "gallery-hallway-02.jpg",
-    "capturedAt": "2025-10-09T10:30:00.000Z"
-  },
-  {
-    "src": "Dornbirn-Ebnit-underfloor_heating-system-02ASD.jpg",
-    "fileName": "gallery-underfloor-02.jpg",
-    "capturedAt": "2025-09-12T10:30:00.000Z"
-  },
-  {
-    "src": "Dornbirn-Ebnit-underfloor_heating-system-04ASD.jpg",
-    "fileName": "gallery-underfloor-04.jpg",
-    "capturedAt": "2025-09-12T10:30:00.000Z"
+    "fileName": "p07-underfloor-hallway-1.jpg",
+    "capturedAt": "2025-09-22T10:30:00.000Z"
   },
   {
     "src": "Dornbirn-Ebnit-underfloor_heating-system-06ASD.jpg",
-    "fileName": "gallery-underfloor-06.jpg",
-    "capturedAt": "2025-09-12T10:30:00.000Z"
+    "fileName": "p08-underfloor-hallway-2.jpg",
+    "capturedAt": "2025-09-22T10:30:00.000Z"
+  },
+  {
+    "src": "Dornbirn-Ebnit-underfloor_heating-system-07ASD.jpg",
+    "fileName": "p09-underfloor-hallway-3.jpg",
+    "capturedAt": "2025-09-22T10:30:00.000Z"
   },
   {
     "src": "Dornbirn-Ebnit-underfloor_heating-system-08ASD.jpg",
-    "fileName": "gallery-underfloor-08.jpg",
-    "capturedAt": "2025-09-12T10:30:00.000Z"
+    "fileName": "p10-underfloor-hallway-4.jpg",
+    "capturedAt": "2025-09-22T10:30:00.000Z"
+  },
+  {
+    "src": "Dampfbremse.jpg",
+    "fileName": "p11-vapour-barrier.jpg",
+    "capturedAt": "2025-09-25T10:30:00.000Z"
+  },
+  {
+    "src": "Dampfbremse_mit_Klebestreifen_Modellaufbau.jpg",
+    "fileName": "p12-vapour-barrier-taped.jpg",
+    "capturedAt": "2025-09-25T10:30:00.000Z"
+  },
+  {
+    "src": "Dornbirn-liquid_screed-01ASD.jpg",
+    "fileName": "p13-screed-kitchen-1.jpg",
+    "capturedAt": "2025-10-03T10:30:00.000Z"
+  },
+  {
+    "src": "Dornbirn-liquid_screed-02ASD.jpg",
+    "fileName": "p14-screed-kitchen-2.jpg",
+    "capturedAt": "2025-10-03T10:30:00.000Z"
   },
   {
     "src": "Dornbirn-liquid_screed-03ASD.jpg",
-    "fileName": "gallery-screed-03.jpg",
-    "capturedAt": "2025-10-01T10:30:00.000Z"
+    "fileName": "p15-screed-hallway-1.jpg",
+    "capturedAt": "2025-10-03T10:30:00.000Z"
   },
   {
-    "src": "Electrical-wiring-rough-in.jpg",
-    "fileName": "gallery-sockets-03.jpg",
-    "capturedAt": "2025-09-15T10:30:00.000Z"
+    "src": "Estrichverlegung_2.jpg",
+    "fileName": "p16-screed-hallway-2.jpg",
+    "capturedAt": "2025-10-03T10:30:00.000Z"
   },
   {
     "src": "Einbau_Anhydritestrich.jpg",
-    "fileName": "gallery-hallway-03.jpg",
-    "capturedAt": "2025-09-22T10:30:00.000Z"
+    "fileName": "p17-screed-bathroom.jpg",
+    "capturedAt": "2025-10-06T10:30:00.000Z"
   }
 ]
