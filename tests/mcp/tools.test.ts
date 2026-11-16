@@ -87,6 +87,29 @@ describe("tool registry", () => {
     }
   });
 
+  it("publishes no top-level oneOf, anyOf or allOf in any inputSchema (model APIs reject them)", async () => {
+    const { handleMessage } = await import("../../mcp/protocol");
+    const res = await handleMessage(harness(demo).deps, {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/list",
+    });
+    const tools = (res?.result as { tools: { name: string; inputSchema: object }[] }).tools;
+    expect(tools).toHaveLength(6);
+    for (const t of tools) {
+      for (const key of ["oneOf", "anyOf", "allOf"]) {
+        expect(Object.prototype.hasOwnProperty.call(t.inputSchema, key), `${t.name}.${key}`).toBe(false);
+      }
+    }
+  });
+
+  it("get_diary_entry publishes both properties as optional and says exactly one is required", () => {
+    const t = getTool("get_diary_entry")!;
+    expect(Object.keys(t.inputSchema.properties ?? {}).sort()).toEqual(["date", "entryId"]);
+    expect(t.inputSchema.required).toBeUndefined();
+    expect(t.description).toMatch(/exactly one/i);
+  });
+
   it("getTool returns undefined for an unknown name", () => {
     expect(getTool("write_file")).toBeUndefined();
   });
@@ -310,6 +333,15 @@ describe("get_diary_entry", () => {
     const bad = await call(h, "get_diary_entry", { date: "15.09.2025" });
     expect(bad.isError).toBe(true);
     expect(bad.content[0]!.text).toContain("date");
+  });
+
+  it("names the rule in the error when neither or both are given", async () => {
+    const h = harness(demo);
+    for (const args of [{}, { entryId: "demo-entry-06", date: "2025-09-15" }]) {
+      const r = await call(h, "get_diary_entry", args);
+      expect(r.isError).toBe(true);
+      expect(r.content[0]!.text).toContain("provide exactly one of: entryId or date");
+    }
   });
 
   it("marks an entry as superseded by its correction", async () => {

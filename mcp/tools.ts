@@ -36,6 +36,12 @@ export interface ToolDef {
   name: string;
   description: string;
   inputSchema: JsonSchema & { type: "object" };
+  /**
+   * Server-side rule: exactly one of these arguments must be given. Not part of
+   * the published schema, because model APIs reject top-level oneOf/anyOf/allOf
+   * in a tool's input_schema. The description tells the agent about the rule.
+   */
+  exactlyOneOf?: readonly string[];
   annotations: { readOnlyHint: true; openWorldHint?: true };
   run(args: Record<string, unknown>, deps: ToolDeps): Promise<unknown>;
 }
@@ -209,8 +215,8 @@ const getDiaryEntry: ToolDef = {
       date: { type: "string", pattern: DATE_PATTERN, description: "A site day, YYYY-MM-DD." },
     },
     additionalProperties: false,
-    oneOf: [{ required: ["entryId"] }, { required: ["date"] }],
   },
+  exactlyOneOf: ["entryId", "date"],
   annotations: { readOnlyHint: true },
   async run(args, deps) {
     const project = await loadProject(deps);
@@ -358,8 +364,14 @@ export async function callTool(
   deps: ToolDeps,
 ): Promise<ToolCallResult> {
   const check = validateArgs(tool.inputSchema, rawArgs);
-  if (!check.ok) {
-    return errorResult(`Invalid arguments for ${tool.name}: ${check.errors.join("; ")}.`);
+  const errors = [...check.errors];
+  if (tool.exactlyOneOf && check.ok) {
+    const given = (rawArgs ?? {}) as Record<string, unknown>;
+    const count = tool.exactlyOneOf.filter((k) => Object.prototype.hasOwnProperty.call(given, k)).length;
+    if (count !== 1) errors.push(`provide exactly one of: ${tool.exactlyOneOf.join(" or ")}`);
+  }
+  if (errors.length > 0) {
+    return errorResult(`Invalid arguments for ${tool.name}: ${errors.join("; ")}.`);
   }
   const args = (rawArgs ?? {}) as Record<string, unknown>;
 
