@@ -23,7 +23,7 @@
     "postToolUse": [
       {
         "matcher": "fs_write",
-        "command": "test -f package.json && npx tsc --noEmit -p . 2>&1 | tail -15 || true"
+        "command": "test -f package.json && flock -n /tmp/ghost-builder-tsc.lock npx tsc --noEmit -p . 2>&1 | tail -15 || true"
       }
     ],
     "stop": [

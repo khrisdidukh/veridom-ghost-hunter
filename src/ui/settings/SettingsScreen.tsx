@@ -18,6 +18,7 @@
 import { useRef, useState } from "react";
 import { useAdapters } from "../AdapterContext";
 import { useProject } from "../ProjectContext";
+import { useRouter } from "../router";
 import { verifyChain } from "@/diary/verifyChain";
 import { webCryptoSha256 } from "@/diary/hash";
 import {
@@ -54,6 +55,7 @@ export function SettingsScreen() {
   const { storage } = useAdapters();
   const { project, verification, loadDemo, setProject, getPhotoBlob } =
     useProject();
+  const { navigate } = useRouter();
 
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -158,8 +160,11 @@ export function SettingsScreen() {
     setBusy("demo");
     setMessage(null);
     try {
-      await loadDemo();
-      setMessage("Demo project loaded.");
+      if (await loadDemo()) {
+        navigate("ghosts");
+      } else {
+        setMessage("Could not load the demo project.");
+      }
     } finally {
       setBusy(null);
     }

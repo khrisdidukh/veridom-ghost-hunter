@@ -1,10 +1,11 @@
 /**
  * DiaryScreen (T5.2, T5.3, T5.4).
  *
- * Two columns: the entry list (left) and the editor (right). Selecting an
- * entry shows a read-only detail with a "Correct" button that opens the form
- * in correction mode (REQ-2.3). The form itself handles new entries, voice,
- * and weather.
+ * Two columns: the entry list (left) and the detail pane (right). The pane
+ * opens on the latest entry (REQ-P7.1). "New entry" at the top opens the form
+ * (REQ-P7.2); an empty diary opens the form directly (REQ-P7.3). "Correct"
+ * on an entry opens the form in correction mode (REQ-2.3). The form itself
+ * handles voice and weather.
  */
 import { useCallback, useEffect, useState } from "react";
 import type { Area, DiaryEntry, PhotoMeta } from "@/domain/types";
@@ -16,14 +17,28 @@ import { HashRow } from "./HashRow";
 import { formatWeather } from "./formatWeather";
 import { PhotoThumb } from "../photos/PhotoThumb";
 import { formatCaptureDate } from "../photos/photoMeta";
+import { latestEntry } from "./latestEntry";
 import { initialPane, nextPane } from "./diaryPane";
 import type { DiaryPane, PaneEvent } from "./diaryPane";
+
+type Mode = "view" | "new" | "correct";
 
 export function DiaryScreen() {
   const { project, verification } = useProject();
   const { focus, clearFocus } = useRouter();
-  const [selected, setSelected] = useState<DiaryEntry | null>(null);
+  // The owner's explicit choice. `null` means "the latest entry" (REQ-P7.1),
+  // which also makes a just-saved entry the selected one without reading
+  // project state that has not re-rendered yet.
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mode, setMode] = useState<Mode>("view");
   const [correcting, setCorrecting] = useState<DiaryEntry | null>(null);
+  const entries = project?.entries ?? [];
+  const selected: DiaryEntry | null =
+    (selectedId !== null
+      ? entries.find((e) => e.entryId === selectedId)
+      : undefined) ??
+    latestEntry(entries) ??
+    null;
   // Narrow screens show the list or the detail, one at a time. Desktop shows
   // both and ignores this state (CSS only).
   const [pane, setPane] = useState<DiaryPane>(() =>
@@ -40,8 +55,9 @@ export function DiaryScreen() {
     if (focus?.kind !== "diary" || !project) return;
     const entry = project.entries.find((e) => e.entryId === focus.entryId);
     if (entry) {
-      setSelected(entry);
+      setSelectedId(entry.entryId);
       setCorrecting(null);
+      setMode("view");
       go("focus");
     }
     clearFocus();
@@ -49,16 +65,19 @@ export function DiaryScreen() {
 
   const onSelect = useCallback(
     (entry: DiaryEntry) => {
-      setSelected(entry);
+      setSelectedId(entry.entryId);
       setCorrecting(null);
+      setMode("view");
       go("select");
     },
     [go],
   );
 
+  // After a save, show the saved entry: it is the latest one (REQ-P7.1 AC2).
   const onSaved = useCallback(() => {
     setCorrecting(null);
-    setSelected(null);
+    setSelectedId(null);
+    setMode("view");
     go("saved");
   }, [go]);
 
@@ -66,14 +85,31 @@ export function DiaryScreen() {
     return <p className="muted">No project loaded.</p>;
   }
 
+  const hasEntries = project.entries.length > 0;
+
   return (
     <div className={`diary-layout diary-layout--pane-${pane}`}>
       <div className="diary-list-col">
-        <h1>Diary</h1>
+        <div className="diary-list-head">
+          <h1>Diary</h1>
+          {hasEntries && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setCorrecting(null);
+                setMode("new");
+                go("new");
+              }}
+            >
+              New entry
+            </button>
+          )}
+        </div>
         <DiaryList
           entries={project.entries}
           verification={verification}
-          selectedId={selected?.entryId ?? null}
+          selectedId={mode === "view" ? (selected?.entryId ?? null) : null}
           onSelect={onSelect}
         />
       </div>
@@ -86,12 +122,22 @@ export function DiaryScreen() {
         >
           ← All entries
         </button>
-        {correcting ? (
+        {mode === "correct" && correcting ? (
           <DiaryEntryForm
             correcting={correcting}
             onSaved={onSaved}
             onCancel={() => {
               setCorrecting(null);
+              setMode("view");
+              go("cancel");
+            }}
+          />
+        ) : mode === "new" && hasEntries ? (
+          // Cancel returns to the entry that was selected before (REQ-P7.2 AC3).
+          <DiaryEntryForm
+            onSaved={onSaved}
+            onCancel={() => {
+              setMode("view");
               go("cancel");
             }}
           />
@@ -100,14 +146,12 @@ export function DiaryScreen() {
             entry={selected}
             onCorrect={() => {
               setCorrecting(selected);
+              setMode("correct");
               go("correct");
-            }}
-            onNew={() => {
-              setSelected(null);
-              go("new");
             }}
           />
         ) : (
+          // Empty diary: open the form directly, no "New entry" button (REQ-P7.3).
           <DiaryEntryForm onSaved={onSaved} />
         )}
       </div>
@@ -118,11 +162,9 @@ export function DiaryScreen() {
 function EntryDetail({
   entry,
   onCorrect,
-  onNew,
 }: {
   entry: DiaryEntry;
   onCorrect: () => void;
-  onNew: () => void;
 }) {
   const { project } = useProject();
   const areas: Area[] = project
@@ -177,9 +219,6 @@ function EntryDetail({
       <div className="row">
         <button type="button" className="btn" onClick={onCorrect}>
           Correct this entry
-        </button>
-        <button type="button" className="btn btn--ghost" onClick={onNew}>
-          New entry
         </button>
       </div>
       <p className="muted">

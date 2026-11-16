@@ -22,6 +22,7 @@ import { ChecklistScreen } from "./checklist/ChecklistScreen";
 import { SettingsScreen } from "./settings/SettingsScreen";
 import { ReportProvider } from "./report/ReportContext";
 import { ChainWarningModal } from "./components/ChainWarningModal";
+import { LandingScreen } from "./LandingScreen";
 import { NAV_ITEMS } from "./layout/navItems";
 import { Icon } from "./layout/icons";
 import { GhostMark } from "./layout/GhostMark";
@@ -68,47 +69,6 @@ function AppHeader() {
       <span className="app-header__name">Veridom Ghost Hunter</span>
       {project?.meta.isDemo && <span className="badge">Demo — sample data</span>}
     </header>
-  );
-}
-
-/**
- * Home screen shown when no project is loaded (REQ-10.3 AC1). Offers the
- * one-click demo load. Any load error surfaces via the Shell banner.
- */
-function HomeScreen() {
-  const { loadDemo } = useProject();
-  const [busy, setBusy] = useState(false);
-
-  const onLoadDemo = async () => {
-    setBusy(true);
-    try {
-      await loadDemo();
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="home-screen">
-      <h1>Veridom Ghost Hunter</h1>
-      <p className="muted">
-        A construction diary that hunts for the ghosts in your walls — plan
-        deviations, missing checks before cover-up, and contradictory evidence.
-      </p>
-      <p>
-        No project is loaded yet. Load the bundled demo — a small Klosterneuburg
-        apartment renovation with four planted ghosts — to explore the full
-        workflow.
-      </p>
-      <button
-        type="button"
-        className="button button--primary"
-        onClick={onLoadDemo}
-        disabled={busy}
-      >
-        {busy ? "Loading demo…" : "Load demo project"}
-      </button>
-    </div>
   );
 }
 
@@ -166,7 +126,7 @@ function Shell() {
         ) : project ? (
           <ScreenRouter />
         ) : (
-          <HomeScreen />
+          <LandingScreen />
         )}
       </main>
       {showModal && verification && (

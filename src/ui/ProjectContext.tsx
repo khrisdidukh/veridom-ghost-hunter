@@ -49,8 +49,10 @@ export interface ProjectContextValue {
   /**
    * Load the bundled demo project (REQ-10.3): fetch its JSON + photo blobs,
    * store them, run the initial ghost hunt, and make it the current project.
+   * Resolves `true` when the demo is loaded, `false` when it failed (the
+   * reason is in `error`).
    */
-  loadDemo(): Promise<void>;
+  loadDemo(): Promise<boolean>;
   /** Append a new diary entry from form input; re-runs the ghost hunt. */
   saveEntry(input: EntryInput): Promise<void>;
   /** Append a correction of an existing entry; re-runs the ghost hunt. */
@@ -141,7 +143,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     [persist],
   );
 
-  const loadDemo = useCallback(async () => {
+  const loadDemo = useCallback(async (): Promise<boolean> => {
     try {
       const demo = await loadDemoProject(storage);
       // Run the initial ghost hunt so the Ghosts screen is populated on load
@@ -149,8 +151,10 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       const findings = runGhostHunt(demo);
       await persist({ ...demo, findings });
       setFindingsStale(false);
+      return true;
     } catch (err) {
       setError(`Could not load demo project: ${String(err)}`);
+      return false;
     }
   }, [storage, persist]);
 

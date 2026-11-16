@@ -25,7 +25,7 @@ import type { ReportModel } from "@/report/buildReport";
 import { verifyChain } from "@/diary/verifyChain";
 import { webCryptoSha256 } from "@/diary/hash";
 import { runGhostHunt } from "@/engine/runGhostHunt";
-import { useProject } from "./ProjectContext";
+import { useProject } from "../ProjectContext";
 import { ReportView } from "./ReportView";
 
 /** How long to wait for thumbnails before printing anyway. */

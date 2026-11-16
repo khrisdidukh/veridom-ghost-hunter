@@ -76,7 +76,7 @@ export interface DiaryEntryFormProps {
   correcting?: DiaryEntry | null;
   /** Called after a successful save (new entry or correction). */
   onSaved?: () => void;
-  /** Called when the user cancels a correction. */
+  /** Called when the user cancels. The Cancel button shows only when set. */
   onCancel?: () => void;
 }
 
@@ -369,7 +369,7 @@ export function DiaryEntryForm({
         >
           {saving ? "Saving…" : correcting ? "Save correction" : "Save entry"}
         </button>
-        {correcting && (
+        {onCancel && (
           <button
             type="button"
             className="btn btn--ghost"

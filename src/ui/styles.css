@@ -1472,3 +1472,78 @@ input[type="radio"] {
     display: table-header-group;
   }
 }
+
+/* ── Diary list head (title + "New entry") ───────────────── */
+.diary-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.diary-list-head h1 {
+  margin: 0;
+}
+
+/* ── Landing (REQ-P11) ───────────────────────────────────── */
+.btn--primary {
+  background: var(--c-ghost);
+  color: var(--c-bg);
+  border-color: var(--c-ghost);
+  font-weight: 600;
+}
+
+.btn--primary:hover {
+  background: var(--c-text);
+}
+
+.landing {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--sp-5) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  color: var(--c-text);
+}
+
+.landing .ghost-mark {
+  color: var(--c-ghost);
+}
+
+.landing h1 {
+  font-size: var(--fs-4);
+  margin: 0;
+}
+
+.landing__promise {
+  font-family: var(--font-display);
+  font-size: var(--fs-2);
+  margin: 0;
+}
+
+.landing__steps {
+  margin: 0;
+  padding-left: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.landing__steps li strong,
+.landing__steps li span {
+  display: block;
+}
+
+.landing__form {
+  max-width: 100%;
+}
+
+.landing__footer {
+  margin: 0;
+}
+
+.landing__footer a {
+  color: var(--c-ghost);
+}
