@@ -15,12 +15,23 @@ import { DiaryEntryForm } from "./DiaryEntryForm";
 import { formatWeather } from "./formatWeather";
 import { PhotoThumb } from "../photos/PhotoThumb";
 import { formatCaptureDate } from "../photos/photoMeta";
+import { initialPane, nextPane } from "./diaryPane";
+import type { DiaryPane, PaneEvent } from "./diaryPane";
 
 export function DiaryScreen() {
   const { project, verification } = useProject();
   const { focus, clearFocus } = useRouter();
   const [selected, setSelected] = useState<DiaryEntry | null>(null);
   const [correcting, setCorrecting] = useState<DiaryEntry | null>(null);
+  // Narrow screens show the list or the detail, one at a time. Desktop shows
+  // both and ignores this state (CSS only).
+  const [pane, setPane] = useState<DiaryPane>(() =>
+    initialPane(project?.entries.length ?? 0),
+  );
+  const go = useCallback(
+    (event: PaneEvent) => setPane((p) => nextPane(p, event)),
+    [],
+  );
 
   // When a finding source deep-links to a diary entry (T8.2), select it so the
   // read-only detail opens, then consume the focus.
@@ -30,27 +41,33 @@ export function DiaryScreen() {
     if (entry) {
       setSelected(entry);
       setCorrecting(null);
+      go("focus");
     }
     clearFocus();
-  }, [focus, project, clearFocus]);
+  }, [focus, project, clearFocus, go]);
 
-  const onSelect = useCallback((entry: DiaryEntry) => {
-    setSelected(entry);
-    setCorrecting(null);
-  }, []);
+  const onSelect = useCallback(
+    (entry: DiaryEntry) => {
+      setSelected(entry);
+      setCorrecting(null);
+      go("select");
+    },
+    [go],
+  );
 
   const onSaved = useCallback(() => {
     setCorrecting(null);
     setSelected(null);
-  }, []);
+    go("saved");
+  }, [go]);
 
   if (!project) {
     return <p className="muted">No project loaded.</p>;
   }
 
   return (
-    <div className="diary-layout">
-      <div>
+    <div className={`diary-layout diary-layout--pane-${pane}`}>
+      <div className="diary-list-col">
         <h1>Diary</h1>
         <DiaryList
           entries={project.entries}
@@ -60,18 +77,34 @@ export function DiaryScreen() {
         />
       </div>
 
-      <div>
+      <div className="diary-detail-col">
+        <button
+          type="button"
+          className="btn btn--ghost diary-back"
+          onClick={() => go("back")}
+        >
+          ← All entries
+        </button>
         {correcting ? (
           <DiaryEntryForm
             correcting={correcting}
             onSaved={onSaved}
-            onCancel={() => setCorrecting(null)}
+            onCancel={() => {
+              setCorrecting(null);
+              go("cancel");
+            }}
           />
         ) : selected ? (
           <EntryDetail
             entry={selected}
-            onCorrect={() => setCorrecting(selected)}
-            onNew={() => setSelected(null)}
+            onCorrect={() => {
+              setCorrecting(selected);
+              go("correct");
+            }}
+            onNew={() => {
+              setSelected(null);
+              go("new");
+            }}
           />
         ) : (
           <DiaryEntryForm onSaved={onSaved} />

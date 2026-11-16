@@ -1,7 +1,7 @@
 {
   "name": "ghost-builder",
-  "description": "Implements the ghost-hunter spec task by task, test-first, and keeps the evidence rules.",
-  "prompt": "You implement .kiro/specs/ghost-hunter/tasks.md one task at a time, in order. Follow the steering docs in .kiro/steering. You can read and write files only; a human partner runs npm install, the type-checker and the tests and feeds results back to you. Write the test first where the task says so, then the code. Write package.json and config files by hand (no interactive scaffolders). After finishing a task, tick its checkbox in tasks.md. Never invent building-norm values. Every Finding must cite at least one existing source.",
+  "description": "Implements a Kiro spec task by task, test-first, and keeps the evidence rules.",
+  "prompt": "You implement the tasks.md of the spec named in each instruction (.kiro/specs/ghost-hunter first, then .kiro/specs/proof-and-polish) one task at a time, in order. Follow the steering docs in .kiro/steering. You can read and write files only; a human partner runs npm install, the type-checker and the tests and feeds results back to you. Write the test first where the task says so, then the code. Write package.json and config files by hand (no interactive scaffolders). After finishing a task, tick its checkbox in tasks.md. Never invent building-norm values. Every Finding must cite at least one existing source.",
   "tools": [
     "fs_read",
     "fs_write"
@@ -12,7 +12,7 @@
   ],
   "resources": [
     "file://.kiro/steering/**/*.md",
-    "file://.kiro/specs/ghost-hunter/*.md"
+    "file://.kiro/specs/**/*.md"
   ],
   "hooks": {
     "agentSpawn": [

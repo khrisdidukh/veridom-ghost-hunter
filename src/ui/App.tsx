@@ -14,7 +14,6 @@ import { useEffect, useState } from "react";
 import { AdapterProvider, productionAdapters } from "./AdapterContext";
 import { ProjectProvider, useProject } from "./ProjectContext";
 import { RouterProvider, useRouter } from "./router";
-import type { Screen } from "./router";
 import { DiaryScreen } from "./diary/DiaryScreen";
 import { PlanScreen } from "./plan/PlanScreen";
 import { EvidenceScreen } from "./evidence/EvidenceScreen";
@@ -22,36 +21,52 @@ import { GhostsScreen } from "./ghosts/GhostsScreen";
 import { ChecklistScreen } from "./checklist/ChecklistScreen";
 import { SettingsScreen } from "./settings/SettingsScreen";
 import { ChainWarningModal } from "./components/ChainWarningModal";
+import { NAV_ITEMS } from "./layout/navItems";
+import { Icon } from "./layout/icons";
+import { GhostMark } from "./layout/GhostMark";
 
-const NAV_ITEMS: { screen: Screen; label: string }[] = [
-  { screen: "diary", label: "Diary" },
-  { screen: "plan", label: "Plan" },
-  { screen: "ghosts", label: "Ghosts" },
-  { screen: "evidence", label: "Evidence" },
-  { screen: "checklist", label: "Checklist" },
-  { screen: "settings", label: "Settings" },
-];
-
+/**
+ * One <nav>, restyled by viewport width (REQ-P1.1 AC5): a rail on desktop,
+ * a bottom tab bar under 760 px. Each item holds both labels; CSS shows one.
+ */
 function NavRail() {
   const { screen, navigate } = useRouter();
   const { project } = useProject();
   return (
-    <nav className="nav-rail">
-      <div className="nav-rail__brand">
-        Veridom Ghost Hunter
-        {project?.meta.isDemo && <small>Demo — sample data</small>}
+    <nav className="nav" aria-label="Main">
+      <div className="nav__brand">
+        <GhostMark size={28} />
+        <span>
+          Veridom Ghost Hunter
+          {project?.meta.isDemo && <small>Demo — sample data</small>}
+        </span>
       </div>
       {NAV_ITEMS.map((item) => (
         <button
           key={item.screen}
           type="button"
           className={`nav-item${screen === item.screen ? " nav-item--active" : ""}`}
+          aria-current={screen === item.screen ? "page" : undefined}
           onClick={() => navigate(item.screen)}
         >
-          {item.label}
+          <Icon name={item.icon} />
+          <span className="nav-item__label">{item.label}</span>
+          <span className="nav-item__short">{item.shortLabel}</span>
         </button>
       ))}
     </nav>
+  );
+}
+
+/** Slim header, visible on mobile only (the rail brand is hidden there). */
+function AppHeader() {
+  const { project } = useProject();
+  return (
+    <header className="app-header">
+      <GhostMark size={24} />
+      <span className="app-header__name">Veridom Ghost Hunter</span>
+      {project?.meta.isDemo && <span className="badge">Demo — sample data</span>}
+    </header>
   );
 }
 
@@ -135,6 +150,7 @@ function Shell() {
 
   return (
     <div className="app-shell">
+      <AppHeader />
       <NavRail />
       <main className="main-content">
         {error && <div className="banner banner--warn">{error}</div>}
