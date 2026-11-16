@@ -73,7 +73,7 @@ export function PlanStage({
           "--plan-scale": screenScale,
         }
       : { width: "100%", "--plan-scale": 1 }
-  ) as CSSProperties;
+  ) as unknown as CSSProperties;
 
   return (
     <div className="plan-stage-wrap">
