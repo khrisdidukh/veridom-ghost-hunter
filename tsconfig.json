@@ -28,6 +28,6 @@
       "@/*": ["src/*"]
     }
   },
-  "include": ["src", "tests"],
+  "include": ["src", "tests", "mcp"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }
