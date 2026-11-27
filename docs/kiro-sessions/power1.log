@@ -1,0 +1,23 @@
+I'll read the files the skills and tests must agree with.
+[tool] Reading mcp.json:1, evidence-rules.md:1, ghost-hunter.json:1, listing agents
+[tool] status: Completed
+Test first.
+[tool] Creating veridomEvidencePower.test.ts
+[tool] Creating plugin.json
+[tool] Creating mcp.json
+[tool] Creating SKILL.md
+[tool] Creating SKILL.md
+[tool] Creating README.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+I added the power under `powers/veridom-evidence/`, with the test written first. I couldn't run vitest, so it is untested. Please run it and send me the output.
+
+The folder holds `plugin.json`, `mcp.json`, the two skills (`explain-ghosts` and `contractor-letter`) and a README. The test is `tests/powers/veridomEvidencePower.test.ts`, and it checks everything on your list.
+
+- **MCP schema key:** I couldn't check the `mcp.schema.json` at agent-plugins.org from here. I used `mcpServers` as the top-level key, the same as in `.kiro/settings/mcp.json`. If the schema expects a different key, change it in `mcp.json` and in the one test line that reads `mcp.mcpServers`.
+- **Skill wording:** the skills avoid digits so the unit check can't trip. The letter skill carries English and German outlines with placeholders such as `[Owner]` and `[Reply by]`. It never mentions legal steps and only says the owner sends it.
+- **Untouched:** I did not edit the repo README or `docs/kiro-sessions`.

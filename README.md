@@ -58,9 +58,10 @@ The whole app was built spec-first in Kiro. See [`.kiro/`](.kiro/).
 - **Second spec** ([`.kiro/specs/proof-and-polish`](.kiro/specs/proof-and-polish)): a Playwright audit of the first build found layout bugs, a demo whose photos did not match its story and generic advice. The spec fixes those, makes the proof visible (ghost map, tamper test, evidence report, landing screen) and adds the read-only MCP server and the `ghost-hunter` agent. Property tests P8–P24 extend the first list.
 
 - **Vibe coding for the small things.** After the spec work, a Playwright check of the live build and a real Kiro CLI session with the `ghost-hunter` agent found four problems. Each was fixed with one plain-language prompt to the same agent, without a spec: the model API rejected a top-level `oneOf` in one MCP tool schema; the photo originals were being deployed (16 MB) and the photos were too heavy for a phone; finding titles were cut off at 390 px; the report's diary table was squeezed on A4. The prompts and answers are in [`docs/kiro-sessions`](docs/kiro-sessions) (`vibe1`–`vibe4`).
+- **A Kiro power** ([`powers/veridom-evidence`](powers/veridom-evidence)): the evidence tools and rules packaged in the Agent Plugins format, so any Kiro agent gets them on demand, not only `ghost-hunter`. `plugin.json` (activation keywords such as *bautagebuch*, *screed*, *pressure test*), `mcp.json` (the same read-only server) and two skills: `explain-ghosts` and `contractor-letter` (a polite request to the contractor for the missing proof, English and German, never sent). The power was written by `ghost-builder` from one prompt, test first (`tests/powers`), installed with `kiro-cli powers install ./powers/veridom-evidence`, and used by the default Kiro CLI agent in `power-demo.log`: it activated the power, read the `contractor-letter` skill, verified the chain and drafted the letter with the real finding, check and diary ids. Without tool access (`power-demo-no-access.log`) it refused to write the letter from guessed ids.
 - **Session logs.** [`docs/kiro-sessions`](docs/kiro-sessions) holds the cleaned output of every Kiro CLI run: the requirements and design sessions, the 8 build steps of spec 1, the 11 steps of spec 2, the vibe fixes and a `ghost-hunter` session over MCP (`ghost-hunter-demo.log`) in which the agent calls `verify_chain`, `run_ghost_hunt` and `list_checks`, explains the bathroom ghost with ids, and refuses to delete a diary entry.
 
-Result: **632 tests in 54 files, all green** (17 test files use fast-check property tests); `tsc --strict` clean; static production build. Spec 1: 60 of 60 tasks done; spec 2: 37 of 37 tasks done.
+Result: **644 tests in 55 files, all green** (17 test files use fast-check property tests); `tsc --strict` clean; static production build. Spec 1: 60 of 60 tasks done; spec 2: 37 of 37 tasks done.
 
 ## Architecture
 
@@ -82,6 +83,7 @@ flowchart LR
   Weather["Open-Meteo archive"] --> UI
   Export["Exported project JSON"] --> MCP["veridom-evidence<br/>MCP server (stdio, read-only)"]
   MCP --> Agent["Kiro agent ghost-hunter<br/>fs_read + MCP tools only"]
+  MCP --> Power["Kiro power veridom-evidence<br/>skills explain-ghosts, contractor-letter<br/>for any Kiro agent"]
   Engine -. same pure modules .- MCP
 ```
 
@@ -92,6 +94,8 @@ flowchart LR
 - Data lives in one browser (IndexedDB). There is no sync between devices; export and import are the way to move a project.
 - Dictation uses the browser's Web Speech API and works only in browsers that offer it (e.g. Chrome).
 - The empty-project form asks for the site location once; there is no editor for it later.
+- The Kiro power's MCP server paths are relative, so it works only when Kiro is started at this repo's root.
+- Starting the Kiro CLI with the V3 engine rewrites the two agent files into its own format; the repo keeps the format the agents were built and tested with.
 - The UI is in English with German construction terms. A German UI is planned for the Veridom module.
 
 ## Run it
@@ -123,6 +127,15 @@ npm run mcp          # MCP server over stdio on the demo project
 ```bash
 kiro-cli chat --agent ghost-hunter   # then: "explain the ghost in the bathroom"
 ```
+
+**As a Kiro power.** Install the power once and any Kiro agent can use it when the conversation is about the diary or a hidden defect:
+
+```bash
+kiro-cli powers install ./powers/veridom-evidence   # or IDE: Powers → Add Custom Power → Import power from a folder
+kiro-cli chat   # then: "the plumber says the pipes under the bathroom screed are fine, draft a letter asking for the proof"
+```
+
+Start Kiro at the repo root: the server paths in the power's `mcp.json` are relative.
 
 **Your own project.** The server reads `public/demo/project.json` by default. To read your project, export it from Settings and replace the last argument in `.kiro/settings/mcp.json` (and in the agent's `mcpServers`) with the path of the exported JSON file. A bare project JSON works too. The server re-reads the file when it changes, so a new export is picked up without a restart.
 

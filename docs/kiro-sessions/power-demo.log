@@ -1,0 +1,66 @@
+[tool] Kiro Powers
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Kiro Powers
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] @veridom-evidence/verify_chain
+[tool] status: InProgress
+[tool] status: Completed
+[tool] @veridom-evidence/run_ghost_hunt
+[tool] status: InProgress
+[tool] status: Completed
+[tool] @veridom-evidence/list_checks
+[tool] status: InProgress
+[tool] status: Completed
+[tool] @veridom-evidence/get_diary_entry
+[tool] status: InProgress
+[tool] status: Completed
+I checked the evidence. The pressure test of the bathroom pipes has no proof in the diary or the photos. The diary chain verifies, with 20 entries checked and none tampered, so the diary itself can be relied on.
+
+- **Finding:** `missing-evidence-before-coverup:check-pipework-pressure:area-bathroom`
+- **Check:** `check-pipework-pressure`, "Pressure test of pipework" (ÖNORM EN 806-4, edition 2010-07-15, Austrian Standards International).
+- **Covering work:** diary entry `demo-entry-14`, 2025-10-01. It records the screed poured over the heating pipes. It has no photos, and no earlier entry mentions a pressure test.
+
+The plumber may well be right. The evidence only shows that nothing documents it. The letter below asks for the record and doesn't suggest anything else.
+
+---
+
+**English**
+
+> Subject: Request for documentation, Ground floor — Bathroom
+>
+> Dear [Contractor],
+>
+> While reading the construction diary I noticed that I cannot find proof for this step: Pressure test of pipework (check check-pipework-pressure). The diary entry demo-entry-14 of 2025-10-01 records the covering work (screed pour). Ask the plumber for the signed pressure-test record. If there is none, repeat the test before the tiles go on.
+>
+> Could you send me what you have by [Reply by]? Thank you for your help.
+>
+> Kind regards,
+> [Owner]
+>
+> Reference: finding missing-evidence-before-coverup:check-pipework-pressure:area-bathroom.
+
+The skill's template says to use the advice text as written. That text is addressed to you, so when you send the letter, change its two sentences to something like: "Could you send me the signed pressure-test record? If no record exists, we should repeat the test before the tiles go on."
+
+**Deutsch**
+
+> Betreff: Bitte um Dokumentation, Erdgeschoss — Bad
+>
+> Guten Tag [Contractor],
+>
+> beim Durchsehen des Bautagebuchs finde ich keinen Nachweis für diesen Schritt: Druckprüfung der Rohrleitungen (Prüfpunkt check-pipework-pressure). Der Tagebucheintrag demo-entry-14 vom 2025-10-01 hält die Abdeckungsarbeit (Estrich einbringen) fest. Bitte schicken Sie mir das unterschriebene Druckprüfprotokoll. Falls es keines gibt, sollte die Prüfung wiederholt werden, bevor die Fliesen verlegt werden.
+>
+> Könnten Sie mir bis [Reply by] schicken, was Sie dazu haben? Vielen Dank für Ihre Hilfe.
+>
+> Freundliche Grüße,
+> [Owner]
+>
+> Bezug: Befund missing-evidence-before-coverup:check-pipework-pressure:area-bathroom.
+
+---
+
+I haven't sent, saved or changed anything. You decide whether and when to send it. Fill in the placeholders for names, date and reply-by date first.
+
+The same screed pour also covers the underfloor heating loop test (`check-underfloor-loop`). The hunt raised no finding for it, so I can't tell from this run whether it has evidence. I can check that if you want.

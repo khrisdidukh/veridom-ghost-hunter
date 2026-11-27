@@ -1,0 +1,27 @@
+[tool] Kiro Powers
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Kiro Powers
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] @veridom-evidence/verify_chain
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-all-tools to auto-approve.
+[tool] status: Failed: @veridom-evidence/verify_chain
+[tool] @veridom-evidence/run_ghost_hunt
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-all-tools to auto-approve.
+[tool] status: Failed: @veridom-evidence/run_ghost_hunt
+[tool] @veridom-evidence/verify_chain
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-all-tools to auto-approve.
+[tool] status: Failed: @veridom-evidence/verify_chain
+I couldn't read your evidence, so I haven't drafted the letter.
+
+The permission prompt for the `veridom-evidence` tools failed twice. Both `verify_chain` and `run_ghost_hunt` didn't run. You didn't reject them. The prompt just never got an answer.
+
+A letter built on guessed ids would break the "no claim without evidence" rule, so I didn't write one from memory. The letter has to cite the real finding id, check id, diary entry id and date. It also has to use the check's own advice text.
+
+To continue, you could do one of these:
+1. Approve the `veridom-evidence` tool permission in Kiro, or check that the MCP server is connected in the MCP Server view. Then tell me to retry.
+2. Tell me which finding you mean, for example the bathroom screed pipe pressure test. I'll then look at the project files directly instead of the MCP tools. That route is less authoritative than the hash-chain check.
+
+Nothing has been sent or changed.
