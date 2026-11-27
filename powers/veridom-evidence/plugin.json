@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "veridom-evidence",
+  "version": "1.0.0",
+  "description": "Read-only access to the evidence of a building project (hash-chained construction diary, ghost hunt findings, cover-up checklist) with skills that explain ghosts and draft a polite letter to the contractor.",
+  "author": {
+    "name": "Khrystyna Didukh",
+    "url": "https://veridom.space"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/khrisdidukh/veridom-ghost-hunter",
+  "homepage": "https://khrisdidukh.github.io/veridom-ghost-hunter/",
+  "keywords": [
+    "bautagebuch",
+    "construction diary",
+    "ghost hunt",
+    "hidden defect",
+    "cover-up",
+    "evidence report",
+    "hash chain",
+    "vapour barrier",
+    "pressure test",
+    "screed",
+    "drywall",
+    "oenorm",
+    "veridom"
+  ]
+}
